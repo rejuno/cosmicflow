@@ -1,6 +1,6 @@
 /*
  * FONTE DAS ASTRONAUTAS: Wikidata (dados abertos da Wikipédia, sem chave)
- * Usado pelo servidor (com cache) e pelo script que gera data/astronauts.json.
+ * Usado pelo servidor (com cache) e pelo script que gera src/data/astronauts.json.
  */
 
 // "Quem é humana, astronauta, do gênero feminino e tem foto?"
