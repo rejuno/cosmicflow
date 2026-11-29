@@ -117,6 +117,53 @@ app.get("/api/moon", (req, res) => {
   res.json(getMoon());
 });
 
+/* --- ASTRONAUTA DO DIA (The Space Devs), com cache de 24h --- */
+const astronautCache = { list: null, expiresAt: 0 };
+
+// Devolve a lista de astronautas da NASA: do cache ou da API. null se nunca deu certo.
+async function getAstronauts() {
+  if (astronautCache.list && Date.now() < astronautCache.expiresAt) {
+    console.log("Astronautas: cache HIT");
+    return astronautCache.list;
+  }
+
+  console.log("Astronautas: cache MISS, buscando na Space Devs");
+  try {
+    const response = await fetch(
+      "https://ll.thespacedevs.com/2.2.0/astronaut/?agency_ids=44&limit=50&format=json"
+    );
+    if (!response.ok) {
+      throw new Error(`Space Devs respondeu ${response.status}`);
+    }
+
+    const json = await response.json();
+    astronautCache.list = json.results
+      .filter((a) => a.profile_image) // só quem tem foto
+      .map((a) => ({ id: a.id, name: a.name, profile_image: a.profile_image }));
+    astronautCache.expiresAt = Date.now() + ONE_DAY;
+  } catch (err) {
+    console.error("Astronautas:", err.message);
+    // Plano B: se já temos uma lista antiga, seguimos com ela
+    // e só tentamos a API de novo daqui a 15 minutos
+    if (astronautCache.list) {
+      astronautCache.expiresAt = Date.now() + 15 * 60 * 1000;
+    }
+  }
+
+  return astronautCache.list;
+}
+
+app.get("/api/astronaut", async (req, res) => {
+  const list = await getAstronauts();
+  if (!list || list.length === 0) {
+    return res.status(502).json({ error: "Não foi possível buscar os astronautas" });
+  }
+
+  // Mesmo astronauta para todos no mesmo dia; muda sozinho amanhã
+  const dayNumber = Math.floor(Date.now() / ONE_DAY);
+  res.json(list[dayNumber % list.length]);
+});
+
 /* --- ROTA EXISTENTE: Gerar imagem do céu --- */
 app.get("/api/sky", async (req, res) => {
   try {
