@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
-import Dashboard from './Dashboard'
-import Header from './components/Header/Header';
-import fundoLight from './assets/images/fundolightmode.webp'
-import fundoDark from './assets/images/fundodarkmode.webp'
+import { useEffect, useState } from "react";
+import Dashboard from "./Dashboard";
+import Header from "./components/Header/Header";
+import fundoLight from "./assets/images/fundolightmode.webp";
+import fundoDark from "./assets/images/fundodarkmode.webp";
 
 // Componente raiz: troca o fundo conforme o tema (classe "dark" no <html>)
 export default function App() {
@@ -11,7 +11,7 @@ export default function App() {
   useEffect(() => {
     // Função para atualizar o fundo baseado na classe do HTML
     const updateBackground = () => {
-      const isDark = document.documentElement.classList.contains('dark');
+      const isDark = document.documentElement.classList.contains("dark");
       setCurrentBg(isDark ? fundoDark : fundoLight);
     };
 
@@ -20,7 +20,7 @@ export default function App() {
 
     // Cria um observador para detectar quando a classe 'dark' muda no HTML
     const observer = new MutationObserver(updateBackground);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     return () => observer.disconnect();
   }, []);

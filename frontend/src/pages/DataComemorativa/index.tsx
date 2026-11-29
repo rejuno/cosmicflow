@@ -16,9 +16,11 @@ export default function DataComemorativa() {
   const [data, setData] = useState<NasaApod | null>(null);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
-  
+
   // ESTADO PARA FORÇAR O COMPONENTE A ATUALIZAR QUANDO O BOTÃO FOR CLICADO
-  const [isDarkMode, setIsDarkMode] = useState(() => document.documentElement.classList.contains("dark"));
+  const [isDarkMode, setIsDarkMode] = useState(() =>
+    document.documentElement.classList.contains("dark"),
+  );
 
   const [language] = useState<Language>(() => {
     const browserLang = navigator.language.split("-")[0];
@@ -35,11 +37,11 @@ export default function DataComemorativa() {
     return () => observer.disconnect();
   }, []);
 
-    useEffect(() => {
+  useEffect(() => {
     async function fetchData() {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_BACKEND_URL}/api/apod?lang=${language}`
+          `${import.meta.env.VITE_BACKEND_URL}/api/apod?lang=${language}`,
         );
         if (!response.ok) {
           throw new Error(`Backend respondeu ${response.status}`);
@@ -59,11 +61,19 @@ export default function DataComemorativa() {
   function formatDate(date: string) {
     const [year, month, day] = date.split("-").map(Number);
     const d = new Date(Date.UTC(year, month - 1, day));
-    const langMap: Record<Language, string> = { pt: "pt-BR", en: "en-US", es: "es-ES", ja: "ja-JP" };
+    const langMap: Record<Language, string> = {
+      pt: "pt-BR",
+      en: "en-US",
+      es: "es-ES",
+      ja: "ja-JP",
+    };
 
     return {
       day: d.toLocaleDateString(langMap[language], { day: "2-digit", timeZone: "UTC" }),
-      month: d.toLocaleDateString(langMap[language], { month: "short", timeZone: "UTC" }).replace(".", "").toUpperCase(),
+      month: d
+        .toLocaleDateString(langMap[language], { month: "short", timeZone: "UTC" })
+        .replace(".", "")
+        .toUpperCase(),
     };
   }
 
@@ -86,13 +96,20 @@ export default function DataComemorativa() {
         style={{ backgroundImage: data.media_type === "image" ? `url(${data.url})` : "none" }}
       >
         {/* O DESIGN QUE VOCÊ ENVIOU, AGORA REAGINDO AO ESTADO isDarkMode */}
-        <div className={`w-full backdrop-blur-sm backdrop-brightness-75 px-7 py-12 2xl:p-14 gap-5 flex flex-col items-start transition-all duration-500 ${isDarkMode ? 'bg-primary/80' : 'bg-primary/70'}`}>
-          
-          <div className={`absolute top-3 right-4 p-3 2xl:top-8 2xl:right-8 2xl:p-4 rounded-lg text-center shadow-[0_4px_12.6px_0_rgba(0,0,0,0.25)] transition-all duration-500 ${isDarkMode ? 'bg-primary' : 'bg-light'}`}>
-            <span className={`block text-xl 2xl:text-5xl font-sora font-bold ${isDarkMode ? 'text-white' : 'text-primary'}`}>
+        <div
+          className={`w-full backdrop-blur-sm backdrop-brightness-75 px-7 py-12 2xl:p-14 gap-5 flex flex-col items-start transition-all duration-500 ${isDarkMode ? "bg-primary/80" : "bg-primary/70"}`}
+        >
+          <div
+            className={`absolute top-3 right-4 p-3 2xl:top-8 2xl:right-8 2xl:p-4 rounded-lg text-center shadow-[0_4px_12.6px_0_rgba(0,0,0,0.25)] transition-all duration-500 ${isDarkMode ? "bg-primary" : "bg-light"}`}
+          >
+            <span
+              className={`block text-xl 2xl:text-5xl font-sora font-bold ${isDarkMode ? "text-white" : "text-primary"}`}
+            >
               {day}
             </span>
-            <span className={`block text-lg 2xl:text-xl font-sora font-bold tracking-widest ${isDarkMode ? 'text-white' : 'text-primary'}`}>
+            <span
+              className={`block text-lg 2xl:text-xl font-sora font-bold tracking-widest ${isDarkMode ? "text-white" : "text-primary"}`}
+            >
               {month}
             </span>
           </div>
