@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Modal from "../../components/Modal/Modal";
 import Button from "../../components/Buttons/Buttons";
 
@@ -72,15 +72,6 @@ export default function CalendarioLunar() {
   }, []);
 
   
-
-  function formatDayMonth(dateStr: string) {
-    const d = new Date(dateStr + "T12:00:00");
-    const langLocale = { pt: "pt-BR", en: "en-US", es: "es-ES", ja: "ja-JP" }[language];
-    return {
-      day: d.toLocaleDateString(langLocale, { day: "2-digit" }),
-      month: d.toLocaleDateString(langLocale, { month: "short" }).replace(".", "").toUpperCase()
-    };
-  }
 
   const { firstDay, daysInMonth } = getMonthInfo(year, month);
   const yearsRange = Array.from({ length: today.getFullYear() + 10 - 1995 + 1 }, (_, i) => 1995 + i);
