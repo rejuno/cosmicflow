@@ -1,13 +1,10 @@
 import express from "express";
 import fetch from "node-fetch";
 import cors from "cors";
-import dotenv from "dotenv";
 import { translate, SUPPORTED_LANGUAGES } from "./translator.js";
 import { getMoon } from "./moon.js";
 import { readFileSync } from "node:fs";
 import { fetchWomenAstronauts } from "./astronauts.js";
-
-dotenv.config();
 
 const app = express();
 app.use(cors());
@@ -280,8 +277,4 @@ app.get("/api/sky", async (req, res) => {
   }
 });
 
-/* --- RODAR BACKEND --- */
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🌌 Backend rodando em http://localhost:${PORT}`);
-});
+export default app;
