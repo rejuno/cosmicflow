@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "update:astronauts": "node scripts/update-astronauts.js"
   },
   "dependencies": {
     "@vitalets/google-translate-api": "^9.2.1",

@@ -4,6 +4,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { translate, SUPPORTED_LANGUAGES } from "./translator.js";
 import { getMoon } from "./moon.js";
+import { readFileSync } from "node:fs";
+import { fetchWomenAstronauts } from "./astronauts.js";
 
 dotenv.config();
 
@@ -151,37 +153,35 @@ app.get("/api/moon", (req, res) => {
   res.json(getMoon());
 });
 
-/* --- ASTRONAUTA DO DIA (The Space Devs), com cache de 24h --- */
+/* --- ASTRONAUTA DO DIA: mulheres no espaço (Wikidata), cache de 24h --- */
+
+// Lista reserva, gerada por "npm run update:astronauts" e salva no repositório
+const FALLBACK_ASTRONAUTS = JSON.parse(
+  readFileSync(new URL("./data/astronauts.json", import.meta.url), "utf8")
+);
+
 const astronautCache = { list: null, expiresAt: 0 };
 
-// Devolve a lista de astronautas da NASA: do cache ou da API. null se nunca deu certo.
+// Devolve a lista: do cache, do Wikidata ou, em último caso, do arquivo reserva
 async function getAstronauts() {
   if (astronautCache.list && Date.now() < astronautCache.expiresAt) {
     console.log("Astronautas: cache HIT");
     return astronautCache.list;
   }
 
-  console.log("Astronautas: cache MISS, buscando na Space Devs");
+  console.log("Astronautas: cache MISS, buscando no Wikidata");
   try {
-    const response = await fetch(
-      "https://ll.thespacedevs.com/2.2.0/astronaut/?agency_ids=44&limit=50&format=json"
-    );
-    if (!response.ok) {
-      throw new Error(`Space Devs respondeu ${response.status}`);
-    }
-
-    const json = await response.json();
-    astronautCache.list = json.results
-      .filter((a) => a.profile_image) // só quem tem foto
-      .map((a) => ({ id: a.id, name: a.name, profile_image: a.profile_image }));
+    astronautCache.list = await fetchWomenAstronauts();
     astronautCache.expiresAt = Date.now() + ONE_DAY;
   } catch (err) {
     console.error("Astronautas:", err.message);
-    // Plano B: se já temos uma lista antiga, seguimos com ela
-    // e só tentamos a API de novo daqui a 15 minutos
-    if (astronautCache.list) {
-      astronautCache.expiresAt = Date.now() + 15 * 60 * 1000;
+    // Nunca deu certo desde que o servidor ligou? Usa o arquivo reserva
+    if (!astronautCache.list) {
+      console.log("Astronautas: usando a lista reserva do arquivo");
+      astronautCache.list = FALLBACK_ASTRONAUTS;
     }
+    // Tenta o Wikidata de novo daqui a 15 minutos
+    astronautCache.expiresAt = Date.now() + 15 * 60 * 1000;
   }
 
   return astronautCache.list;
@@ -190,21 +190,13 @@ async function getAstronauts() {
 app.get("/api/astronaut", async (req, res) => {
   const list = await getAstronauts();
   if (!list || list.length === 0) {
-    return res.status(502).json({ error: "Não foi possível buscar os astronautas" });
+    return res.status(502).json({ error: "Não foi possível buscar as astronautas" });
   }
 
-  // Mesmo astronauta para todos no mesmo dia; muda sozinho amanhã
+  // Mesma astronauta para todos no mesmo dia; muda sozinha amanhã
   const dayNumber = Math.floor(Date.now() / ONE_DAY);
   res.json(list[dayNumber % list.length]);
 });
-
-// Hora sideral local (0–24h): qual ascensão reta está bem em cima
-// de quem está na longitude "lon" neste momento.
-function localSiderealTime(lon, date = new Date()) {
-  const julianDay = date.getTime() / 86400000 + 2440587.5;
-  const gmst = 18.697374558 + 24.06570982441908 * (julianDay - 2451545.0);
-  return (((gmst + lon / 15) % 24) + 24) % 24;
-}
 
 
 /* --- CÉU LOCAL: mapa estelar centrado no céu acima do usuário --- */
