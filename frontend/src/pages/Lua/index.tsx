@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 
 import crescenteGibosa from "./assets/images/crescentegibosa.webp";
 import luaCheia from "./assets/images/luacheia.webp";
@@ -36,19 +35,14 @@ export default function Lua() {
   };
 
   useEffect(() => {
-    async function loadMoonPhase() {
+      async function loadMoonPhase() {
       try {
-        const apiKey = import.meta.env.VITE_WEATHER_API_KEY;
-        const response = await axios.get(
-          "https://api.weatherapi.com/v1/astronomy.json",
-          {
-            params: {
-              key: apiKey,
-              q: "São Paulo",
-            },
-          }
-        );
-        setMoon(response.data.astronomy.astro);
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/moon`);
+        if (!response.ok) {
+          throw new Error(`Backend respondeu ${response.status}`);
+        }
+        const data: MoonPhase = await response.json();
+        setMoon(data);
       } catch (err) {
         setError("Erro ao carregar fase da lua");
         console.error(err);
