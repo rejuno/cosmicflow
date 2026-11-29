@@ -17,7 +17,7 @@ export default function CeuLocal() {
         try {
           const { latitude, longitude } = position.coords;
           const res = await fetch(
-            `https://cosmicflow.onrender.com/api/sky?lat=${latitude}&lon=${longitude}`
+            `${import.meta.env.VITE_BACKEND_URL}/api/sky?lat=${latitude}&lon=${longitude}`
           );
           const data = await res.json();
 
