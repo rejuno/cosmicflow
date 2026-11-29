@@ -2,6 +2,7 @@ import express from "express";
 import fetch from "node-fetch";
 import cors from "cors";
 import dotenv from "dotenv";
+import { translate, SUPPORTED_LANGUAGES } from "./translator.js";
 
 dotenv.config();
 
@@ -36,44 +37,74 @@ async function fetchApod(date) {
   return response.json();
 }
 
+// Devolve o APOD em inglês: do cache ou da NASA (com plano B). null se falhar.
+async function getApod() {
+  if (apodCache.data && Date.now() < apodCache.expiresAt) {
+    console.log("APOD: cache HIT");
+    return apodCache.data;
+  }
+
+  console.log("APOD: cache MISS, buscando na NASA");
+  let json = await fetchApod(nasaDate(0));
+  let ttl = ONE_HOUR;
+
+  if (!json) {
+    console.log("APOD: hoje falhou, usando ontem");
+    json = await fetchApod(nasaDate(1));
+    ttl = 15 * 60 * 1000;
+  }
+
+  if (!json) return null;
+
+  const apod = {
+    date: json.date,
+    title: json.title,
+    explanation: json.explanation,
+    url: json.url,
+    media_type: json.media_type,
+  };
+
+  apodCache.data = apod;
+  apodCache.expiresAt = Date.now() + ttl;
+  return apod;
+}
+
+// Traduções guardadas por "data:idioma", ex.: "2026-11-28:pt"
+const translationCache = new Map();
+
 app.get("/api/apod", async (req, res) => {
   try {
-    // 1. Cache válido? Responde direto
-    if (apodCache.data && Date.now() < apodCache.expiresAt) {
-      console.log("APOD: cache HIT");
-      return res.json(apodCache.data);
-    }
-
-    // 2. Tenta hoje; se falhar, tenta ontem (plano B)
-    console.log("APOD: cache MISS, buscando na NASA");
-    let json = await fetchApod(nasaDate(0));
-    let ttl = ONE_HOUR;
-
-    if (!json) {
-      console.log("APOD: hoje falhou, usando ontem");
-      json = await fetchApod(nasaDate(1));
-      ttl = 15 * 60 * 1000; // 15 min: logo tenta hoje de novo
-    }
-
-    // 3. Os dois falharam: erro do serviço externo
-    if (!json) {
+    const apod = await getApod();
+    if (!apod) {
       return res.status(502).json({ error: "Não foi possível buscar a imagem do dia" });
     }
 
-    // 4. Só os campos que o front usa
-    const apod = {
-      date: json.date,
-      title: json.title,
-      explanation: json.explanation,
-      url: json.url,
-      media_type: json.media_type,
-    };
+    // Sem idioma, inglês ou idioma desconhecido: devolve o original
+    const lang = req.query.lang;
+    if (!SUPPORTED_LANGUAGES.includes(lang)) {
+      return res.json(apod);
+    }
 
-    // 5. Guarda no cache
-    apodCache.data = apod;
-    apodCache.expiresAt = Date.now() + ttl;
+    const key = `${apod.date}:${lang}`;
+    if (translationCache.has(key)) {
+      console.log(`Tradução: cache HIT (${key})`);
+      return res.json(translationCache.get(key));
+    }
 
-    res.json(apod);
+    console.log(`Tradução: cache MISS (${key})`);
+    const [title, explanation] = await Promise.all([
+      translate(apod.title, lang),
+      translate(apod.explanation, lang),
+    ]);
+
+    // Tradução falhou? Entrega em inglês, mas NÃO guarda no cache
+    if (!title || !explanation) {
+      return res.json(apod);
+    }
+
+    const translated = { ...apod, title, explanation };
+    translationCache.set(key, translated);
+    res.json(translated);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Erro ao buscar a imagem do dia" });
