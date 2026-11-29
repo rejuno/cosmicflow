@@ -12,6 +12,75 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
+
+/* --- APOD: imagem astronômica do dia (NASA), com cache e fallback --- */
+const ONE_HOUR = 60 * 60 * 1000; // em milissegundos
+const ONE_DAY = 24 * ONE_HOUR;
+const apodCache = { data: null, expiresAt: 0 };
+
+// Data no fuso da NASA (horário de Nova York), no formato AAAA-MM-DD
+function nasaDate(daysAgo = 0) {
+  const d = new Date(Date.now() - daysAgo * ONE_DAY);
+  return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+}
+
+// Busca o APOD de uma data. Devolve os dados ou null se falhar
+async function fetchApod(date) {
+  const response = await fetch(
+    `https://api.nasa.gov/planetary/apod?api_key=${process.env.NASA_API_KEY}&date=${date}`
+  );
+  if (!response.ok) {
+    console.error(`NASA respondeu ${response.status} para ${date}`);
+    return null;
+  }
+  return response.json();
+}
+
+app.get("/api/apod", async (req, res) => {
+  try {
+    // 1. Cache válido? Responde direto
+    if (apodCache.data && Date.now() < apodCache.expiresAt) {
+      console.log("APOD: cache HIT");
+      return res.json(apodCache.data);
+    }
+
+    // 2. Tenta hoje; se falhar, tenta ontem (plano B)
+    console.log("APOD: cache MISS, buscando na NASA");
+    let json = await fetchApod(nasaDate(0));
+    let ttl = ONE_HOUR;
+
+    if (!json) {
+      console.log("APOD: hoje falhou, usando ontem");
+      json = await fetchApod(nasaDate(1));
+      ttl = 15 * 60 * 1000; // 15 min: logo tenta hoje de novo
+    }
+
+    // 3. Os dois falharam: erro do serviço externo
+    if (!json) {
+      return res.status(502).json({ error: "Não foi possível buscar a imagem do dia" });
+    }
+
+    // 4. Só os campos que o front usa
+    const apod = {
+      date: json.date,
+      title: json.title,
+      explanation: json.explanation,
+      url: json.url,
+      media_type: json.media_type,
+    };
+
+    // 5. Guarda no cache
+    apodCache.data = apod;
+    apodCache.expiresAt = Date.now() + ttl;
+
+    res.json(apod);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Erro ao buscar a imagem do dia" });
+  }
+});
+
+
 /* --- ROTA EXISTENTE: Gerar imagem do céu --- */
 app.get("/api/sky", async (req, res) => {
   try {
