@@ -71,14 +71,7 @@ export default function CalendarioLunar() {
     return () => observer.disconnect();
   }, []);
 
-  async function translateText(text: string, targetLang: Language) {
-    if (targetLang === "en" || !text) return text;
-    try {
-      const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`);
-      const json = await res.json();
-      return json[0].map((item: any) => item[0]).join("");
-    } catch { return text; }
-  }
+  
 
   function formatDayMonth(dateStr: string) {
     const d = new Date(dateStr + "T12:00:00");
@@ -92,25 +85,23 @@ export default function CalendarioLunar() {
   const { firstDay, daysInMonth } = getMonthInfo(year, month);
   const yearsRange = Array.from({ length: today.getFullYear() + 10 - 1995 + 1 }, (_, i) => 1995 + i);
 
-  async function openDay(date: string) {
+    async function openDay(date: string) {
     setLoading(true);
-    const cacheKey = `nasa_${date}_${language}`;
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-      setData(JSON.parse(cached));
-      setOpenModal(true);
-      setLoading(false);
-      return;
-    }
     try {
-      const res = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${import.meta.env.VITE_NASA_API_KEY}&date=${date}`);
-      const json = await res.json();
-      const [tTitle, tExp] = await Promise.all([translateText(json.title, language), translateText(json.explanation, language)]);
-      const finalData = { ...json, title: tTitle, explanation: tExp };
-      localStorage.setItem(cacheKey, JSON.stringify(finalData));
-      setData(finalData);
+      const response = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/apod?date=${date}&lang=${language}`
+      );
+      if (!response.ok) {
+        throw new Error(`Backend respondeu ${response.status}`);
+      }
+      const json: NasaApod = await response.json();
+      setData(json);
       setOpenModal(true);
-    } catch (e) { console.error(e); } finally { setLoading(false); }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
