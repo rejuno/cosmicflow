@@ -1,26 +1,38 @@
 /*
  * ADAPTER DE TRADUÇÃO
  * O resto do backend só conhece translate(text, lang).
- * Para trocar de provedor (ex.: DeepL), basta mudar este arquivo.
- * Provedor atual: endpoint NÃO oficial do Google (pode parar sem aviso).
+ * Para trocar de provedor, basta mudar este arquivo.
+ * Provedor atual: Google Apps Script (LanguageApp), publicado como App da Web.
  */
 
 export const SUPPORTED_LANGUAGES = ["pt", "es", "ja"];
 
 // Traduz de inglês para lang. Devolve o texto traduzido ou null se falhar.
 export async function translate(text, lang) {
-  try {
-    const url =
-      "https://translate.googleapis.com/translate_a/single" +
-      `?client=gtx&sl=en&tl=${lang}&dt=t&q=${encodeURIComponent(text)}`;
+  const url = process.env.TRANSLATE_SCRIPT_URL;
+  if (!url) {
+    console.error("Tradução: TRANSLATE_SCRIPT_URL não configurada");
+    return null;
+  }
 
-    const response = await fetch(url);
-    if (!response.ok) return null;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, lang }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      console.error(`Tradução: script respondeu ${response.status}`);
+      return null;
+    }
 
     const json = await response.json();
-    // O Google devolve o texto em pedaços: [[["Olá", "Hello"], ...]]
-    const translated = json?.[0]?.map((part) => part[0]).join("");
-    return translated || null;
+    if (json.error) {
+      console.error("Tradução: erro no script:", json.error);
+      return null;
+    }
+    return json.translated || null;
   } catch (err) {
     console.error("Tradução falhou:", err.message);
     return null;
