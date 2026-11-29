@@ -8,6 +8,9 @@ dotenv.config();
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
 
 /* --- ROTA EXISTENTE: Gerar imagem do céu --- */
 app.get("/api/sky", async (req, res) => {
@@ -57,6 +60,7 @@ app.get("/api/sky", async (req, res) => {
 });
 
 /* --- RODAR BACKEND --- */
-app.listen(3000, () => {
-  console.log("🌌 Backend rodando em http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`🌌 Backend rodando em http://localhost:${PORT}`);
 });
