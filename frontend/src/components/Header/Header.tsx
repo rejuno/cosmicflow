@@ -29,11 +29,7 @@ export default function Header() {
     <header className="flex justify-end items-center w-full pr-12 py-2">
       <div className="flex flex-row w-full pl-12 items-center justify-between 2xl:pl-0 2xl:w-4/5">
         {/* LOGO */}
-        <img
-          src={isDark ? logoDark : logo}
-          alt="Logo Cosmic Flow"
-          className="w-40"
-        />
+        <img src={isDark ? logoDark : logo} alt="Logo Cosmic Flow" className="w-40" />
 
         {/* TEMA + BOTÃO */}
         <div className="flex items-center gap-4">

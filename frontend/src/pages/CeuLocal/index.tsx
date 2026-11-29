@@ -17,7 +17,7 @@ export default function CeuLocal() {
         try {
           const { latitude, longitude } = position.coords;
           const res = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/sky?lat=${latitude}&lon=${longitude}`
+            `${import.meta.env.VITE_BACKEND_URL}/api/sky?lat=${latitude}&lon=${longitude}`,
           );
           const data = await res.json();
 
@@ -37,13 +37,12 @@ export default function CeuLocal() {
         console.error(err);
         setError("Localização negada");
         setLoading(false);
-      }
+      },
     );
   }, []);
 
   return (
     <div className="relative w-full h-60 overflow-hidden rounded-xl bg-primary/10 border border-white/20 shadow-inner">
-      
       {/* --- ESTADO: CARREGANDO (ÓRBITA) --- */}
       {loading && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/20 backdrop-blur-sm transition-all duration-500">
@@ -63,8 +62,8 @@ export default function CeuLocal() {
         <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
           <span className="text-3xl mb-2">🔭</span>
           <p className="text-primary/70 font-sora text-sm italic">{error}</p>
-          <button 
-            onClick={() => window.location.reload()} 
+          <button
+            onClick={() => window.location.reload()}
             className="mt-2 text-[10px] uppercase tracking-widest text-primary border border-primary/30 px-2 py-1 rounded hover:bg-primary hover:text-white transition-all"
           >
             Tentar novamente
@@ -77,7 +76,7 @@ export default function CeuLocal() {
         <img
           src={imageUrl}
           alt="Céu local"
-          className={`w-full h-full object-cover transition-opacity duration-1000 ${loading ? 'opacity-0' : 'opacity-100'}`}
+          className={`w-full h-full object-cover transition-opacity duration-1000 ${loading ? "opacity-0" : "opacity-100"}`}
         />
       )}
 

@@ -21,7 +21,7 @@ export default function Lua() {
   const [error, setError] = useState<string | null>(null);
 
   const [language] = useState<Language>(() => {
-    const browserLang = navigator.language.split('-')[0];
+    const browserLang = navigator.language.split("-")[0];
     const supported: Language[] = ["pt", "en", "es", "ja"];
     return supported.includes(browserLang as Language) ? (browserLang as Language) : "en";
   });
@@ -31,11 +31,11 @@ export default function Lua() {
     pt: "Observando a lua...",
     en: "Observing the moon...",
     es: "Observando la luna...",
-    ja: "月を観察中..."
+    ja: "月を観察中...",
   };
 
   useEffect(() => {
-      async function loadMoonPhase() {
+    async function loadMoonPhase() {
       try {
         const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/moon`);
         if (!response.ok) {
@@ -54,44 +54,74 @@ export default function Lua() {
     loadMoonPhase();
   }, []);
 
-  const moonPhasesMap: Record<string, { img: string; size: string; labels: Record<Language, string> }> = {
-    "New Moon": { 
-      img: luaNova, size: "w-40", 
-      labels: { pt: "Lua Nova", en: "New Moon", es: "Luna Nueva", ja: "新月" } 
+  const moonPhasesMap: Record<
+    string,
+    { img: string; size: string; labels: Record<Language, string> }
+  > = {
+    "New Moon": {
+      img: luaNova,
+      size: "w-40",
+      labels: { pt: "Lua Nova", en: "New Moon", es: "Luna Nueva", ja: "新月" },
     },
-    "Waxing Crescent": { 
-      img: luaCrescente, size: "w-24", 
-      labels: { pt: "Lua Crescente", en: "Waxing Crescent", es: "Luna Creciente", ja: "三日月" } 
+    "Waxing Crescent": {
+      img: luaCrescente,
+      size: "w-24",
+      labels: { pt: "Lua Crescente", en: "Waxing Crescent", es: "Luna Creciente", ja: "三日月" },
     },
-    "First Quarter": { 
-      img: quartoCrescente, size: "w-24", 
-      labels: { pt: "Quarto Crescente", en: "First Quarter", es: "Cuarto Creciente", ja: "上弦の月" } 
+    "First Quarter": {
+      img: quartoCrescente,
+      size: "w-24",
+      labels: {
+        pt: "Quarto Crescente",
+        en: "First Quarter",
+        es: "Cuarto Creciente",
+        ja: "上弦の月",
+      },
     },
-    "Waxing Gibbous": { 
-      img: crescenteGibosa, size: "w-32", 
-      labels: { pt: "Crescente Gibosa", en: "Waxing Gibbous", es: "Gibosa Creciente", ja: "十三夜月" } 
+    "Waxing Gibbous": {
+      img: crescenteGibosa,
+      size: "w-32",
+      labels: {
+        pt: "Crescente Gibosa",
+        en: "Waxing Gibbous",
+        es: "Gibosa Creciente",
+        ja: "十三夜月",
+      },
     },
-    "Full Moon": { 
-      img: luaCheia, size: "w-40 pl-3", 
-      labels: { pt: "Lua Cheia", en: "Full Moon", es: "Luna Llena", ja: "満月" } 
+    "Full Moon": {
+      img: luaCheia,
+      size: "w-40 pl-3",
+      labels: { pt: "Lua Cheia", en: "Full Moon", es: "Luna Llena", ja: "満月" },
     },
-    "Waning Gibbous": { 
-      img: minguanteGibosa, size: "w-32 pr-3", 
-      labels: { pt: "Minguante Gibosa", en: "Waning Gibbous", es: "Gibosa Menguante", ja: "寝待月" } 
+    "Waning Gibbous": {
+      img: minguanteGibosa,
+      size: "w-32 pr-3",
+      labels: {
+        pt: "Minguante Gibosa",
+        en: "Waning Gibbous",
+        es: "Gibosa Menguante",
+        ja: "寝待月",
+      },
     },
-    "Last Quarter": { 
-      img: quartoMinguante, size: "w-24", 
-      labels: { pt: "Quarto Minguante", en: "Last Quarter", es: "Cuarto Menguante", ja: "下弦の月" } 
+    "Last Quarter": {
+      img: quartoMinguante,
+      size: "w-24",
+      labels: {
+        pt: "Quarto Minguante",
+        en: "Last Quarter",
+        es: "Cuarto Menguante",
+        ja: "下弦の月",
+      },
     },
-    "Waning Crescent": { 
-      img: luaMinguante, size: "w-24", 
-      labels: { pt: "Lua Minguante", en: "Waning Crescent", es: "Luna Menguante", ja: "有明月" } 
+    "Waning Crescent": {
+      img: luaMinguante,
+      size: "w-24",
+      labels: { pt: "Lua Minguante", en: "Waning Crescent", es: "Luna Menguante", ja: "有明月" },
     },
   };
 
   return (
     <div className="relative rounded-2xl bg-white p-6 w-full min-h-[320px] flex items-center justify-center shadow-sm border border-gray-100">
-      
       {/* --- ANIMAÇÃO DE LOADING --- */}
       {loading && (
         <div className="flex flex-col items-center justify-center space-y-4">
@@ -113,7 +143,7 @@ export default function Lua() {
       {!loading && error && (
         <div className="text-center">
           <p className="text-red-400 font-sora">{error}</p>
-          <button 
+          <button
             onClick={() => window.location.reload()}
             className="mt-2 text-xs text-primary underline"
           >
@@ -131,10 +161,10 @@ export default function Lua() {
 
             return (
               <div className="flex flex-col items-center text-center p-0 justify-center gap-7 h-[240px]">
-                <img 
-                  src={phaseData.img} 
-                  alt={phaseData.labels[language]} 
-                  className={`${phaseData.size} drop-shadow-2xl`} 
+                <img
+                  src={phaseData.img}
+                  alt={phaseData.labels[language]}
+                  className={`${phaseData.size} drop-shadow-2xl`}
                 />
                 <p className="text-primary font-cinzel text-xl font-bold uppercase tracking-wide">
                   {phaseData.labels[language]}

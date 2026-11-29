@@ -1,4 +1,5 @@
-import { ReactNode, useEffect } from "react";
+import { useEffect } from "react";
+import type { ReactNode } from "react";
 
 type ModalProps = {
   isOpen: boolean;
@@ -50,32 +51,28 @@ export default function Modal({
       />
 
       {/* Modal */}
-      <div className="
+      <div
+        className="
         relative z-10
         w-full max-w-3xl
         max-h-[90vh]
         bg-white rounded-2xl shadow-xl
         flex flex-col
         mx-4
-      ">
-        {/* Header */}
-        {(title || onClose) && (
-          <div className="flex items-center justify-between border-b px-6 py-4 shrink-0">
-            {title && (
-              <h2 className="text-2xl font-bold font-cinzel text-primary">
-                {title}
-              </h2>
-            )}
+      "
+      >
+        {/* Header (sempre aparece: onClose é obrigatório, então o botão de fechar sempre existe) */}
+        <div className="flex items-center justify-between border-b px-6 py-4 shrink-0">
+          {title && <h2 className="text-2xl font-bold font-cinzel text-primary">{title}</h2>}
 
-            <button
-              onClick={onClose}
-              className="text-primary text-xl bg-transparent border-none hover:text-black"
-              aria-label="Fechar modal"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+          <button
+            onClick={onClose}
+            className="text-primary text-xl bg-transparent border-none hover:text-black"
+            aria-label="Fechar modal"
+          >
+            ✕
+          </button>
+        </div>
 
         {/* Body (scroll aqui) */}
         <div className="flex-1 overflow-y-auto px-6 py-4 text-primary font-sora text-base font-light gap-4 flex flex-col">
@@ -84,9 +81,7 @@ export default function Modal({
 
         {/* Footer */}
         {footer && (
-          <div className="border-t px-6 py-4 flex justify-end gap-2 shrink-0">
-            {footer}
-          </div>
+          <div className="border-t px-6 py-4 flex justify-end gap-2 shrink-0">{footer}</div>
         )}
       </div>
     </div>

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-
 interface Astronaut {
   id: string;
   name: string;
@@ -13,7 +12,7 @@ export default function Astronauts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     async function loadAstronaut() {
       try {
         const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/astronaut`);
@@ -37,16 +36,14 @@ export default function Astronauts() {
     <div
       className="group cursor-pointer flex flex-col items-center justify-center transition-all"
       onClick={() =>
-        astronaut && window.open(
-          `https://www.google.com/search?q=${encodeURIComponent(
-            astronaut.name
-          )}`,
-          "_blank"
+        astronaut &&
+        window.open(
+          `https://www.google.com/search?q=${encodeURIComponent(astronaut.name)}`,
+          "_blank",
         )
       }
     >
       <div className="w-64 h-64 relative">
-        
         {/* --- CARREGAMENTO BONITO --- */}
         {loading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-primary/5 rounded-full border border-primary/10 backdrop-blur-sm">
@@ -78,7 +75,7 @@ export default function Astronauts() {
             <img
               src={astronaut.profile_image ?? ""}
               alt={astronaut.name}
-              className={`w-full h-full rounded-full object-cover object-top-left transition-opacity duration-1000 ${loading ? 'opacity-0' : 'opacity-100'}`}
+              className={`w-full h-full rounded-full object-cover object-top-left transition-opacity duration-1000 ${loading ? "opacity-0" : "opacity-100"}`}
             />
 
             {/* OVERLAY (Seu Design Original) */}
@@ -114,7 +111,6 @@ export default function Astronauts() {
           Foto: Wikimedia Commons
         </a>
       )}
-
     </div>
   );
 }
