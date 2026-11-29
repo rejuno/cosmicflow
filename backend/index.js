@@ -47,6 +47,15 @@ function isValidApodDate(date) {
   return date >= FIRST_APOD && date <= nasaDate(0);
 }
 
+// A NASA passou a devolver, para várias datas, um texto genérico do science.nasa.gov
+// em vez do APOD real. Esse texto sempre começa com esta frase.
+const NASA_PLACEHOLDER = "Discover the cosmos!";
+
+// Resposta sem explicação ou com o texto genérico não serve
+function isInvalidApod(json) {
+  return !json.explanation || json.explanation.trim().startsWith(NASA_PLACEHOLDER);
+}
+
 // Busca o APOD de uma data. Devolve os dados ou null se falhar
 async function fetchApod(date) {
   const response = await fetch(
@@ -56,7 +65,13 @@ async function fetchApod(date) {
     console.error(`NASA respondeu ${response.status} para ${date}`);
     return null;
   }
-  return response.json();
+
+  const json = await response.json();
+  if (isInvalidApod(json)) {
+    console.error(`NASA devolveu conteúdo genérico para ${date}`);
+    return null;
+  }
+  return json;
 }
 
 // Devolve o APOD em inglês de uma data (ou de hoje, se date não vier). null se falhar.

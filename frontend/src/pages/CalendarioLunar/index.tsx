@@ -34,6 +34,8 @@ const i18n = {
     prev: "Mês anterior",
     next: "Próximo mês",
     connector: "de",
+    unavailable:
+      "Conteúdo indisponível para esta data. A NASA está com instabilidade; tente outra data ou volte mais tarde.",
   },
   en: {
     weekDays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -56,6 +58,8 @@ const i18n = {
     prev: "Previous month",
     next: "Next month",
     connector: "",
+    unavailable:
+      "Content unavailable for this date. NASA is having issues; try another date or come back later.",
   },
   es: {
     weekDays: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
@@ -78,6 +82,8 @@ const i18n = {
     prev: "Mes anterior",
     next: "Próximo mes",
     connector: "de",
+    unavailable:
+      "Contenido no disponible para esta fecha. La NASA tiene problemas; prueba otra fecha o vuelve más tarde.",
   },
   ja: {
     weekDays: ["日", "月", "火", "水", "木", "金", "土"],
@@ -87,6 +93,8 @@ const i18n = {
     prev: "前月",
     next: "来月",
     connector: "",
+    unavailable:
+      "この日のコンテンツは利用できません。NASA側で問題が発生しています。別の日付を試すか、後でもう一度お試しください。",
   },
 };
 
@@ -109,6 +117,7 @@ export default function CalendarioLunar() {
   const [data, setData] = useState<NasaApod | null>(null);
   const [openModal, setOpenModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
 
   const [language] = useState<Language>(() => {
     const browserLang = navigator.language.split("-")[0];
@@ -136,6 +145,7 @@ export default function CalendarioLunar() {
 
   async function openDay(date: string) {
     setLoading(true);
+    setError(false);
     try {
       const response = await fetch(
         `${import.meta.env.VITE_BACKEND_URL}/api/apod?date=${date}&lang=${language}`,
@@ -148,6 +158,9 @@ export default function CalendarioLunar() {
       setOpenModal(true);
     } catch (err) {
       console.error(err);
+      setData(null);
+      setError(true);
+      setOpenModal(true);
     } finally {
       setLoading(false);
     }
@@ -278,6 +291,9 @@ export default function CalendarioLunar() {
         title={data?.title}
         footer={<Button onClick={() => setOpenModal(false)} text={texts.btnFechar} />}
       >
+        {error && (
+          <p className="mt-4 font-sora text-xl font-normal text-primary">{texts.unavailable}</p>
+        )}
         {data && (
           <>
             {data.media_type === "image" && data.url && (
