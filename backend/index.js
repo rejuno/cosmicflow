@@ -3,6 +3,7 @@ import fetch from "node-fetch";
 import cors from "cors";
 import dotenv from "dotenv";
 import { translate, SUPPORTED_LANGUAGES } from "./translator.js";
+import { getMoon } from "./moon.js";
 
 dotenv.config();
 
@@ -111,6 +112,10 @@ app.get("/api/apod", async (req, res) => {
   }
 });
 
+/* --- LUA: fase calculada (sem API externa) --- */
+app.get("/api/moon", (req, res) => {
+  res.json(getMoon());
+});
 
 /* --- ROTA EXISTENTE: Gerar imagem do céu --- */
 app.get("/api/sky", async (req, res) => {
