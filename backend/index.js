@@ -15,15 +15,34 @@ app.get("/health", (req, res) => {
 });
 
 
-/* --- APOD: imagem astronômica do dia (NASA), com cache e fallback --- */
+/* --- APOD: imagem astronômica do dia (NASA), com cache por data --- */
 const ONE_HOUR = 60 * 60 * 1000; // em milissegundos
 const ONE_DAY = 24 * ONE_HOUR;
-const apodCache = { data: null, expiresAt: 0 };
+const FIRST_APOD = "1995-06-16"; // primeiro APOD da história
+const MAX_CACHE_ITEMS = 500;
+
+const apodCache = new Map();        // "today" ou "2025-06-01" → { data, expiresAt }
+const translationCache = new Map(); // "2025-06-01:pt" → APOD traduzido
+
+// Guarda no Map; se lotou, remove o item mais antigo (FIFO)
+function setWithLimit(map, key, value) {
+  if (map.size >= MAX_CACHE_ITEMS) {
+    const oldestKey = map.keys().next().value;
+    map.delete(oldestKey);
+  }
+  map.set(key, value);
+}
 
 // Data no fuso da NASA (horário de Nova York), no formato AAAA-MM-DD
 function nasaDate(daysAgo = 0) {
   const d = new Date(Date.now() - daysAgo * ONE_DAY);
   return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+}
+
+// Formato AAAA-MM-DD e entre o primeiro APOD e hoje
+function isValidApodDate(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  return date >= FIRST_APOD && date <= nasaDate(0);
 }
 
 // Busca o APOD de uma data. Devolve os dados ou null se falhar
@@ -38,21 +57,32 @@ async function fetchApod(date) {
   return response.json();
 }
 
-// Devolve o APOD em inglês: do cache ou da NASA (com plano B). null se falhar.
-async function getApod() {
-  if (apodCache.data && Date.now() < apodCache.expiresAt) {
-    console.log("APOD: cache HIT");
-    return apodCache.data;
+// Devolve o APOD em inglês de uma data (ou de hoje, se date não vier). null se falhar.
+async function getApod(date) {
+  const key = date ?? "today";
+  const cached = apodCache.get(key);
+  if (cached && Date.now() < cached.expiresAt) {
+    console.log(`APOD: cache HIT (${key})`);
+    return cached.data;
   }
 
-  console.log("APOD: cache MISS, buscando na NASA");
-  let json = await fetchApod(nasaDate(0));
-  let ttl = ONE_HOUR;
+  console.log(`APOD: cache MISS (${key}), buscando na NASA`);
+  let json;
+  let ttl;
 
-  if (!json) {
-    console.log("APOD: hoje falhou, usando ontem");
-    json = await fetchApod(nasaDate(1));
-    ttl = 15 * 60 * 1000;
+  if (date) {
+    // Dia escolhido no calendário: a imagem daquele dia nunca muda
+    json = await fetchApod(date);
+    ttl = Infinity;
+  } else {
+    // Hoje: tenta hoje; se falhar, ontem (plano B)
+    json = await fetchApod(nasaDate(0));
+    ttl = ONE_HOUR;
+    if (!json) {
+      console.log("APOD: hoje falhou, usando ontem");
+      json = await fetchApod(nasaDate(1));
+      ttl = 15 * 60 * 1000;
+    }
   }
 
   if (!json) return null;
@@ -65,23 +95,27 @@ async function getApod() {
     media_type: json.media_type,
   };
 
-  apodCache.data = apod;
-  apodCache.expiresAt = Date.now() + ttl;
+  setWithLimit(apodCache, key, { data: apod, expiresAt: Date.now() + ttl });
   return apod;
 }
 
-// Traduções guardadas por "data:idioma", ex.: "2026-11-28:pt"
-const translationCache = new Map();
-
 app.get("/api/apod", async (req, res) => {
   try {
-    const apod = await getApod();
+    const { date, lang } = req.query;
+
+    // Validação: data é opcional, mas se vier precisa ser válida
+    if (date !== undefined && !isValidApodDate(date)) {
+      return res
+        .status(400)
+        .json({ error: `Data inválida: use AAAA-MM-DD entre ${FIRST_APOD} e hoje` });
+    }
+
+    const apod = await getApod(date);
     if (!apod) {
       return res.status(502).json({ error: "Não foi possível buscar a imagem do dia" });
     }
 
     // Sem idioma, inglês ou idioma desconhecido: devolve o original
-    const lang = req.query.lang;
     if (!SUPPORTED_LANGUAGES.includes(lang)) {
       return res.json(apod);
     }
@@ -104,7 +138,7 @@ app.get("/api/apod", async (req, res) => {
     }
 
     const translated = { ...apod, title, explanation };
-    translationCache.set(key, translated);
+    setWithLimit(translationCache, key, translated);
     res.json(translated);
   } catch (err) {
     console.error(err);
