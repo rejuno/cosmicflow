@@ -35,60 +35,24 @@ export default function DataComemorativa() {
     return () => observer.disconnect();
   }, []);
 
-  async function translateText(text: string, targetLang: Language) {
-    if (targetLang === "en" || !text) return text;
-    try {
-      const res = await fetch(
-        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`
-      );
-      const json = await res.json();
-      return json?.[0]?.map((item: any) => item[0]).join("") || text;
-    } catch (error) {
-      return text;
-    }
-  }
-
-  useEffect(() => {
+    useEffect(() => {
     async function fetchData() {
       try {
-        const nasaDate = new Date(new Date().getTime() - 5 * 60 * 60 * 1000);
-        const yyyy = nasaDate.getUTCFullYear();
-        const mm = String(nasaDate.getUTCMonth() + 1).padStart(2, "0");
-        const dd = String(nasaDate.getUTCDate()).padStart(2, "0");
-        const todayStr = `${yyyy}-${mm}-${dd}`;
-
-        const cacheKey = `nasa_today_${todayStr}_${language}`;
-        const cached = localStorage.getItem(cacheKey);
-
-        if (cached) {
-          setData(JSON.parse(cached));
-          setStatus("success");
-          return;
+        const response = await fetch(
+          `${import.meta.env.VITE_BACKEND_URL}/api/apod?lang=${language}`
+        );
+        if (!response.ok) {
+          throw new Error(`Backend respondeu ${response.status}`);
         }
-
-        const apiKey = import.meta.env.VITE_NASA_API_KEY;
-        const res = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${apiKey}&date=${todayStr}`);
-        let json = await res.json();
-
-        if (!res.ok) {
-          const fallbackRes = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${apiKey}`);
-          json = await fallbackRes.json();
-          if (!fallbackRes.ok) throw new Error("Erro na API");
-        }
-
-        const [translatedTitle, translatedExp] = await Promise.all([
-          translateText(json.title, language),
-          translateText(json.explanation, language),
-        ]);
-
-        const finalData = { ...json, title: translatedTitle, explanation: translatedExp };
-        localStorage.setItem(cacheKey, JSON.stringify(finalData));
-        setData(finalData);
+        const json: NasaApod = await response.json();
+        setData(json);
         setStatus("success");
       } catch (err) {
+        console.error(err);
         setStatus("error");
       }
     }
+
     fetchData();
   }, [language]);
 

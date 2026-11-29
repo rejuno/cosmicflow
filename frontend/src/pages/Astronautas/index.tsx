@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+
 
 interface Astronaut {
-  id: number;
+  id: string;
   name: string;
-  profile_image: string | null;
+  profile_image: string;
+  image_credit_url: string;
 }
 
 export default function Astronauts() {
@@ -12,51 +13,15 @@ export default function Astronauts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+    useEffect(() => {
     async function loadAstronaut() {
       try {
-        const todayKey = new Date().toISOString().split("T")[0];
-
-        const saved = localStorage.getItem("astronautOfTheDay");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed.date === todayKey) {
-            setAstronaut(parsed.astronaut);
-            setLoading(false);
-            return;
-          }
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/astronaut`);
+        if (!response.ok) {
+          throw new Error(`Backend respondeu ${response.status}`);
         }
-
-        const response = await axios.get(
-          "https://ll.thespacedevs.com/2.2.0/astronaut/",
-          {
-            params: {
-              agency_ids: 44,
-              limit: 50,
-              format: "json",
-            },
-          }
-        );
-
-        const results: Astronaut[] = response.data.results;
-
-        if (results.length === 0) {
-          setError("Nenhum astronauta encontrado");
-          return;
-        }
-
-        const randomIndex = Math.floor(Math.random() * results.length);
-        const selectedAstronaut = results[randomIndex];
-
-        localStorage.setItem(
-          "astronautOfTheDay",
-          JSON.stringify({
-            date: todayKey,
-            astronaut: selectedAstronaut,
-          })
-        );
-
-        setAstronaut(selectedAstronaut);
+        const data: Astronaut = await response.json();
+        setAstronaut(data);
       } catch (err) {
         setError("Erro ao carregar astronauta");
         console.error(err);
@@ -137,6 +102,19 @@ export default function Astronauts() {
           </>
         )}
       </div>
+
+      {astronaut && !loading && (
+        <a
+          href={astronaut.image_credit_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="mt-3 text-xs font-sora text-primary/70 underline hover:text-primary"
+        >
+          Foto: Wikimedia Commons
+        </a>
+      )}
+
     </div>
   );
 }
