@@ -164,13 +164,29 @@ app.get("/api/astronaut", async (req, res) => {
   res.json(list[dayNumber % list.length]);
 });
 
-/* --- ROTA EXISTENTE: Gerar imagem do céu --- */
+// Hora sideral local (0–24h): qual ascensão reta está bem em cima
+// de quem está na longitude "lon" neste momento.
+function localSiderealTime(lon, date = new Date()) {
+  const julianDay = date.getTime() / 86400000 + 2440587.5;
+  const gmst = 18.697374558 + 24.06570982441908 * (julianDay - 2451545.0);
+  return (((gmst + lon / 15) % 24) + 24) % 24;
+}
+
+
+/* --- CÉU LOCAL: mapa estelar centrado no céu acima do usuário --- */
 app.get("/api/sky", async (req, res) => {
   try {
-    const { lat, lon } = req.query;
+    const lat = Number(req.query.lat);
+    const lon = Number(req.query.lon);
 
-    if (!lat || !lon) {
-      return res.status(400).json({ error: "Latitude e longitude são obrigatórias" });
+    // Validação: precisam ser números e estar dentro do globo
+    if (
+      !Number.isFinite(lat) || !Number.isFinite(lon) ||
+      Math.abs(lat) > 90 || Math.abs(lon) > 180
+    ) {
+      return res
+        .status(400)
+        .json({ error: "Latitude (-90 a 90) e longitude (-180 a 180) são obrigatórias" });
     }
 
     const response = await fetch(
@@ -184,27 +200,32 @@ app.get("/api/sky", async (req, res) => {
         body: JSON.stringify({
           style: "default",
           observer: {
-            latitude: Number(lat),
-            longitude: Number(lon),
+            latitude: lat,
+            longitude: lon,
             date: new Date().toISOString().split("T")[0],
           },
           view: {
-            type: "constellation",
+            type: "area",
             parameters: {
-              constellation: "ori",
+              position: {
+                equatorial: {
+                  rightAscension: Number(localSiderealTime(lon).toFixed(2)),
+                  declination: lat,
+                },
+              },
             },
           },
         }),
       }
     );
 
-    const data = await response.json();
-
-    if (!data?.data?.imageUrl) {
-      return res.json({ imageUrl: null });
+    if (!response.ok) {
+      console.error("AstronomyAPI respondeu com status", response.status);
+      return res.status(502).json({ error: "Não foi possível gerar o mapa do céu" });
     }
 
-    res.json({ imageUrl: data.data.imageUrl });
+    const data = await response.json();
+    res.json({ imageUrl: data?.data?.imageUrl ?? null });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Erro ao buscar o céu" });
