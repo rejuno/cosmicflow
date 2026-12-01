@@ -4,7 +4,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "update:astronauts": "node scripts/update-astronauts.js"
+    "update:astronauts": "node scripts/update-astronauts.js", 
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@vitalets/google-translate-api": "^9.2.1",
