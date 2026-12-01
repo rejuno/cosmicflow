@@ -13,9 +13,17 @@ export function nasaDate(daysAgo = 0) {
   return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 }
 
-// Formato AAAA-MM-DD e entre o primeiro APOD e hoje
+// Formato AAAA-MM-DD, data que existe no calendário e entre o primeiro APOD e hoje
 export function isValidApodDate(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+
+  // O JavaScript "conserta" datas impossíveis (2024-02-30 vira 2024-03-01)
+  // e recusa outras (mês 13). A data só existe se voltar igual.
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    return false;
+  }
+
   return date >= FIRST_APOD && date <= nasaDate(0);
 }
 
