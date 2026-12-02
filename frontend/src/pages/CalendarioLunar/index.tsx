@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Modal from "../../components/Modal/Modal";
 import Button from "../../components/Buttons/Buttons";
 import ErrorMessage from "../../components/ErrorMessage/ErrorMessage";
@@ -24,7 +24,10 @@ const i18n = {
       "Dezembro",
     ],
     btnFechar: "Fechar",
-    loading: "Carregando...",
+    loadingDay: "Carregando",
+    cancel: "Cancelar",
+    escHint: "ou tecle Esc",
+    locale: "pt-BR",
     prev: "Mês anterior",
     next: "Próximo mês",
     connector: "de",
@@ -48,7 +51,10 @@ const i18n = {
       "December",
     ],
     btnFechar: "Close",
-    loading: "Loading...",
+    loadingDay: "Loading",
+    cancel: "Cancel",
+    escHint: "or press Esc",
+    locale: "en-US",
     prev: "Previous month",
     next: "Next month",
     connector: "",
@@ -72,7 +78,10 @@ const i18n = {
       "Diciembre",
     ],
     btnFechar: "Cerrar",
-    loading: "Cargando...",
+    loadingDay: "Cargando",
+    cancel: "Cancelar",
+    escHint: "o pulsa Esc",
+    locale: "es-ES",
     prev: "Mes anterior",
     next: "Próximo mes",
     connector: "de",
@@ -83,7 +92,10 @@ const i18n = {
     weekDays: ["日", "月", "火", "水", "木", "金", "土"],
     months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
     btnFechar: "閉じる",
-    loading: "読み込み中...",
+    loadingDay: "読み込み中",
+    cancel: "キャンセル",
+    escHint: "またはEscキー",
+    locale: "ja-JP",
     prev: "前月",
     next: "来月",
     connector: "",
@@ -119,7 +131,33 @@ export default function CalendarioLunar() {
   const { data, isPending, isFetching, isError, refetch } = useApodQuery(language, selectedDate);
   const loading = selectedDate !== null && (isPending || (isError && isFetching));
   const openModal = selectedDate !== null && !loading;
+  // Fechar o modal e cancelar o carregamento são a mesma coisa: "não quero mais esse dia".
+  // A busca termina em segundo plano e fica no cache; se voltar ao dia, abre na hora.
   const closeModal = () => setSelectedDate(null);
+
+  // Esc cancela enquanto carrega (com o modal aberto, o próprio modal cuida do Esc)
+  useEffect(() => {
+    if (!loading) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedDate(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [loading]);
+
+  // Clicar num dia: escolhe esse dia, ou cancela se ele já estava carregando
+  function handleDayClick(date: string) {
+    setSelectedDate((current) => (current === date && loading ? null : date));
+  }
+
+  // "14 de jul." / "Jul 14" / "7月14日", para a linha de status
+  const loadingLabel = selectedDate
+    ? new Date(`${selectedDate}T12:00:00Z`).toLocaleDateString(texts.locale, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      })
+    : "";
 
   const { firstDay, daysInMonth } = getMonthInfo(year, month);
   const yearsRange = Array.from(
@@ -129,26 +167,6 @@ export default function CalendarioLunar() {
 
   return (
     <>
-      {/* --- OVERLAY DE CARREGAMENTO --- */}
-      {loading && (
-        <div className="fixed inset-0 z-[999] flex flex-col items-center justify-center bg-black/60 backdrop-blur-md transition-opacity duration-300">
-          <div className="relative flex items-center justify-center">
-            <div className="absolute w-24 h-24 border-2 border-primary/30 rounded-full"></div>
-            <div
-              className={`absolute w-24 h-24 border-t-4 rounded-full animate-spin ${isDark ? "border-secondary" : "border-primary"}`}
-            ></div>
-            <div
-              className={`w-6 h-6 rounded-full shadow-[0_0_20px_rgba(var(--primary-rgb),0.8)] animate-pulse ${isDark ? "bg-secondary" : "bg-primary"}`}
-            ></div>
-          </div>
-          <span
-            className={`mt-8 font-cinzel text-lg tracking-[0.2em] animate-pulse uppercase ${isDark ? "text-secondary" : "text-primary"}`}
-          >
-            {texts.loading}
-          </span>
-        </div>
-      )}
-
       {/* --- CONTAINER PRINCIPAL --- */}
       <section className="relative w-full mx-auto p-5 rounded-2xl space-y-6 bg-primary/20 backdrop-blur-lg border border-white/30 shadow-lg transition-all duration-500">
         {/* HEADER */}
@@ -197,6 +215,29 @@ export default function CalendarioLunar() {
           </div>
         </div>
 
+        {/* LINHA DE STATUS: altura fixa, para o calendário não "pular" quando ela aparece.
+            aria-live avisa leitores de tela que começou a carregar. */}
+        <div
+          aria-live="polite"
+          className={`h-6 -my-3 flex items-center justify-center gap-3 font-sora text-sm ${isDark ? "text-secondary" : "text-primary"}`}
+        >
+          {loading && (
+            <>
+              <span className="animate-pulse">
+                {texts.loadingDay} {loadingLabel}…
+              </span>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="underline underline-offset-2 hover:opacity-70"
+              >
+                {texts.cancel}
+              </button>
+              <span className="hidden md:inline opacity-60">{texts.escHint}</span>
+            </>
+          )}
+        </div>
+
         {/* DIAS DA SEMANA */}
         <div className="grid grid-cols-7 text-center font-bold text-xl 2xl:text-2xl text-primary font-sora bg-light p-2 rounded-t-lg">
           {texts.weekDays.map((d) => (
@@ -231,14 +272,24 @@ export default function CalendarioLunar() {
                 : "bg-transparent text-primary/30 cursor-not-allowed";
             }
 
+            // Só o dia clicado mostra que está carregando; os outros continuam clicáveis
+            const isLoadingDay = loading && selectedDate === dateStr;
+
             return (
               <button
                 key={dateStr}
-                onClick={() => setSelectedDate(dateStr)}
-                disabled={loading || isFuture}
+                onClick={() => handleDayClick(dateStr)}
+                disabled={isFuture}
+                aria-busy={isLoadingDay}
                 className={`relative h-10 w-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-300 border-none outline-none focus:ring-0 ${dayStyle}`}
               >
                 {dayNumber}
+                {isLoadingDay && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -inset-1.5 rounded-full border-2 border-t-transparent animate-spin pointer-events-none ${isDark ? "border-secondary" : "border-primary"}`}
+                  />
+                )}
               </button>
             );
           })}
