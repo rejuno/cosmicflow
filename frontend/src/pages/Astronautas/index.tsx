@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
-
-interface Astronaut {
-  id: string;
-  name: string;
-  profile_image: string;
-  image_credit_url: string;
-}
+import { getAstronaut } from "../../services/api";
+import type { Astronaut } from "../../services/types";
 
 export default function Astronauts() {
   const [astronaut, setAstronaut] = useState<Astronaut | null>(null);
@@ -15,12 +10,7 @@ export default function Astronauts() {
   useEffect(() => {
     async function loadAstronaut() {
       try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/astronaut`);
-        if (!response.ok) {
-          throw new Error(`Backend respondeu ${response.status}`);
-        }
-        const data: Astronaut = await response.json();
-        setAstronaut(data);
+        setAstronaut(await getAstronaut());
       } catch (err) {
         setError("Erro ao carregar astronauta");
         console.error(err);

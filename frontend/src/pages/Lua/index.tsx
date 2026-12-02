@@ -8,12 +8,8 @@ import luaNova from "./assets/images/luanova.webp";
 import minguanteGibosa from "./assets/images/minguantegibosa.webp";
 import quartoCrescente from "./assets/images/quartocrescente.webp";
 import quartoMinguante from "./assets/images/quartominguante.webp";
-
-interface MoonPhase {
-  moon_phase: string;
-}
-
-type Language = "pt" | "en" | "es" | "ja";
+import { getMoon } from "../../services/api";
+import type { Language, MoonPhase } from "../../services/types";
 
 export default function Lua() {
   const [moon, setMoon] = useState<MoonPhase | null>(null);
@@ -37,12 +33,7 @@ export default function Lua() {
   useEffect(() => {
     async function loadMoonPhase() {
       try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/moon`);
-        if (!response.ok) {
-          throw new Error(`Backend respondeu ${response.status}`);
-        }
-        const data: MoonPhase = await response.json();
-        setMoon(data);
+        setMoon(await getMoon());
       } catch (err) {
         setError("Erro ao carregar fase da lua");
         console.error(err);
