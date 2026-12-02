@@ -73,7 +73,7 @@ const i18n = {
       "Julio",
       "Agosto",
       "Septiembre",
-      "Outubro",
+      "Octubre",
       "Noviembre",
       "Diciembre",
     ],
@@ -113,6 +113,14 @@ function getMonthInfo(year: number, month: number) {
 function createLocalDate(year: number, month: number, day: number) {
   return new Date(year, month, day, 12);
 }
+
+// Primeiro APOD da história. Antes disso não há conteúdo (o backend responde 400).
+const FIRST_APOD = "1995-06-16";
+const FIRST_YEAR = 1995;
+const FIRST_MONTH = 5; // junho (os meses do JavaScript começam em 0)
+
+// Mês como número único (ano * 12 + mês): facilita comparar e somar meses
+const monthIndex = (year: number, month: number) => year * 12 + month;
 
 export default function CalendarioLunar() {
   const today = new Date();
@@ -160,10 +168,24 @@ export default function CalendarioLunar() {
     : "";
 
   const { firstDay, daysInMonth } = getMonthInfo(year, month);
+
+  // Limites do calendário: de junho/1995 até o mês atual
+  const minIndex = monthIndex(FIRST_YEAR, FIRST_MONTH);
+  const maxIndex = monthIndex(today.getFullYear(), today.getMonth());
+  const currentIndex = monthIndex(year, month);
   const yearsRange = Array.from(
-    { length: today.getFullYear() + 10 - 1995 + 1 },
-    (_, i) => 1995 + i,
+    { length: today.getFullYear() - FIRST_YEAR + 1 },
+    (_, i) => FIRST_YEAR + i,
   );
+
+  // Vai para um mês (como número único), respeitando os limites.
+  // Calcula ano e mês JUNTOS e atualiza os dois uma vez só. Antes, o setYear ficava
+  // dentro do setMonth; o StrictMode roda essas funções 2x e o ano pulava 2 vezes.
+  function goTo(index: number) {
+    const clamped = Math.min(Math.max(index, minIndex), maxIndex);
+    setYear(Math.floor(clamped / 12));
+    setMonth(clamped % 12);
+  }
 
   return (
     <>
@@ -179,25 +201,38 @@ export default function CalendarioLunar() {
 
           <div className="flex items-center gap-0 2xl:gap-2">
             <button
-              onClick={() => setMonth((m) => (m === 0 ? (setYear((y) => y - 1), 11) : m - 1))}
-              className={`bg-transparent text-lg border-none cursor-pointer hover:scale-125 transition-transform ${isDark ? "text-secondary" : "text-primary"}`}
+              type="button"
+              onClick={() => goTo(currentIndex - 1)}
+              disabled={currentIndex <= minIndex}
+              aria-label={texts.prev}
+              className={`bg-transparent text-lg border-none cursor-pointer hover:scale-125 transition-transform disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 ${isDark ? "text-secondary" : "text-primary"}`}
             >
               ◀
             </button>
             <select
               value={month}
-              onChange={(e) => setMonth(Number(e.target.value))}
+              onChange={(e) => goTo(monthIndex(year, Number(e.target.value)))}
               className={`text-2xl bg-transparent font-sora rounded-lg px-3 py-2 border-none focus:ring-0 outline-none ${isDark ? "text-secondary" : "text-primary"}`}
             >
-              {texts.months.map((m, i) => (
-                <option key={m} value={i} className="text-black ">
-                  {m}
-                </option>
-              ))}
+              {texts.months.map((m, i) => {
+                // Meses fora do limite (antes de jun/1995 ou no futuro) ficam desabilitados
+                const index = monthIndex(year, i);
+                return (
+                  <option
+                    key={m}
+                    value={i}
+                    disabled={index < minIndex || index > maxIndex}
+                    className="text-black"
+                  >
+                    {m}
+                  </option>
+                );
+              })}
             </select>
             <select
               value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
+              // Trocar o ano mantém o mês; se ele sair do limite, ajusta para o mais próximo
+              onChange={(e) => goTo(monthIndex(Number(e.target.value), month))}
               className={`bg-transparent text-2xl font-sora rounded-lg px-3 py-2 border-none focus:ring-0 outline-none ${isDark ? "text-secondary" : "text-primary"}`}
             >
               {yearsRange.map((y) => (
@@ -207,8 +242,11 @@ export default function CalendarioLunar() {
               ))}
             </select>
             <button
-              onClick={() => setMonth((m) => (m === 11 ? (setYear((y) => y + 1), 0) : m + 1))}
-              className={`bg-transparent text-lg border-none cursor-pointer hover:scale-125 transition-transform ${isDark ? "text-secondary" : "text-primary"}`}
+              type="button"
+              onClick={() => goTo(currentIndex + 1)}
+              disabled={currentIndex >= maxIndex}
+              aria-label={texts.next}
+              className={`bg-transparent text-lg border-none cursor-pointer hover:scale-125 transition-transform disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 ${isDark ? "text-secondary" : "text-primary"}`}
             >
               ▶
             </button>
@@ -256,7 +294,9 @@ export default function CalendarioLunar() {
               year === today.getFullYear() &&
               month === today.getMonth() &&
               dayNumber === today.getDate();
+            // Sem conteúdo: dias futuros e dias antes do primeiro APOD
             const isFuture = createLocalDate(year, month, dayNumber) > todayLocal;
+            const isUnavailable = isFuture || dateStr < FIRST_APOD;
 
             // --- Lógica de Estilo: Totalmente transparente por padrão ---
             let dayStyle = isDark
@@ -266,7 +306,7 @@ export default function CalendarioLunar() {
             if (isToday) {
               dayStyle = "bg-light text-primary font-bold shadow-md scale-110";
             }
-            if (isFuture) {
+            if (isUnavailable) {
               dayStyle = isDark
                 ? "bg-transparent text-white/20 cursor-not-allowed"
                 : "bg-transparent text-primary/30 cursor-not-allowed";
@@ -279,7 +319,7 @@ export default function CalendarioLunar() {
               <button
                 key={dateStr}
                 onClick={() => handleDayClick(dateStr)}
-                disabled={isFuture}
+                disabled={isUnavailable}
                 aria-busy={isLoadingDay}
                 className={`relative h-10 w-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-300 border-none outline-none focus:ring-0 ${dayStyle}`}
               >
