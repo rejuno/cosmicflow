@@ -1,32 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Button from "../../components/Buttons/Buttons";
 import Modal from "../../components/Modal/Modal";
-import { getApod } from "../../services/api";
-import type { Apod, Language } from "../../services/types";
+import ErrorMessage from "../../components/ErrorMessage/ErrorMessage";
+import type { Language } from "../../services/types";
 import { useLanguage } from "../../hooks/useLanguage";
+import { useApodQuery } from "../../hooks/queries";
 import { useTheme } from "../../contexts/ThemeContext";
 
 export default function DataComemorativa() {
-  const [data, setData] = useState<Apod | null>(null);
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
   const language = useLanguage();
   const { isDark: isDarkMode } = useTheme();
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        setData(await getApod(language));
-        setStatus("success");
-      } catch (err) {
-        console.error(err);
-        setStatus("error");
-      }
-    }
-
-    fetchData();
-  }, [language]);
+  const { data, isPending, isError, refetch, isFetching } = useApodQuery(language);
 
   function formatDate(date: string) {
     const [year, month, day] = date.split("-").map(Number);
@@ -48,14 +34,21 @@ export default function DataComemorativa() {
   }
 
   const uiLabels = {
-    pt: { loading: "Carregando...", error: "Erro 🚀", btnOpen: "Leia mais", btnClose: "Fechar" },
-    en: { loading: "Loading...", error: "Error 🚀", btnOpen: "Read more", btnClose: "Close" },
-    es: { loading: "Cargando...", error: "Error 🚀", btnOpen: "Leer más", btnClose: "Cerrar" },
-    ja: { loading: "読み込み中...", error: "エラー 🚀", btnOpen: "もっと読む", btnClose: "閉じる" },
+    pt: { loading: "Carregando...", btnOpen: "Leia mais", btnClose: "Fechar" },
+    en: { loading: "Loading...", btnOpen: "Read more", btnClose: "Close" },
+    es: { loading: "Cargando...", btnOpen: "Leer más", btnClose: "Cerrar" },
+    ja: { loading: "読み込み中...", btnOpen: "もっと読む", btnClose: "閉じる" },
   };
 
-  if (status === "loading") return <p>{uiLabels[language].loading}</p>;
-  if (status === "error" || !data) return <p>{uiLabels[language].error}</p>;
+  // isFetching: enquanto o "Tentar de novo" busca, mostra carregando de novo
+  if (isPending || (isError && isFetching)) return <p>{uiLabels[language].loading}</p>;
+  if (isError)
+    return (
+      <ErrorMessage
+        onRetry={() => refetch()}
+        className="w-full rounded-3xl bg-primary/10 border border-primary/20 py-12"
+      />
+    );
 
   const { day, month } = formatDate(data.date);
 

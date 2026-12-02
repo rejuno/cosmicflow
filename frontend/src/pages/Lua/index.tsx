@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 import crescenteGibosa from "./assets/images/crescentegibosa.webp";
 import luaCheia from "./assets/images/luacheia.webp";
 import luaCrescente from "./assets/images/luacrescente.webp";
@@ -8,16 +6,15 @@ import luaNova from "./assets/images/luanova.webp";
 import minguanteGibosa from "./assets/images/minguantegibosa.webp";
 import quartoCrescente from "./assets/images/quartocrescente.webp";
 import quartoMinguante from "./assets/images/quartominguante.webp";
-import { getMoon } from "../../services/api";
-import type { Language, MoonPhase } from "../../services/types";
+import ErrorMessage from "../../components/ErrorMessage/ErrorMessage";
+import type { Language } from "../../services/types";
 import { useLanguage } from "../../hooks/useLanguage";
+import { useMoonQuery } from "../../hooks/queries";
 
 export default function Lua() {
-  const [moon, setMoon] = useState<MoonPhase | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   const language = useLanguage();
+  const { data: moon, isError, isFetching, refetch } = useMoonQuery();
+  const loading = isFetching && !moon;
 
   // Textos de carregamento por idioma
   const loadingLabels = {
@@ -26,21 +23,6 @@ export default function Lua() {
     es: "Observando la luna...",
     ja: "月を観察中...",
   };
-
-  useEffect(() => {
-    async function loadMoonPhase() {
-      try {
-        setMoon(await getMoon());
-      } catch (err) {
-        setError("Erro ao carregar fase da lua");
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadMoonPhase();
-  }, []);
 
   const moonPhasesMap: Record<
     string,
@@ -128,17 +110,7 @@ export default function Lua() {
       )}
 
       {/* --- MENSAGEM DE ERRO --- */}
-      {!loading && error && (
-        <div className="text-center">
-          <p className="text-red-400 font-sora">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-2 text-xs text-primary underline"
-          >
-            Tentar novamente
-          </button>
-        </div>
-      )}
+      {!loading && isError && <ErrorMessage onRetry={() => refetch()} />}
 
       {/* --- CONTEÚDO DA LUA --- */}
       {!loading && moon && (

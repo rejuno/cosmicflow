@@ -1,26 +1,9 @@
-import { useEffect, useState } from "react";
-import { getAstronaut } from "../../services/api";
-import type { Astronaut } from "../../services/types";
+import ErrorMessage from "../../components/ErrorMessage/ErrorMessage";
+import { useAstronautQuery } from "../../hooks/queries";
 
 export default function Astronauts() {
-  const [astronaut, setAstronaut] = useState<Astronaut | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function loadAstronaut() {
-      try {
-        setAstronaut(await getAstronaut());
-      } catch (err) {
-        setError("Erro ao carregar astronauta");
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadAstronaut();
-  }, []);
+  const { data: astronaut, isError, isFetching, refetch } = useAstronautQuery();
+  const loading = isFetching && !astronaut;
 
   return (
     <div
@@ -52,9 +35,13 @@ export default function Astronauts() {
         )}
 
         {/* --- ERRO --- */}
-        {error && (
-          <div className="absolute inset-0 flex items-center justify-center text-center p-4 bg-red-50 rounded-full border border-red-100">
-            <p className="text-red-500 font-sora text-xs leading-tight">{error}</p>
+        {!loading && isError && (
+          <div
+            className="absolute inset-0 rounded-full bg-primary/5 border border-primary/10"
+            // O card inteiro abre o Google ao clicar; o botão não deve fazer isso
+            onClick={(e) => e.stopPropagation()}
+          >
+            <ErrorMessage onRetry={() => refetch()} className="h-full" />
           </div>
         )}
 

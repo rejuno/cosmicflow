@@ -1,9 +1,9 @@
 import { useState } from "react";
 import Modal from "../../components/Modal/Modal";
 import Button from "../../components/Buttons/Buttons";
-import { getApod } from "../../services/api";
-import type { Apod } from "../../services/types";
+import ErrorMessage from "../../components/ErrorMessage/ErrorMessage";
 import { useLanguage } from "../../hooks/useLanguage";
+import { useApodQuery } from "../../hooks/queries";
 import { useTheme } from "../../contexts/ThemeContext";
 
 const i18n = {
@@ -108,36 +108,24 @@ export default function CalendarioLunar() {
 
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
-  const [data, setData] = useState<Apod | null>(null);
-  const [openModal, setOpenModal] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  // Dia escolhido (AAAA-MM-DD). null = modal fechado e nada para buscar.
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const language = useLanguage();
   const texts = i18n[language];
   const { isDark } = useTheme();
+
+  // Dia já visto vem do cache na hora; dia novo é buscado no backend
+  const { data, isPending, isFetching, isError, refetch } = useApodQuery(language, selectedDate);
+  const loading = selectedDate !== null && (isPending || (isError && isFetching));
+  const openModal = selectedDate !== null && !loading;
+  const closeModal = () => setSelectedDate(null);
 
   const { firstDay, daysInMonth } = getMonthInfo(year, month);
   const yearsRange = Array.from(
     { length: today.getFullYear() + 10 - 1995 + 1 },
     (_, i) => 1995 + i,
   );
-
-  async function openDay(date: string) {
-    setLoading(true);
-    setError(false);
-    try {
-      setData(await getApod(language, date));
-      setOpenModal(true);
-    } catch (err) {
-      console.error(err);
-      setData(null);
-      setError(true);
-      setOpenModal(true);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <>
@@ -246,7 +234,7 @@ export default function CalendarioLunar() {
             return (
               <button
                 key={dateStr}
-                onClick={() => openDay(dateStr)}
+                onClick={() => setSelectedDate(dateStr)}
                 disabled={loading || isFuture}
                 className={`relative h-10 w-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-300 border-none outline-none focus:ring-0 ${dayStyle}`}
               >
@@ -260,14 +248,14 @@ export default function CalendarioLunar() {
       {/* --- MODAL --- */}
       <Modal
         isOpen={openModal}
-        onClose={() => setOpenModal(false)}
-        title={data?.title}
-        footer={<Button onClick={() => setOpenModal(false)} text={texts.btnFechar} />}
+        onClose={closeModal}
+        title={isError ? undefined : data?.title}
+        footer={<Button onClick={closeModal} text={texts.btnFechar} />}
       >
-        {error && (
-          <p className="mt-4 font-sora text-xl font-normal text-primary">{texts.unavailable}</p>
+        {isError && (
+          <ErrorMessage message={texts.unavailable} onRetry={() => refetch()} className="mt-4" />
         )}
-        {data && (
+        {!isError && data && (
           <>
             {data.media_type === "image" && data.url && (
               <img

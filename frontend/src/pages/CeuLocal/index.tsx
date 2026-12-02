@@ -1,43 +1,46 @@
 import { useEffect, useState } from "react";
-import { getSkyChart } from "../../services/api";
+import ErrorMessage from "../../components/ErrorMessage/ErrorMessage";
+import { useLanguage } from "../../hooks/useLanguage";
+import { useSkyChartQuery } from "../../hooks/queries";
+
+const geoTexts = {
+  pt: { unsupported: "Geolocalização não suportada", denied: "Localização negada" },
+  en: { unsupported: "Geolocation not supported", denied: "Location denied" },
+  es: { unsupported: "Geolocalización no compatible", denied: "Ubicación denegada" },
+  ja: { unsupported: "位置情報に対応していません", denied: "位置情報が拒否されました" },
+};
+
+// Arredonda para 2 casas (~1 km): o céu é o mesmo e a chave do cache fica estável
+const round = (n: number) => Math.round(n * 100) / 100;
 
 export default function CeuLocal() {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const language = useLanguage();
+  // A localização vem do navegador, não do backend: continua com useEffect
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [geoError, setGeoError] = useState<"unsupported" | "denied" | null>(null);
 
   useEffect(() => {
     if (!navigator.geolocation) {
-      setError("Geolocalização não suportada");
-      setLoading(false);
+      setGeoError("unsupported");
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          const data = await getSkyChart(latitude, longitude);
-
-          if (!data.imageUrl) {
-            setError("Não foi possível carregar o céu");
-          } else {
-            setImageUrl(data.imageUrl);
-          }
-        } catch (err) {
-          console.error(err);
-          setError("Erro ao carregar o céu");
-        } finally {
-          setLoading(false);
-        }
-      },
+      (position) =>
+        setCoords({ lat: round(position.coords.latitude), lon: round(position.coords.longitude) }),
       (err) => {
         console.error(err);
-        setError("Localização negada");
-        setLoading(false);
+        setGeoError("denied");
       },
     );
   }, []);
+
+  // O mapa do céu, sim, é dado do backend: TanStack Query
+  const { data, isError, isFetching, refetch } = useSkyChartQuery(coords);
+  const imageUrl = data?.imageUrl ?? null;
+  const loading = !geoError && (coords === null || (isFetching && !imageUrl));
+  // O backend respondeu, mas sem imagem: também é erro, com nova tentativa
+  const apiError = !isFetching && (isError || (data !== undefined && !imageUrl));
 
   return (
     <div className="relative w-full h-60 overflow-hidden rounded-xl bg-primary/10 border border-white/20 shadow-inner">
@@ -56,18 +59,11 @@ export default function CeuLocal() {
       )}
 
       {/* --- ESTADO: ERRO --- */}
-      {error && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
-          <span className="text-3xl mb-2">🔭</span>
-          <p className="text-primary/70 font-sora text-sm italic">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-2 text-[10px] uppercase tracking-widest text-primary border border-primary/30 px-2 py-1 rounded hover:bg-primary hover:text-white transition-all"
-          >
-            Tentar novamente
-          </button>
-        </div>
+      {/* Localização negada: tentar de novo não resolve, então sem botão */}
+      {geoError && (
+        <ErrorMessage message={geoTexts[language][geoError]} className="absolute inset-0" />
       )}
+      {apiError && <ErrorMessage onRetry={() => refetch()} className="absolute inset-0" />}
 
       {/* --- ESTADO: SUCESSO --- */}
       {imageUrl && (
