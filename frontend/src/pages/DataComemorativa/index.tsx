@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
 import Button from "../../components/Buttons/Buttons";
 import Modal from "../../components/Modal/Modal";
-
-type NasaApod = {
-  date: string;
-  title: string;
-  explanation: string;
-  url: string;
-  media_type: "image" | "video";
-};
-
-type Language = "pt" | "en" | "es" | "ja";
+import { getApod } from "../../services/api";
+import type { Apod, Language } from "../../services/types";
 
 export default function DataComemorativa() {
-  const [data, setData] = useState<NasaApod | null>(null);
+  const [data, setData] = useState<Apod | null>(null);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
@@ -40,14 +32,7 @@ export default function DataComemorativa() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch(
-          `${import.meta.env.VITE_BACKEND_URL}/api/apod?lang=${language}`,
-        );
-        if (!response.ok) {
-          throw new Error(`Backend respondeu ${response.status}`);
-        }
-        const json: NasaApod = await response.json();
-        setData(json);
+        setData(await getApod(language));
         setStatus("success");
       } catch (err) {
         console.error(err);

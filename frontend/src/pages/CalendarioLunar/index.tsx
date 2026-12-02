@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react";
 import Modal from "../../components/Modal/Modal";
 import Button from "../../components/Buttons/Buttons";
-
-type NasaApod = {
-  date: string;
-  title: string;
-  explanation: string;
-  url?: string;
-  media_type?: "image" | "video";
-};
-
-type Language = "pt" | "en" | "es" | "ja";
+import { getApod } from "../../services/api";
+import type { Apod, Language } from "../../services/types";
 
 const i18n = {
   pt: {
@@ -114,7 +106,7 @@ export default function CalendarioLunar() {
 
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
-  const [data, setData] = useState<NasaApod | null>(null);
+  const [data, setData] = useState<Apod | null>(null);
   const [openModal, setOpenModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -147,14 +139,7 @@ export default function CalendarioLunar() {
     setLoading(true);
     setError(false);
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/apod?date=${date}&lang=${language}`,
-      );
-      if (!response.ok) {
-        throw new Error(`Backend respondeu ${response.status}`);
-      }
-      const json: NasaApod = await response.json();
-      setData(json);
+      setData(await getApod(language, date));
       setOpenModal(true);
     } catch (err) {
       console.error(err);

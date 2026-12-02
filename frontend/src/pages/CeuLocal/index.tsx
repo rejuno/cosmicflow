@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getSkyChart } from "../../services/api";
 
 export default function CeuLocal() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -16,10 +17,7 @@ export default function CeuLocal() {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
-          const res = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/sky?lat=${latitude}&lon=${longitude}`,
-          );
-          const data = await res.json();
+          const data = await getSkyChart(latitude, longitude);
 
           if (!data.imageUrl) {
             setError("Não foi possível carregar o céu");
