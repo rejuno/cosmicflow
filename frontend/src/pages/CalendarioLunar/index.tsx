@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Modal from "../../components/Modal/Modal";
 import Button from "../../components/Buttons/Buttons";
 import { getApod } from "../../services/api";
-import type { Apod, Language } from "../../services/types";
+import type { Apod } from "../../services/types";
+import { useLanguage } from "../../hooks/useLanguage";
+import { useTheme } from "../../contexts/ThemeContext";
 
 const i18n = {
   pt: {
@@ -111,23 +113,9 @@ export default function CalendarioLunar() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
-  const [language] = useState<Language>(() => {
-    const browserLang = navigator.language.split("-")[0];
-    const supported: Language[] = ["pt", "en", "es", "ja"];
-    return supported.includes(browserLang as Language) ? (browserLang as Language) : "en";
-  });
-
+  const language = useLanguage();
   const texts = i18n[language];
-
-  // --- ESCUTA O TEMA ---
-  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
-  useEffect(() => {
-    const observer = new MutationObserver(() =>
-      setIsDark(document.documentElement.classList.contains("dark")),
-    );
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
+  const { isDark } = useTheme();
 
   const { firstDay, daysInMonth } = getMonthInfo(year, month);
   const yearsRange = Array.from(
