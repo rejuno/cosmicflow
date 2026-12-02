@@ -3,31 +3,16 @@ import Button from "../../components/Buttons/Buttons";
 import Modal from "../../components/Modal/Modal";
 import { getApod } from "../../services/api";
 import type { Apod, Language } from "../../services/types";
+import { useLanguage } from "../../hooks/useLanguage";
+import { useTheme } from "../../contexts/ThemeContext";
 
 export default function DataComemorativa() {
   const [data, setData] = useState<Apod | null>(null);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
-  // ESTADO PARA FORÇAR O COMPONENTE A ATUALIZAR QUANDO O BOTÃO FOR CLICADO
-  const [isDarkMode, setIsDarkMode] = useState(() =>
-    document.documentElement.classList.contains("dark"),
-  );
-
-  const [language] = useState<Language>(() => {
-    const browserLang = navigator.language.split("-")[0];
-    const supported: Language[] = ["pt", "en", "es", "ja"];
-    return supported.includes(browserLang as Language) ? (browserLang as Language) : "en";
-  });
-
-  // Listener para detectar quando o seu botão no Header muda a classe do HTML
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(document.documentElement.classList.contains("dark"));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
+  const language = useLanguage();
+  const { isDark: isDarkMode } = useTheme();
 
   useEffect(() => {
     async function fetchData() {

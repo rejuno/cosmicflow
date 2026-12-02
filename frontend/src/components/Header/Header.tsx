@@ -1,29 +1,11 @@
-import { useState, useEffect } from "react";
 import logo from "../../assets/images/logolight.webp";
 import logoDark from "../../assets/images/logodark.webp";
 import moon from "../../assets/icons/darkmoon.webp";
 import sun from "../../assets/icons/lightsun.webp";
+import { useTheme } from "../../contexts/ThemeContext";
 
 export default function Header() {
-  // Inicializa o estado verificando se o tema dark está salvo ou se o sistema já possui a classe
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("theme");
-      return saved === "dark" || document.documentElement.classList.contains("dark");
-    }
-    return false;
-  });
-
-  // Efeito para aplicar a classe 'dark' no documento e salvar a preferência
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  }, [isDark]);
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <header className="flex justify-end items-center w-full pr-12 py-2">
@@ -35,7 +17,7 @@ export default function Header() {
         <div className="flex items-center gap-4">
           <button
             type="button"
-            onClick={() => setIsDark(!isDark)}
+            onClick={toggleTheme}
             aria-label="Alternar tema"
             className={`relative w-24 h-10 rounded-full p-1
               transition-colors duration-300 ease-in-out

@@ -10,17 +10,14 @@ import quartoCrescente from "./assets/images/quartocrescente.webp";
 import quartoMinguante from "./assets/images/quartominguante.webp";
 import { getMoon } from "../../services/api";
 import type { Language, MoonPhase } from "../../services/types";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function Lua() {
   const [moon, setMoon] = useState<MoonPhase | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [language] = useState<Language>(() => {
-    const browserLang = navigator.language.split("-")[0];
-    const supported: Language[] = ["pt", "en", "es", "ja"];
-    return supported.includes(browserLang as Language) ? (browserLang as Language) : "en";
-  });
+  const language = useLanguage();
 
   // Textos de carregamento por idioma
   const loadingLabels = {
