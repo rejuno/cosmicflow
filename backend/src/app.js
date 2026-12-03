@@ -3,6 +3,7 @@
  * para os testes poderem importar o app sem abrir uma porta.
  */
 import express from "express";
+import helmet from "helmet";
 import cors from "cors";
 import healthRouter from "./routes/health.js";
 import apodRouter from "./routes/apod.js";
@@ -12,6 +13,8 @@ import skyRouter from "./routes/sky.js";
 import { notFound, errorHandler } from "./middlewares/errors.js";
 
 const app = express();
+// Cabeçalhos de segurança em toda resposta (e esconde o "X-Powered-By: Express")
+app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
@@ -24,6 +27,3 @@ app.use(notFound);
 app.use(errorHandler);
 
 export default app;
-
-app.use(notFound);
-app.use(errorHandler);
