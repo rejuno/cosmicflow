@@ -41,7 +41,7 @@ jobs:
         run: npm test
 
   frontend:
-    name: Frontend (lint, tipos, formatação e build)
+    name: Frontend (lint, tipos, testes, formatação e build)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -64,6 +64,10 @@ jobs:
 
       - name: Tipos (TypeScript)
         run: npm run typecheck
+
+      # Não precisa de .env nem internet: o MSW faz o papel do backend
+      - name: Testes (Vitest + Testing Library + MSW)
+        run: npm test
 
       - name: Formatação (Prettier)
         run: npm run format:check

@@ -27,6 +27,8 @@ const i18n = {
     loadingDay: "Carregando",
     cancel: "Cancelar",
     escHint: "ou tecle Esc",
+    monthLabel: "Mês",
+    yearLabel: "Ano",
     locale: "pt-BR",
     prev: "Mês anterior",
     next: "Próximo mês",
@@ -54,6 +56,8 @@ const i18n = {
     loadingDay: "Loading",
     cancel: "Cancel",
     escHint: "or press Esc",
+    monthLabel: "Month",
+    yearLabel: "Year",
     locale: "en-US",
     prev: "Previous month",
     next: "Next month",
@@ -81,6 +85,8 @@ const i18n = {
     loadingDay: "Cargando",
     cancel: "Cancelar",
     escHint: "o pulsa Esc",
+    monthLabel: "Mes",
+    yearLabel: "Año",
     locale: "es-ES",
     prev: "Mes anterior",
     next: "Próximo mes",
@@ -95,6 +101,8 @@ const i18n = {
     loadingDay: "読み込み中",
     cancel: "キャンセル",
     escHint: "またはEscキー",
+    monthLabel: "月",
+    yearLabel: "年",
     locale: "ja-JP",
     prev: "前月",
     next: "来月",
@@ -211,6 +219,7 @@ export default function CalendarioLunar() {
             </button>
             <select
               value={month}
+              aria-label={texts.monthLabel}
               onChange={(e) => goTo(monthIndex(year, Number(e.target.value)))}
               className={`text-2xl bg-transparent font-sora rounded-lg px-3 py-2 border-none focus:ring-0 outline-none ${isDark ? "text-secondary" : "text-primary"}`}
             >
@@ -231,6 +240,7 @@ export default function CalendarioLunar() {
             </select>
             <select
               value={year}
+              aria-label={texts.yearLabel}
               // Trocar o ano mantém o mês; se ele sair do limite, ajusta para o mais próximo
               onChange={(e) => goTo(monthIndex(Number(e.target.value), month))}
               className={`bg-transparent text-2xl font-sora rounded-lg px-3 py-2 border-none focus:ring-0 outline-none ${isDark ? "text-secondary" : "text-primary"}`}
