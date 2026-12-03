@@ -10,5 +10,8 @@ export default defineConfig({
     environment: "jsdom",
     // Roda antes de cada arquivo de teste (src/test/setup.ts)
     setupFiles: ["./src/test/setup.ts"],
+    // Endereço falso do backend: o MSW atende tudo que for para ele.
+    // Fixo aqui para os testes não dependerem do .env (que não existe no CI).
+    env: { VITE_BACKEND_URL: "http://api.test" },
   },
 });
