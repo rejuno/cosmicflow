@@ -3,6 +3,7 @@
  * Os componentes precisam do TanStack Query e do tema para funcionar,
  * como no main.tsx. Este helper monta tudo isso em volta do componente testado.
  */
+import { StrictMode } from "react";
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -15,9 +16,13 @@ export function renderWithProviders(ui: ReactElement) {
     defaultOptions: { queries: { retry: false } },
   });
 
+  // StrictMode igual ao main.tsx: o componente é testado nas mesmas condições do app
+  // em desenvolvimento (o React roda certas funções 2x de propósito para revelar efeitos colaterais).
   return render(
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>{ui}</ThemeProvider>
-    </QueryClientProvider>,
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>{ui}</ThemeProvider>
+      </QueryClientProvider>
+    </StrictMode>,
   );
 }
