@@ -1,6 +1,14 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // Configuração dos testes (Vitest usa o mesmo arquivo do Vite)
+  test: {
+    // jsdom: um "navegador simulado", com document, window e cliques, sem abrir janela
+    environment: "jsdom",
+    // Roda antes de cada arquivo de teste (src/test/setup.ts)
+    setupFiles: ["./src/test/setup.ts"],
+  },
 });
