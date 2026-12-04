@@ -1,8 +1,9 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
+import express from "express";
 import request from "supertest";
 import app from "../../src/app.js";
 import { isAllowedOrigin } from "../../src/middlewares/cors.js";
-
+import { createApiLimiter } from "../../src/middlewares/rateLimit.js";
 // Desfaz as variáveis de ambiente que cada teste trocou
 afterEach(() => vi.unstubAllEnvs());
 
@@ -45,5 +46,22 @@ describe("CORS", () => {
       "https://cosmicflow-eta.vercel.app",
     );
     expect(estranho.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+});
+
+
+describe("limite de pedidos", () => {
+  it("depois do limite responde 429 em JSON", async () => {
+    // App de mentira com limite 2, para não precisar fazer 61 pedidos
+    const mini = express();
+    mini.use(createApiLimiter(2));
+    mini.get("/", (req, res) => res.json({ ok: true }));
+
+    expect((await request(mini).get("/")).status).toBe(200);
+    expect((await request(mini).get("/")).status).toBe(200);
+    const terceiro = await request(mini).get("/");
+
+    expect(terceiro.status).toBe(429);
+    expect(terceiro.body).toEqual({ error: "Muitos pedidos. Espere um minuto e tente de novo." });
   });
 });

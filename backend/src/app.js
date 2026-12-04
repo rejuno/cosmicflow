@@ -11,8 +11,12 @@ import astronautRouter from "./routes/astronaut.js";
 import skyRouter from "./routes/sky.js";
 import { notFound, errorHandler } from "./middlewares/errors.js";
 import { corsMiddleware } from "./middlewares/cors.js";
+import { createApiLimiter } from "./middlewares/rateLimit.js";
+
 
 const app = express();
+// O Render fica atrás de um proxy: sem isto, todo visitante pareceria ter o mesmo IP
+app.set("trust proxy", 1);
 // Cabeçalhos de segurança em toda resposta (e esconde o "X-Powered-By: Express")
 app.use(helmet());
 // Só o nosso site (e os previews) lê as respostas no navegador
@@ -20,6 +24,7 @@ app.use(corsMiddleware);
 app.use(express.json());
 
 app.use("/health", healthRouter);
+app.use("/api", createApiLimiter());
 app.use("/api/apod", apodRouter);
 app.use("/api/moon", moonRouter);
 app.use("/api/astronaut", astronautRouter);
