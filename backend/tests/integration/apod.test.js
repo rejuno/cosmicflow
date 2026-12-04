@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import request from "supertest";
 
 // Dublês criados ANTES dos mocks, para os mocks poderem usá-los
@@ -122,5 +122,47 @@ describe("GET /api/apod", () => {
     expect(res.status).toBe(200);
     expect(res.body.title).toBe("The Stars");
     expect(mocks.translate).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe("GET /api/apod de hoje quando a NASA falha (stale-if-error)", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("sem nenhum APOD guardado, entrega o APOD reserva do repositório", async () => {
+    mocks.fetchApod.mockResolvedValue(null);
+    const app = await loadApp();
+    const res = await request(app).get("/api/apod");
+
+    expect(res.status).toBe(200);
+    expect(res.body.date).toBe("2019-04-11");
+    expect(res.body.title).toBe("First Horizon Scale Image of a Black Hole");
+  });
+
+  it("com um APOD bom já vencido, entrega ele em vez do reserva", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    mocks.fetchApod.mockResolvedValueOnce(FAKE_APOD); // 1ª vez: a NASA responde
+    const app = await loadApp();
+    await request(app).get("/api/apod");
+
+    vi.advanceTimersByTime(2 * 60 * 60 * 1000); // 2 horas depois: o cache venceu...
+    mocks.fetchApod.mockResolvedValue(null); // ...e a NASA caiu (hoje e ontem)
+    const res = await request(app).get("/api/apod");
+
+    expect(res.status).toBe(200);
+    expect(res.body.title).toBe("The Stars");
+    expect(mocks.fetchApod).toHaveBeenCalledTimes(3); // 1 + hoje e ontem
+  });
+
+  it("depois de servir o vencido, só tenta a NASA de novo em 5 minutos", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    mocks.fetchApod.mockResolvedValue(null);
+    const app = await loadApp();
+    await request(app).get("/api/apod"); // falha: hoje e ontem (2 chamadas)
+    await request(app).get("/api/apod"); // dentro dos 5 min: não vai à NASA
+    expect(mocks.fetchApod).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(5 * 60 * 1000 + 1);
+    await request(app).get("/api/apod"); // passou: tenta de novo
+    expect(mocks.fetchApod).toHaveBeenCalledTimes(4);
   });
 });

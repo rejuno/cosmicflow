@@ -2,7 +2,7 @@
  * CLIENTE DA ASTRONOMYAPI (mapa estelar)
  * Só sabe montar o pedido e falar com a API: a validação fica na rota.
  */
-import fetch from "node-fetch";
+
 import { localSiderealTime } from "./astronomy.js";
 
 // Mapa centrado no céu acima de (lat, lon) agora. Devolve { imageUrl } ou null se falhar
