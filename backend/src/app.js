@@ -4,18 +4,19 @@
  */
 import express from "express";
 import helmet from "helmet";
-import cors from "cors";
 import healthRouter from "./routes/health.js";
 import apodRouter from "./routes/apod.js";
 import moonRouter from "./routes/moon.js";
 import astronautRouter from "./routes/astronaut.js";
 import skyRouter from "./routes/sky.js";
 import { notFound, errorHandler } from "./middlewares/errors.js";
+import { corsMiddleware } from "./middlewares/cors.js";
 
 const app = express();
 // Cabeçalhos de segurança em toda resposta (e esconde o "X-Powered-By: Express")
 app.use(helmet());
-app.use(cors());
+// Só o nosso site (e os previews) lê as respostas no navegador
+app.use(corsMiddleware);
 app.use(express.json());
 
 app.use("/health", healthRouter);

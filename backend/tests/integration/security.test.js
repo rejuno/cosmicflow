@@ -1,6 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import request from "supertest";
 import app from "../../src/app.js";
+import { isAllowedOrigin } from "../../src/middlewares/cors.js";
+
+// Desfaz as variáveis de ambiente que cada teste trocou
+afterEach(() => vi.unstubAllEnvs());
 
 describe("helmet", () => {
   it("coloca cabeçalhos de segurança e esconde o 'X-Powered-By: Express'", async () => {
@@ -8,5 +12,38 @@ describe("helmet", () => {
 
     expect(res.headers["x-content-type-options"]).toBe("nosniff");
     expect(res.headers["x-powered-by"]).toBeUndefined();
+  });
+});
+
+
+describe("CORS", () => {
+  it("libera os sites da lista ALLOWED_ORIGINS e os previews da Vercel", () => {
+    vi.stubEnv("ALLOWED_ORIGINS", "https://cosmicflow-eta.vercel.app, http://localhost:5173");
+
+    expect(isAllowedOrigin("https://cosmicflow-eta.vercel.app")).toBe(true);
+    expect(isAllowedOrigin("http://localhost:5173")).toBe(true);
+    expect(isAllowedOrigin("https://cosmicflow-abc123-es4a4s-projects.vercel.app")).toBe(true);
+  });
+
+  it("bloqueia outros sites, inclusive imitações do endereço", () => {
+    vi.stubEnv("ALLOWED_ORIGINS", "https://cosmicflow-eta.vercel.app");
+
+    expect(isAllowedOrigin("https://site-malicioso.com")).toBe(false);
+    expect(isAllowedOrigin("https://cosmicflow-abc-outra-pessoa.vercel.app")).toBe(false);
+    expect(isAllowedOrigin("https://cosmicflow-eta.vercel.app.golpe.com")).toBe(false);
+  });
+
+  it("na resposta: site permitido recebe o cabeçalho de liberação, site estranho não", async () => {
+    vi.stubEnv("ALLOWED_ORIGINS", "https://cosmicflow-eta.vercel.app");
+
+    const permitido = await request(app)
+      .get("/health")
+      .set("Origin", "https://cosmicflow-eta.vercel.app");
+    const estranho = await request(app).get("/health").set("Origin", "https://site-malicioso.com");
+
+    expect(permitido.headers["access-control-allow-origin"]).toBe(
+      "https://cosmicflow-eta.vercel.app",
+    );
+    expect(estranho.headers["access-control-allow-origin"]).toBeUndefined();
   });
 });
