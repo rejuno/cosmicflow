@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// A Open-Meteo é de mentira; a noite e a receita são de verdade (contas sem internet)
+// O MET Norway é de mentira; a noite e a receita são de verdade (contas sem internet)
 const mocks = vi.hoisted(() => ({ fetchCloudCover: vi.fn() }));
-vi.mock("../../src/lib/openMeteo.js", () => ({ fetchCloudCover: mocks.fetchCloudCover }));
+vi.mock("../../src/lib/metNorway.js", () => ({ fetchCloudCover: mocks.fetchCloudCover }));
 
 // Previsão falsa: hora a hora, de 08/12 a 11/12/2026, com nuvens de noite e de dia
 function forecast({ night, day }) {
@@ -53,7 +53,7 @@ describe("getSkyScore (serviço)", () => {
     expect(result.cloudCover).toBe(100);
   });
 
-  it("lugar onde não escurece: score null com o motivo, sem chamar a Open-Meteo", async () => {
+  it("lugar onde não escurece: score null com o motivo, sem chamar a previsão", async () => {
     const result = await getSkyScore(69.65, 18.96, "2026-06-21"); // Noruega no verão
 
     expect(result).toEqual({
@@ -64,7 +64,7 @@ describe("getSkyScore (serviço)", () => {
     expect(mocks.fetchCloudCover).not.toHaveBeenCalled();
   });
 
-  it("Open-Meteo fora do ar: devolve null", async () => {
+  it("previsão fora do ar: devolve null", async () => {
     mocks.fetchCloudCover.mockResolvedValue(null);
 
     expect(await getSkyScore(...RIO, NEW_MOON)).toBeNull();
@@ -77,5 +77,28 @@ describe("getSkyScore (serviço)", () => {
     await getSkyScore(-22.901, -43.199, "2026-12-10");
 
     expect(mocks.fetchCloudCover).toHaveBeenCalledTimes(1);
+  });
+
+  it("depois de uma falha, espera 5 minutos antes de pedir de novo", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    mocks.fetchCloudCover.mockResolvedValue(null);
+
+    await getSkyScore(...RIO, NEW_MOON);
+    await getSkyScore(...RIO, NEW_MOON); // dentro dos 5 min: nem tenta
+    expect(mocks.fetchCloudCover).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(5 * 60 * 1000 + 1);
+    await getSkyScore(...RIO, NEW_MOON); // passou: tenta de novo
+    expect(mocks.fetchCloudCover).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it("noite curta sem nenhum ponto da previsão dentro: usa o ponto mais perto do meio", async () => {
+    // Londres no verão: escuro só das ~22h20 à ~1h40 (UTC). O único ponto é às 3h, fora da noite
+    mocks.fetchCloudCover.mockResolvedValue([{ time: Date.UTC(2026, 5, 22, 3), cloudCover: 100 }]);
+
+    const result = await getSkyScore(51.5, -0.1, "2026-06-21");
+
+    expect(result.cloudCover).toBe(100);
   });
 });

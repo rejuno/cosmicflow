@@ -1,15 +1,16 @@
 /*
  * SERVIÇO DA NOTA DO CÉU
- * Junta os ingredientes (nuvens da Open-Meteo + noite e Lua do suncalc)
+ * Junta os ingredientes (nuvens do MET Norway + noite e Lua do suncalc)
  * e usa a receita (domain/skyScore.js). Não conhece o Express.
  */
-import { fetchCloudCover } from "../lib/openMeteo.js";
+import { fetchCloudCover } from "../lib/metNorway.js";
 import { getNight } from "../lib/night.js";
 import { skyScore } from "../domain/skyScore.js";
 import { setWithLimit } from "../lib/cache.js";
-import { ONE_HOUR } from "../lib/time.js";
+import { FIVE_MINUTES, ONE_HOUR } from "../lib/time.js";
 
-// Previsão por lugar, guardada por 1 hora (a Open-Meteo atualiza mais ou menos de hora em hora)
+// Previsão por lugar, guardada por 1 hora (o MET atualiza mais ou menos de hora em hora).
+// Falha também fica guardada, por 5 minutos: não insistimos num serviço que está com problema.
 const forecastCache = new Map(); // "-22.90,-43.20" → { data, expiresAt }
 
 async function getForecast(lat, lon) {
@@ -18,8 +19,23 @@ async function getForecast(lat, lon) {
   if (cached && Date.now() < cached.expiresAt) return cached.data;
 
   const data = await fetchCloudCover(lat, lon);
-  if (data) setWithLimit(forecastCache, key, { data, expiresAt: Date.now() + ONE_HOUR });
+  const ttl = data ? ONE_HOUR : FIVE_MINUTES;
+  setWithLimit(forecastCache, key, { data, expiresAt: Date.now() + ttl });
   return data;
+}
+
+// Nuvens das horas da noite. Mais para a frente a previsão é de 6 em 6 horas, e uma noite
+// curta pode não ter nenhum ponto dentro: aí usamos o ponto mais perto do meio da noite.
+function nightPoints(forecast, night) {
+  const inside = forecast.filter((h) => h.time >= night.start && h.time <= night.end);
+  if (inside.length > 0 || forecast.length === 0) return inside;
+
+  const middle = (night.start + night.end) / 2;
+  const closest = forecast.reduce((a, b) =>
+    Math.abs(b.time - middle) < Math.abs(a.time - middle) ? b : a,
+  );
+  // Só vale se estiver a no máximo 3 horas do meio da noite (senão é outro dia)
+  return Math.abs(closest.time - middle) <= 3 * 60 * 60 * 1000 ? [closest] : [];
 }
 
 // Nota do céu da noite que começa em `date` (AAAA-MM-DD).
@@ -36,7 +52,7 @@ export async function getSkyScore(lat, lon, date) {
   if (!forecast) return null;
 
   // Média das nuvens só nas horas da noite escura
-  const nightHours = forecast.filter((h) => h.time >= night.start && h.time <= night.end);
+  const nightHours = nightPoints(forecast, night);
   if (nightHours.length === 0) return null;
   const cloudCover = nightHours.reduce((sum, h) => sum + h.cloudCover, 0) / nightHours.length;
 
