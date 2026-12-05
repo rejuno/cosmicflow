@@ -16,7 +16,7 @@ export function skyScore({ cloudCover, moonIllumination, moonUpFraction }) {
   assertRange("moonIllumination", moonIllumination, 0, 1);
   assertRange("moonUpFraction", moonUpFraction, 0, 1);
 
-    // 0% de nuvens → 1 (perfeito); 100% → 0
+  // 0% de nuvens → 1 (perfeito); 100% → 0
   const clearSky = 1 - cloudCover / 100;
   // A Lua só atrapalha na parte da noite em que está no céu
   const darkness = 1 - moonIllumination * moonUpFraction;
