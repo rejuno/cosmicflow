@@ -3,6 +3,8 @@
 Site e sistema de uma agência **fictícia** de passeios para ver estrelas na Chapada dos Veadeiros.
 O cliente escolhe a noite pela previsão do céu, a dona cuida da agência e o guia trabalha em campo.
 
+> 🌠 **Veja no ar:** [trilha-celeste.vercel.app](https://trilha-celeste.vercel.app) · [Como foi feito](https://trilha-celeste.vercel.app/#/bastidores)
+>
 > Esta é a **demonstração navegável**: telas e regras funcionam, mas os dados ficam só no seu navegador.
 > O projeto real, com React, TypeScript e servidor em Node.js, está em construção neste mesmo repositório, nas pastas [`frontend`](../frontend) e [`backend`](../backend).
 
