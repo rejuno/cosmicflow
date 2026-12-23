@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilha Celeste: passeios para ver estrelas na Chapada dos Veadeiros</title>
+<meta name="description" content="Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu e reserve seu passeio.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://trilhaceleste.example/">
+<meta name="theme-color" content="#0e0b1f">
+<!-- Prévia do link no WhatsApp e nas redes (Open Graph) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trilha Celeste">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Trilha Celeste: passeios para ver estrelas na Chapada dos Veadeiros">
+<meta property="og:description" content="Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu e reserve seu passeio.">
+<meta property="og:url" content="https://trilhaceleste.example/">
+<meta property="og:image" content="https://trilhaceleste.example/img/via-lactea.webp">
+<meta property="og:image:alt" content="A Via Láctea atravessando o céu sobre um morro">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trilha Celeste: passeios para ver estrelas na Chapada dos Veadeiros">
+<meta name="twitter:description" content="Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu e reserve seu passeio.">
+<link rel="preload" as="image" href="img/via-lactea.webp" type="image/webp">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<script src="js/sem-foto.js"></script>
+</head>
+<body>
+<a class="sr" href="#conteudo">Pular para o conteúdo</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="so-vermelho" color-interpolation-filters="sRGB"><feColorMatrix values=".5 .4 .1 0 0  .09 .07 .02 0 0  .05 .04 .01 0 0  0 0 0 1 0"/></filter><symbol id="simbolo" viewBox="0 0 64 64"><path d="M6 52 Q32 40 58 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><path d="M14 56 C22 46 28 42 32 34 S40 20 45 16" fill="none" stroke="#f4a6a0" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 6.2"/><path d="M48 4 L50.2 10.8 L57 13 L50.2 15.2 L48 22 L45.8 15.2 L39 13 L45.8 10.8Z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="faixa-demo" id="faixa-demo"></div>
+<header class="topo" id="topo">
+  <div class="wrap topo__barra">
+    <a class="logo" href="#/"><svg aria-hidden="true"><use href="#simbolo"/></svg>Trilha Celeste</a>
+    <button class="btn btn--sm menu-botao" type="button" aria-expanded="false" aria-controls="menu" id="menu-botao">Menu</button>
+    <nav class="menu" id="menu" aria-label="Principal"></nav>
+    <div class="topo__acoes" id="topo-acoes"></div>
+  </div>
+</header>
+
+<div id="lateral"></div>
+<main id="conteudo" tabindex="-1"></main>
+
+<footer class="rodape">
+  <div class="wrap grade">
+    <div style="display:grid;gap:10px">
+      <a class="logo" href="#/"><svg aria-hidden="true"><use href="#simbolo"/></svg>Trilha Celeste</a>
+      <p>O céu como destino.</p>
+    </div>
+    <div><h3>Passeios</h3><ul><li><a href="#/passeios">Todos os passeios</a></li><li><a href="#/explorar">Explorar o céu</a></li><li><a href="#/explorar/local">Previsão do céu</a></li></ul></div>
+    <div><h3>Agência</h3><ul><li><a href="#/sobre">Sobre e guias</a></li><li><a href="#/sobre#perguntas">Perguntas frequentes</a></li><li><a href="#/sobre#contato">Contato</a></li><li><a href="#/bastidores">Como foi feito</a></li></ul></div>
+    <div><h3>Sua conta</h3><ul><li><a href="#/cliente">Área do cliente</a></li><li><a href="#/painel">Sistema da agência</a></li></ul></div>
+  </div>
+  <div class="wrap" style="margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <span>&copy; 2026 Trilha Celeste, agência fictícia de um projeto de portfólio</span>
+    <span>Pagamento no local · Cancelamento grátis até 48h antes</span>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<dialog id="janela"></dialog>
+
+<!-- Motion (animações). "async": baixa em paralelo e não atrasa a primeira tela. Versão fixa + integrity: se o arquivo do CDN mudar, o navegador recusa. -->
+<script id="motion-cdn" async src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js" integrity="sha384-ot9+XrxJQksnETBpoSFVjcAxLhgHnYvKQNRoESr+gRNFmTBdT380Ta4CUjC7Q6BI" crossorigin="anonymous"></script>
+<!-- Three.js (cena 3D do céu). Versão fixa; "integrity" confere os dois arquivos que ele baixa. -->
+<script type="importmap">
+{
+  "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
+    "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+"
+  }
+}
+</script>
+<script src="js/movimento.js"></script>
+<script src="js/seo.js"></script>
+<script src="js/ceu.js"></script>
+<script src="js/planetas.js"></script>
+<script src="js/vitrine.js"></script>
+<script src="js/nuvens.js"></script>
+<script src="js/filme.js"></script>
+<script src="js/luneta.js"></script>
+<script src="js/inicio.js"></script>
+<script src="js/passagens.js"></script>
+<script src="js/regras.js"></script>
+<script src="js/regras-gestao.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/provas.js"></script>
+<script src="js/bastidores.js"></script>
+<script src="js/astronautas.js"></script>
+<script src="js/planeta3d.js"></script>
+<script src="js/explorar.js"></script>
+<script src="js/sobre.js"></script>
+<script src="js/passeios.js"></script>
+<script src="js/guia.js"></script>
+<script src="js/acesso.js"></script>
+<script src="js/cliente.js"></script>
+<script src="js/viagem.js"></script>
+<script src="js/campo.js"></script>
+<script src="js/gestao.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ceu3d.js"></script>
+</body>
+</html>

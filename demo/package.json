@@ -1,0 +1,12 @@
+{
+  "name": "trilha-celeste-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demonstração da Trilha Celeste: site e sistema de uma agência fictícia de astroturismo.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node servidor.mjs",
+    "test": "node --test testes/regras.test.mjs"
+  }
+}

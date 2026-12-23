@@ -1,0 +1,19 @@
+# Fotos do Freepik: podem aparecer no site, com crédito, mas não ser distribuídas aqui.
+site/img/casal-fogueira.webp
+site/img/mini/casal-fogueira.webp
+site/img/glamping.webp
+site/img/mini/glamping.webp
+site/img/glamping-luzes.webp
+site/img/mini/glamping-luzes.webp
+site/img/barraca-lua.webp
+site/img/mini/barraca-lua.webp
+site/img/astronauta.webp
+site/img/mini/astronauta.webp
+site/img/barracas-serra.webp
+site/img/mini/barracas-serra.webp
+site/img/guia-*.webp
+site/img/mini/rosto-*.webp
+
+.vercel
+node_modules
+.env*
