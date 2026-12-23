@@ -1,130 +1,140 @@
-# 🌌 CosmicDay | Sua janela interativa para o cosmos, alimentada por dados em tempo real da NASA.
+# 🌌 CosmicDay
 
-### O CosmicDay é um dashboard interativo que conecta entusiastas da astronomia aos dados em tempo real da NASA, personalizando a experiência de acordo com a sua localização no planeta.
+Um painel sobre o céu: a imagem do dia da NASA, o mapa das estrelas do seu lugar, a fase da Lua e a astronauta do dia.
 
+**[Abrir o CosmicDay](https://cosmicflow-eta.vercel.app)** · [Reportar um problema](https://www.linkedin.com/in/renatajnovais/)
 
-
-[Reportar Bug](https://www.linkedin.com/in/renatajnovais/)
+> O servidor usa um plano gratuito e pode demorar um pouco para responder na primeira visita.
 
 ## 🌠 Próxima fase: Trilha Celeste
-O CosmicDay está virando a **Trilha Celeste**, o site e o sistema de uma agência fictícia de passeios para ver estrelas. Veja a [demonstração no ar](https://trilha-celeste.vercel.app) ou [teste no seu computador](demo/README.md), sem instalar dependências. Ela traz as decisões técnicas e as regras com testes.
 
-# 🚀 Funcionalidades Principais
-- **Spotlight Astronômico (APOD)**: Explore a icônica "Imagem Astronômica do Dia" da NASA. O dashboard apresenta capturas em alta resolução acompanhadas de legendas técnicas detalhadas.
+O CosmicDay está virando a **Trilha Celeste**, o site e o sistema de uma agência **fictícia** de passeios para ver estrelas.
 
-- **Espaço Localizado**: Uma janela exclusiva para o seu céu. Utilizando a API de geolocalização do navegador, o app renderiza um mapa estelar preciso baseado nas coordenadas reais do usuário.
+- **[Abrir a demonstração](https://trilha-celeste.vercel.app)**: entre como cliente, dona ou guia. A cópia é só sua, então mexa à vontade.
+- **[Como foi feito](https://trilha-celeste.vercel.app/#/bastidores)**: as decisões técnicas e as regras com testes.
+- **[Testar no seu computador](demo/README.md)**: sem instalar dependências.
 
-- **Perfil do Astronauta Diário**: Conecte-se com a história da exploração humana. O sistema seleciona aleatoriamente perfis de astronautas da agência espacial, apresentando suas trajetórias e missões.
+Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com banco de dados está em construção.
 
-- **Monitor de Ciclo Lunar**: Acompanhe as fases da Lua em tempo real com dados astronômicos precisos, permitindo visualizar o estado atual do nosso satélite natural.
+### Documentos do projeto
 
-- **Calendário Cósmico Histórico**: Uma máquina do tempo astronômica. Navegue por décadas de arquivos da NASA através de um calendário interativo para descobrir o que o universo revelou em datas especiais.
+| Documento | O que responde |
+|---|---|
+| [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
+| [As regras](docs/regras.md) | As 17 regras, em frases que dá para testar |
+| [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
+| [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
 
-- **Ecossistema Multilingue (i18n)** - Experiência global sem barreiras. O projeto conta com suporte nativo e tradução dinâmica para Português, Inglês, Espanhol e Japonês, detectando automaticamente a preferência do sistema.
+## 🚀 O que o CosmicDay faz
 
+- **Imagem do dia:** a imagem astronômica do dia da NASA, com a explicação.
+- **Calendário:** a imagem de uma data especial, desde 1995.
+- **Céu local:** o mapa das estrelas do lugar onde você está, se você permitir o acesso à localização.
+- **Lua:** a fase e a parte iluminada, calculadas pelo próprio servidor.
+- **Astronauta do dia:** uma mulher astronauta diferente a cada dia, a mesma para todos os visitantes.
+- **Quatro idiomas:** a explicação da imagem aparece em português, inglês, espanhol ou japonês, conforme o navegador.
+- **Nota do céu:** a API dá uma nota de 0 a 10 para cada noite, com base nas nuvens e na Lua. Será usada na Trilha Celeste.
 
-# 🛠️ Stack Técnica
+## 🛠️ Tecnologias
 
-### **Frontend & Interface**
-* **React 18:** Biblioteca core para construção de interfaces reativas e baseadas em componentes.
-* **TypeScript:** Tipagem estática para garantir segurança, escalabilidade e melhor manutenção do código.
-* **Tailwind CSS:** Framework utilitário para estilização responsiva, implementando **Dark Mode** e efeitos de *Glassmorphism*.
-* **Vite:** Tooling de última geração para builds otimizados e desenvolvimento ultra-rápido.
+| Parte | O que usa |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
+| Backend | Node.js 22, Express 5, Zod, Helmet e limite de pedidos por IP |
+| Testes | Vitest, Testing Library, MSW e Supertest |
+| Publicação | Vercel (frontend), Render (backend) e GitHub Actions (testes a cada PR) |
 
-### **Backend & Integrações**
-* **Node.js & Express:** Ambiente de execução e framework para criação de rotas e gerenciamento de requisições.
-* **Axios & Node-Fetch:** Consumo eficiente de APIs assíncronas com tratamento de erros especializado.
-* **CORS & Dotenv:** Camadas de segurança para proteção de chaves de API e controle de acesso.
+### De onde vêm os dados
 
-### **APIs Utilizadas**
-* [**NASA APIs:**](https://api.nasa.gov/) Fonte primária de dados científicos (APOD e arquivos astronômicos).
-* [**Weather API (AstronomyAPI):**](https://www.weatherapi.com/) Engine para geração de mapas estelares personalizados e informar fase da lua atual.
-* [**The Space Devs API:**](https://thespacedevs.com/llapi) Banco de dados sobre astronautas e eventos espaciais.
-* [**Google Translate API:**](https://cloud.google.com/translate) Tradução dinâmica de conteúdos técnicos em tempo real.
+| Fonte | Para que serve | Precisa de chave? |
+|---|---|:---:|
+| [NASA](https://science.nasa.gov) | Imagem do dia | Não |
+| [AstronomyAPI](https://astronomyapi.com) | Mapa das estrelas | Sim |
+| [MET Norway](https://docs.api.met.no/) | Previsão de nuvens | Não |
+| [Wikidata](https://www.wikidata.org) | Astronautas | Não |
+| Google Apps Script | Tradução dos textos | Sim |
+| [SunCalc](https://github.com/mourner/suncalc) | Lua e horário da noite, calculados no servidor | Não |
 
-### **Performance & Infraestrutura**
-* **Estratégia de Caching:** Persistência via **LocalStorage**, reduzindo a latência e o consumo de cotas das APIs.
-* **Deploy Híbrido:** Backend hospedado no **Render** e Frontend distribuído via **Vercel**.
+### Como o código se organiza
 
+```text
+navegador → frontend → backend → serviços de fora
+```
 
-## 🎨 Design System (UI)
+O navegador nunca fala direto com um serviço que usa chave. O backend faz isso, valida cada pedido e guarda respostas em cache. Se um serviço falha, o site tenta uma alternativa ou mostra um aviso.
 
-O design do **CosmicDay** foi planejado para ser imersivo e futurista, utilizando técnicas de *Glassmorphism* (efeito de vidro) para sobrepor dados científicos às imagens espaciais.
+## ⚙️ Rodar no seu computador
 
-### 🌓 Temas
-- **Dark Mode (Padrão):** Fundo em tons profundos de roxo e preto para reduzir o cansaço visual e destacar as cores das nebulosas.
-- **Light Mode:** Interface limpa e minimalista, mantendo a legibilidade em ambientes iluminados.
+Você precisa do [Node.js](https://nodejs.org/) 22 e de dois terminais.
 
-### 🎨 Paleta de Cores
-| Cor  | Hex |
-| :--- | :--- |
-| **Primary** | `#332062` |
-| **Secondary** | `#F4F4F4` |
-| **Accent Light Mode** | `#A8DCEC` |
-| **Accent Dark Mode** | `#C6D5F2` |
+### 1. Backend
 
-### 🔡 Tipografia
-* **Cinzel:** Utilizada para títulos e elementos de navegação. Sua estética clássica e geométrica evoca a grandiosidade e a história das constelações.
-* **Cormorant:** Utilizada para corpos de texto e dados técnicos. Uma fonte sans-serif moderna que garante legibilidade e um toque tecnológico.
+```bash
+git clone https://github.com/rejuno/cosmicflow.git
+cd cosmicflow/backend
+npm install
+cp .env.example .env
+npm run dev
+```
 
-### 💠 Componentes Visuais
-- **Blur & Transparency:** Uso de `backdrop-blur` para criar camadas de profundidade.
-- **Micro-interações:** Animações de órbita e pulsação em estados de carregamento para manter o usuário engajado.
+Ele abre em `http://localhost:3000`. Para conferir, acesse `http://localhost:3000/health`: deve aparecer `{"status":"ok"}`.
 
-## ⚙️ Como Executar o Projeto
+### 2. Frontend
 
-Este projeto é dividido em **Client** (Frontend) e **Server** (Backend).
+Em outro terminal, na pasta `cosmicflow`:
 
-### 📋 Pré-requisitos
-* [Node.js](https://nodejs.org/) (v18 ou superior)
-* Chave das APIs informadas na seção **APIs Utilizadas**
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
 
-### 1️⃣ Configuração do Backend (Server)
-1. Navegue até a pasta do servidor: `cd backend`
-2. Instale as dependências: `npm install`
-3. Crie um arquivo `.env` e adicione a chave das APIs
-4. Inicie: `npm start` (Rodará em `http://localhost:3000`)
+O site abre em `http://localhost:5173`.
 
-### 2️⃣ Configuração do Frontend (Client)
-1. Navegue até a pasta do frontend: `cd client`
-2. Instale as dependências: `npm install`
-3. Crie um arquivo `.env`
-4. Inicie: `npm run dev` (Rodará em `http://localhost:5173`)
+### 3. Suas chaves
 
+As chaves são **suas** e ficam só no arquivo `backend/.env`, que não vai para o Git. **As duas são opcionais:** sem elas, o resto do site funciona.
 
-## ⚙️ Como Executar o Projeto
+| Variável | Para que serve | Sem ela |
+|---|---|---|
+| `ASTRONOMY_API_KEY` | Mapa das estrelas. Crie em [astronomyapi.com](https://astronomyapi.com). | O mapa mostra um aviso de erro |
+| `TRANSLATE_SCRIPT_URL` | Tradução, com um script seu no [Google Apps Script](https://script.google.com). | O texto aparece em inglês |
+| `ALLOWED_ORIGINS` | Sites que podem usar a API. Já vem preenchida. | O navegador bloqueia as respostas |
 
-### 📋 Pré-requisitos
-- Node.js instalado (v18+)
-- Chave das APIs informadas na seção **APIs Utilizadas**
+Depois de mudar o `.env`, pare o backend com `Ctrl + C` e inicie de novo.
 
-### 🚀 Passo a Passo
+### 4. Testes
 
-1. **Clone e Instalação**
-   ```bash
-   git clone [https://github.com/seu-usuario/cosmic-day.git](https://github.com/seu-usuario/cosmicflow.git)
-   cd cosmicflow
+```bash
+npm test
+```
 
-2. **Configuração do Servidor (Backend)**
-    ```bash
-    cd backend
-    npm install
-    # Crie um arquivo .env e adicione as APIs:
-    # exemplo: ASTRONOMY_API_KEY=sua_chave_aqui
-    node index.js
+O comando funciona dentro de `backend`, `frontend` e `demo`.
 
-3. **Configuração da Interface (Frontend)**
-    ```bash
-    cd client
-    npm install
-    npm run dev
+### Se algo der errado
 
-# 🌠 Futuras Implementações
+| O que aparece | O que fazer |
+|---|---|
+| `EADDRINUSE` | A porta já está em uso. Feche o outro programa ou terminal que a ocupa. |
+| O site abre, mas os dados não carregam | Veja se o backend está rodando e se `frontend/.env` aponta para `http://localhost:3000`. |
+| Só o mapa das estrelas falha | Confira a `ASTRONOMY_API_KEY`. Ela começa com `Basic `. |
 
-[ ] Notificações Push para chuvas de meteoros.
+## 🎨 Visual
 
-[ ] Filtrar apenas mulheres para mostrar a astronauta do dia.
+Tema claro e escuro, com as fontes Cinzel e Cormorant.
 
-# 📝 Licença
-Este projeto está sob a licença MIT.
+| Cor | Código |
+|---|---|
+| Roxo principal | `#332062` |
+| Cinza claro | `#F4F4F4` |
+| Destaque no tema claro | `#A8DCEC` |
+| Destaque no tema escuro | `#C6D5F2` |
 
+## 🤖 Uso de IA
+
+O projeto usa IA (Claude Code) como apoio. As instruções que ela segue estão em [CLAUDE.md](CLAUDE.md), e as decisões ficam registradas em `docs/`.
+
+## 📝 Licença
+
+O código está sob a licença MIT. As fotos têm licenças próprias, listadas nos [créditos da demonstração](https://trilha-celeste.vercel.app/#/bastidores#creditos).

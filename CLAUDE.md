@@ -1,0 +1,61 @@
+# Instruções do projeto para a IA
+
+## O que é
+
+O **CosmicDay**, que está no ar, está virando a **Trilha Celeste**: site e sistema de uma agência fictícia de passeios para ver estrelas.
+Antes de mudar uma regra, leia:
+
+- `docs/produto.md`: quem usa e o que não vamos fazer
+- `docs/regras.md`: as regras, em frases testáveis
+- `docs/modelo-de-dados.md`: o desenho do banco (as tabelas ainda não existem)
+- `docs/decisoes/`: o que já foi decidido e por quê
+
+## Pastas
+
+| Pasta | O que é | Como vai para o ar |
+|---|---|---|
+| `backend/` | API em Node.js e Express 5, em JavaScript | Render, pela `main` |
+| `frontend/` | React 18, TypeScript, Vite e Tailwind | Vercel, pela `main` |
+| `demo/` | Demonstração da Trilha Celeste, sem dependências | Vercel, só pelo comando `npx vercel --cwd demo --prod` |
+
+A demonstração é referência de tela e de regra. Não copie o código dela para o projeto real: nela tudo roda no navegador.
+
+## Comandos
+
+Rode dentro da pasta indicada.
+
+| Pasta | Rodar | Conferir antes do PR |
+|---|---|---|
+| `backend` | `npm run dev` | `npm test` |
+| `frontend` | `npm run dev` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run format:check`, `npm run build` |
+| `demo` | `npm start` | `npm test` |
+
+No Windows, o `format:check` pode reclamar só do fim de linha (CRLF). Para conferir de verdade, use `npx prettier --check . --end-of-line auto`.
+
+## Camadas do backend
+
+`routes` → `services` → `domain` e `lib`
+
+- `routes`: recebe o pedido e valida a entrada com Zod.
+- `services`: junta as partes e cuida do cache. Não conhece o Express.
+- `domain`: regra pura, sem internet, sem banco e sem relógio.
+- `lib`: conversa com serviços de fora.
+
+No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
+
+## Nunca
+
+- Colocar chave ou segredo no código, em log ou em variável com prefixo `VITE_`. Segredo fica no `.env` do computador e no painel do Render.
+- Confiar em regra conferida só na tela. O servidor confere de novo.
+- Enviar direto para a `main`. Toda mudança passa por branch e Pull Request.
+- Conectar o projeto da demonstração ao Git na Vercel, nem forçar a entrada das fotos ignoradas em `demo/.gitignore`: a licença não permite distribuir.
+- Usar dados de pessoas reais em exemplos ou testes.
+- Adicionar uma dependência sem explicar o motivo.
+
+## Como trabalhar
+
+- Explique a mudança antes de fazer. Se houver mais de um caminho, mostre os prós e contras.
+- Regra nova ou alterada precisa de teste e de atualização em `docs/regras.md`.
+- Decisão importante vira um arquivo curto em `docs/decisoes/`: problema, opções, escolha e o que se perde.
+- Interface e documentos em português. Código e nomes de tabelas em inglês.
+- Commits no formato Conventional Commits, como `feat(backend): add tours route`.

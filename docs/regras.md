@@ -1,0 +1,86 @@
+# As regras
+
+Cada regra está escrita de um jeito que dá para testar: **Dado** a situação, **quando** algo acontece, **então** o resultado.
+
+As regras funcionam na [demonstração](https://trilha-celeste.vercel.app/#/bastidores), com duas exceções listadas no fim. Na versão com banco de dados, quem confere é o servidor.
+
+## 1. Reservar
+- **Dado** que resta 1 vaga, **quando** duas pessoas reservam ao mesmo tempo, **então** só uma consegue, e a outra recebe um aviso.
+- **Dado** que a pessoa já reservou uma noite, **quando** tenta reservar a mesma noite de novo, **então** o sistema recusa.
+
+## 2. Cancelar a reserva
+- **Dado** que faltam 49 horas para o passeio, **quando** o cliente cancela, **então** a reserva é cancelada e as vagas ficam livres.
+- **Dado** que faltam 47 horas e a previsão está boa, **quando** o cliente tenta cancelar, **então** o sistema recusa e orienta a falar com a agência. O prazo é de 48 horas.
+- **Dado** que falta 1 hora e a nota do céu está abaixo de 4, **quando** o cliente cancela por causa do céu, **então** a reserva é cancelada, mesmo fora do prazo.
+- **Dado** que a reserva é de outra pessoa, **quando** um cliente tenta cancelar, **então** o sistema recusa.
+
+## 3. Mudar o preço
+- **Dado** que a Ana reservou por R$ 200 por pessoa, **quando** a dona muda o preço para R$ 250, **então** a Ana continua pagando R$ 200, e só as reservas novas custam R$ 250.
+
+## 4. Cancelar uma noite inteira
+- **Dado** que o grupo tem 6 pessoas e a nova noite tem 5 vagas livres, **quando** a dona tenta mover o grupo, **então** o sistema recusa e nada muda.
+- **Dado** que a nova noite tem lugar para todos, **quando** a dona move o grupo, **então** as vagas ficam guardadas e cada cliente recebe um link para confirmar.
+- **Dado** que a dona cancela sem escolher outra noite, **quando** ela confirma, **então** cada cliente recebe um link para escolher a data.
+- **Dado** que a noite é de outro guia, **quando** um guia tenta cancelar, **então** o sistema recusa.
+
+## 5. Responder à remarcação
+- **Dado** que o cliente já respondeu pelo link, **quando** abre o mesmo link de novo, **então** o sistema recusa.
+- **Dado** que o link foi enviado há 8 dias, **quando** o cliente tenta usar, **então** o sistema avisa que ele expirou. O prazo é de 7 dias ou até o passeio começar, o que vier primeiro.
+- **Dado** que o cliente já tem reserva em uma noite, **quando** tenta remarcar outra reserva para essa mesma noite, **então** o sistema recusa e pede para escolher outra.
+- **Dado** que a agência moveu o grupo e o cliente não respondeu no prazo, **quando** o link expira, **então** a vaga é liberada e o cliente recebe um aviso para falar com a agência.
+
+## 6. Alerta de céu ruim
+- **Dado** que uma noite dos próximos 7 dias tem reservas e nota abaixo do limite, **quando** a verificação roda, **então** a equipe recebe um alerta.
+- **Dado** que o alerta já foi enviado e a nota não mudou, **quando** a verificação roda de novo, **então** nada é enviado.
+- **Dado** que ninguém reservou a noite, **quando** a nota fica ruim, **então** nada é enviado.
+
+## 7. Quem vai na viagem
+- **Dado** que a reserva é para 3 pessoas, **quando** o cliente informa só 2 nomes, **então** o sistema pede o nome de todas.
+
+## 8. Criar conta
+- **Dado** que há três campos errados, **quando** a pessoa envia o cadastro, **então** os três erros aparecem juntos, cada um no seu campo.
+- **Dado** que a pessoa tem 17 anos, **quando** tenta criar a conta, **então** o sistema recusa.
+- **Dado** que o e-mail já tem conta, **quando** alguém tenta usá-lo de novo, **então** o sistema recusa.
+
+## 9. Avisar se o céu melhorar
+- **Dado** que o cliente pediu o aviso, **quando** a nota chega a 4 ou mais e ainda há vaga, **então** ele recebe um e-mail, uma vez só.
+- **Dado** que a noite está lotada e ele não tem reserva nela, **quando** o céu melhora, **então** nada é enviado até abrir uma vaga.
+
+## 10. Pagamento no local
+- **Dado** que o passeio é amanhã, **quando** a equipe tenta registrar o pagamento, **então** o sistema recusa.
+- **Dado** que a reserva já está paga, **quando** alguém registra de novo, **então** o sistema recusa.
+- **Dado** que há um pagamento errado, **quando** um guia tenta desfazer, **então** o sistema recusa. Só a dona desfaz.
+
+## 11. Agenda
+- **Dado** que a dona repete uma noite por 4 semanas e o guia está ocupado em uma delas, **quando** ela confirma, **então** 3 noites são criadas e o sistema mostra qual foi pulada.
+- **Dado** que há 6 pessoas reservadas, **quando** a dona tenta baixar as vagas para 5, **então** o sistema recusa.
+
+## 12. Reserva feita pela equipe
+- **Dado** que restam 2 vagas, **quando** a equipe tenta reservar para 3 pessoas, **então** o sistema recusa, como no site.
+
+## 13. Acesso da equipe
+- **Dado** que a dona informa nome, e-mail e WhatsApp, **quando** convida um guia, **então** ele entra na equipe e recebe um link por e-mail para criar a própria senha.
+- **Dado** que o e-mail já está cadastrado, **quando** a dona tenta convidar de novo, **então** o sistema recusa.
+- **Dado** que quem pede é um guia, **quando** tenta convidar outra pessoa, **então** o sistema recusa. Só a dona mexe na equipe.
+- **Dado** que o guia ainda tem noites marcadas, **quando** a dona tenta retirar o acesso, **então** o sistema pede para trocar o guia antes.
+- **Dado** que o acesso foi retirado, **quando** o antigo guia tenta agir como equipe, **então** o sistema recusa, e o histórico dele continua.
+
+## 14. Preparo da noite
+- **Dado** que a noite é de astrofotografia, **quando** o guia abre a lista de material, **então** aparecem o tripé reserva e as baterias extras.
+
+## 15. Relatório da noite
+- **Dado** que o passeio começa às 20h, **quando** o guia tenta fazer o relatório às 19h, **então** o sistema recusa.
+
+## 16. Folga e troca
+- **Dado** que o guia tem um passeio no dia, **quando** tenta marcar folga, **então** o sistema recusa e sugere pedir a troca.
+- **Dado** que o guia pediu a troca, **quando** a dona ainda não respondeu, **então** a noite continua com ele.
+
+## 17. Recado ao grupo
+- **Dado** que a noite tem 4 reservas ativas e 1 cancelada, **quando** o guia prepara um recado, **então** ele vai para as 4.
+
+## O que ainda não está na demonstração
+
+Dois casos da regra 5 foram descobertos ao escrever este documento e entram na versão com banco de dados:
+
+- recusar a remarcação para uma noite em que o cliente já tem reserva;
+- liberar a vaga quando o link expira sem resposta, ou quando o passeio começa.
