@@ -1,0 +1,68 @@
+# Segurança
+
+A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa o impossível. Se uma falha, a outra segura.
+
+> **Situação em dezembro de 2026:** o CosmicDay não tem login nem guarda dados de visitantes em banco.
+> As proteções marcadas como "Planejado" entram junto com a parte da Trilha Celeste que precisa delas.
+
+## Riscos e proteções
+
+| Risco | Proteção | Situação |
+|---|---|---|
+| Alguém ver uma chave de API | As chaves ficam só no servidor. O `.env` não vai para o Git. | ✅ Existe |
+| Pedido com dado inválido | O servidor confere toda entrada com Zod e responde com erro 400 | ✅ Existe |
+| Uma pessoa sobrecarregar a API | Limite de 60 pedidos por minuto para cada IP | ✅ Existe |
+| Outro site ler a API pelo navegador | CORS com lista de sites permitidos | ✅ Existe |
+| Um erro revelar detalhes internos | O visitante recebe uma mensagem genérica, e o detalhe fica no log | ✅ Existe |
+| Código estranho rodar na página | Política de conteúdo (CSP): só roda script do próprio site | ✅ Existe |
+| Outro site abrir o nosso escondido | `frame-ancestors 'none'` | ✅ Existe |
+| Biblioteca com falha conhecida | O Dependabot abre PRs de atualização todo mês, e os testes rodam em cada um | ✅ Existe |
+| Dado impossível no banco | Chaves estrangeiras, índices únicos e restrições `CHECK` | Planejado |
+| Alguém descobrir uma senha | A senha é guardada como *hash*, e as tentativas são limitadas | Planejado |
+| Alguém roubar a sessão | Cookie `HttpOnly`, `Secure` e `SameSite` | Planejado |
+| Alguém entrar na conta da dona | Código extra no celular, além da senha | Planejado |
+| Um cliente ver a reserva de outro | O servidor confere quem pede em cada pedido, começando por negar tudo | Planejado |
+| Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança | Planejado |
+| Perder o banco | Cópia de segurança, com restauração testada | Planejado |
+
+## Quem pode fazer o quê
+
+A tabela de permissões está em [O produto](produto.md#o-que-cada-um-pode-fazer). O servidor vai seguir três regras:
+
+1. Sem login, responde **401**.
+2. Com login, mas sem permissão, responde **403**.
+3. Ninguém escolhe o próprio papel. A dona convida os guias.
+
+Esconder um botão ajuda a pessoa a não se perder, mas **não é segurança**.
+
+## A demonstração
+
+Na [demonstração](https://trilha-celeste.vercel.app), o login é simulado e as regras rodam no navegador. Ela mostra **como** as permissões funcionam, mas pode ser burlada por quem abre o console. Por isso ela só usa dados inventados, e cada visitante mexe só na própria cópia.
+
+## Dados pessoais
+
+- Pedir só o necessário para o passeio.
+- Não guardar dados de cartão: o pagamento é no local.
+- Não escrever dados pessoais nos logs.
+- Permitir que a pessoa baixe e apague os próprios dados (planejado).
+
+O mapa do céu usa a localização só se a pessoa permitir. O servidor a envia à AstronomyAPI para gerar o mapa e não a guarda em banco.
+
+## Escolhas e o que se perde
+
+| Escolha | Por quê | O que se perde |
+|---|---|---|
+| CSP com lista de endereços | Um script de fora não roda, mesmo que alguém consiga colocá-lo na página | Um serviço novo só funciona depois de entrar na lista, em `frontend/vercel.json` |
+| Limite de pedidos na memória | Simples e suficiente para um servidor só | O contador zera quando o servidor reinicia |
+| Atualizações uma vez por mês | Menos interrupções | Uma versão nova pode esperar algumas semanas. Falha grave deve ser tratada na hora. |
+
+## Se uma chave vazar
+
+1. **Revogar a chave** no serviço que a criou. Apagar do código não basta, porque ela continua no histórico.
+2. Criar outra e atualizar o `.env` e o painel do Render.
+3. Conferir se houve uso estranho.
+4. Só então limpar o histórico do Git, se for preciso.
+
+## Encontrou um problema?
+
+Avise em particular pelo [LinkedIn](https://www.linkedin.com/in/renatajnovais/), sem publicar os detalhes.
