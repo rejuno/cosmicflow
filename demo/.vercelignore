@@ -1,0 +1,6 @@
+# Com este arquivo, a Vercel não usa o .gitignore: assim as fotos do Freepik vão para o site no ar.
+.git
+.vercel
+node_modules
+.env*
+testes
