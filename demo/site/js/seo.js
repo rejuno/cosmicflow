@@ -7,7 +7,7 @@
  * No projeto real (React), cada rota vira um endereço próprio, pré-renderizado em HTML.
  */
 (function () {
-  var SITE = "https://trilhaceleste.example"; // domínio fictício (.example é reservado para exemplos)
+  var SITE = "https://trilha-celeste.vercel.app"; // endereço da demonstração no ar
   var NOME = "Trilha Celeste";
   var PADRAO = "Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu e reserve seu passeio para ver estrelas.";
 

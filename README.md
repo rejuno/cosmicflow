@@ -7,7 +7,7 @@
 [Reportar Bug](https://www.linkedin.com/in/renatajnovais/)
 
 ## 🌠 Próxima fase: Trilha Celeste
-O CosmicDay está virando a **Trilha Celeste**, o site e o sistema de uma agência fictícia de passeios para ver estrelas. A [demonstração navegável](demo/README.md) já pode ser testada no seu computador, sem instalar dependências. Ela traz as decisões técnicas e as regras com testes.
+O CosmicDay está virando a **Trilha Celeste**, o site e o sistema de uma agência fictícia de passeios para ver estrelas. Veja a [demonstração no ar](https://trilha-celeste.vercel.app) ou [teste no seu computador](demo/README.md), sem instalar dependências. Ela traz as decisões técnicas e as regras com testes.
 
 # 🚀 Funcionalidades Principais
 - **Spotlight Astronômico (APOD)**: Explore a icônica "Imagem Astronômica do Dia" da NASA. O dashboard apresenta capturas em alta resolução acompanhadas de legendas técnicas detalhadas.
