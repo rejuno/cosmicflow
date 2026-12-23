@@ -23,6 +23,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
 | [As regras](docs/regras.md) | As 17 regras, em frases que dá para testar |
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
+| [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
 | [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
 
 ## 🚀 O que o CosmicDay faz

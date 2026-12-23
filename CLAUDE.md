@@ -8,6 +8,7 @@ Antes de mudar uma regra, leia:
 - `docs/produto.md`: quem usa e o que não vamos fazer
 - `docs/regras.md`: as regras, em frases testáveis
 - `docs/modelo-de-dados.md`: o desenho do banco (as tabelas ainda não existem)
+- `docs/seguranca.md`: riscos, proteções e o que ainda falta
 - `docs/decisoes/`: o que já foi decidido e por quê
 
 ## Pastas
@@ -51,6 +52,7 @@ No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor 
 - Conectar o projeto da demonstração ao Git na Vercel, nem forçar a entrada das fotos ignoradas em `demo/.gitignore`: a licença não permite distribuir.
 - Usar dados de pessoas reais em exemplos ou testes.
 - Adicionar uma dependência sem explicar o motivo.
+- Afrouxar a CSP de `frontend/vercel.json` para "fazer funcionar". Serviço novo entra na lista pelo endereço exato.
 
 ## Como trabalhar
 
