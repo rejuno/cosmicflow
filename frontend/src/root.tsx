@@ -4,7 +4,7 @@
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { Links, Meta, Outlet, Scripts } from "react-router";
+import { Links, Meta, Outlet, Scripts, useMatches } from "react-router";
 import type { ReactNode } from "react";
 import icon from "./assets/icons/darkmoon.webp";
 import ThemeProvider from "./contexts/ThemeProvider";
@@ -18,9 +18,14 @@ export const meta = () => [{ title: "Cosmic Day" }];
 export const links = () => [{ rel: "icon", type: "image/webp", href: icon }];
 
 export function Layout({ children }: { children: ReactNode }) {
+  // Cada parte do site diz o seu idioma em "handle". O CosmicDay se adapta ao de quem visita
+  const lang = useMatches()
+    .map(({ handle }) => (handle as { lang?: string } | undefined)?.lang)
+    .find(Boolean);
+
   return (
     // suppressHydrationWarning: o theme.js pode pôr a classe "dark" aqui antes de o React começar
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang ?? "en"} suppressHydrationWarning>
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />

@@ -2,7 +2,16 @@
  * CAMADA DE SERVIÇOS: o único lugar do front que conhece o backend.
  * Os componentes chamam getApod(), getMoon()... e não sabem de URL, fetch nem status HTTP.
  */
-import type { Apod, Astronaut, Language, MoonPhase, SkyChart } from "./types";
+import type {
+  Apod,
+  Astronaut,
+  Language,
+  MoonPhase,
+  Night,
+  SkyChart,
+  SkyScore,
+  Tour,
+} from "./types";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -44,4 +53,22 @@ export function getAstronaut(): Promise<Astronaut> {
 export function getSkyChart(lat: number, lon: number): Promise<SkyChart> {
   const params = new URLSearchParams({ lat: String(lat), lon: String(lon) });
   return getJson<SkyChart>(`/api/sky?${params}`);
+}
+
+/* TRILHA CELESTE */
+
+// A nota de uma noite. Sem date, vale a noite de hoje no lugar pedido
+export function getSkyScore(lat: number, lon: number, date?: string): Promise<SkyScore> {
+  const params = new URLSearchParams({ lat: String(lat), lon: String(lon) });
+  if (date) params.set("date", date);
+  return getJson<SkyScore>(`/v1/sky-score?${params}`);
+}
+
+export async function getTours(): Promise<Tour[]> {
+  return (await getJson<{ data: Tour[] }>("/v1/tours")).data;
+}
+
+// As próximas noites, da mais perto para a mais longe
+export async function getNextNights(): Promise<Night[]> {
+  return (await getJson<{ data: Night[] }>("/v1/nights?pageSize=50")).data;
 }

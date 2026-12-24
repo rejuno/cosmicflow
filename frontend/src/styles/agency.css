@@ -1,0 +1,336 @@
+/*
+ * TRILHA CELESTE: cores, fontes e peças que valem para todas as páginas da agência.
+ * Tudo começa com .trilha, para não mudar nada no CosmicDay enquanto os dois convivem.
+ */
+.trilha {
+  --night: #0e0b1f;
+  --indigo: #1b1538;
+  --indigo-2: #241c47;
+  --plum: #3a1f4a;
+  --line: #342a5a;
+  --pink: #f4a6a0;
+  --pink-ink: #0e0b1f;
+  --star: #f6eef3;
+  --lilac: #b9aecb;
+  --good: #8fd3b8;
+  --fair: #f2c77a;
+  --poor: #ef8a8f;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: Manrope, system-ui, sans-serif;
+  --r: 16px;
+  --r-sm: 10px;
+  --width: 1200px;
+  --header: 69px;
+  color: var(--star);
+  font: 16px/1.6 var(--sans);
+  font-synthesis: weight style;
+}
+html:has(.trilha) {
+  background: #0e0b1f;
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+.trilha a {
+  color: inherit;
+  font-weight: inherit;
+}
+.trilha button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.trilha img {
+  max-width: 100%;
+  display: block;
+}
+.trilha h1,
+.trilha h2,
+.trilha h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.trilha .wrap {
+  width: min(var(--width), 100% - 48px);
+  margin-inline: auto;
+}
+@media (max-width: 639px) {
+  .trilha .wrap {
+    width: calc(100% - 32px);
+  }
+}
+/* o contorno é para quem navega pelo teclado: com mouse ou toque ele não aparece */
+.trilha :focus:not(:focus-visible) {
+  outline: none;
+}
+.trilha :focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* O céu 3D (scenes/sky.ts) fica fixo atrás de tudo */
+.trilha .sky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+/* topo */
+.trilha .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in oklab, var(--night) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.trilha .header__bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 68px;
+}
+.trilha .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font: 700 24px/1 var(--serif);
+  white-space: nowrap;
+}
+.trilha .logo svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.trilha .menu {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.trilha .menu a {
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lilac);
+}
+.trilha .menu a:hover,
+.trilha .menu a[aria-current="page"] {
+  color: var(--star);
+  background: var(--indigo);
+}
+.trilha .header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trilha .btn.menu-button {
+  display: none;
+}
+@media (max-width: 899px) {
+  .trilha .header__bar {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-block: 10px;
+  }
+  .trilha .btn.menu-button {
+    display: inline-flex;
+    margin-left: auto;
+  }
+  .trilha .menu {
+    order: 3;
+    flex-basis: 100%;
+    flex-direction: column;
+    display: none;
+    padding-bottom: 8px;
+  }
+  .trilha .header[data-open="true"] .menu {
+    display: flex;
+  }
+  .trilha .header__actions {
+    order: 2;
+  }
+}
+
+/* botões */
+.trilha .btn {
+  font: 600 15px/1 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--star);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+  white-space: nowrap;
+}
+.trilha .btn:hover {
+  background: var(--indigo);
+}
+.trilha .btn:active {
+  transform: translateY(1px);
+}
+.trilha .btn--primary {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--pink-ink);
+}
+.trilha .btn--primary:hover {
+  background: #f7b8b3;
+}
+.trilha .btn--sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.trilha .btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.trilha .link {
+  color: var(--pink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.trilha .link:hover {
+  text-decoration: underline;
+}
+.trilha .dot-good {
+  background: var(--good);
+}
+.trilha .dot-fair {
+  background: var(--fair);
+}
+.trilha .dot-poor {
+  background: var(--poor);
+}
+.trilha .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* widget da nota */
+.trilha .sky {
+  background: linear-gradient(180deg, var(--indigo) 0%, var(--plum) 100%);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.trilha .sky__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .sky__score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.trilha .sky__score b {
+  font: 700 64px/0.9 var(--serif);
+  color: var(--pink);
+}
+.trilha .sky__phrase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.trilha .sky__phrase i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.trilha .nights {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.trilha .night {
+  font: inherit;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lilac);
+  cursor: pointer;
+}
+.trilha .night:hover {
+  background: color-mix(in oklab, var(--star) 6%, transparent);
+}
+.trilha .night[aria-pressed="true"] {
+  border-color: var(--pink);
+  color: var(--star);
+  background: color-mix(in oklab, var(--star) 6%, transparent);
+}
+.trilha .night__value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--star);
+}
+.trilha .night__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 24px;
+  height: 48px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--star) 8%, transparent);
+  overflow: hidden;
+}
+.trilha .night__bar {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  transition: height 0.4s ease;
+}
+.trilha .night__day {
+  font-size: 12px;
+  font-weight: 600;
+}
+.trilha .sky__foot {
+  font-size: 13px;
+  color: var(--lilac);
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.trilha.has-sky .header {
+  background: color-mix(in oklab, var(--night) 70%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.trilha) {
+    scroll-behavior: auto;
+  }
+  .trilha *,
+  .trilha *::before,
+  .trilha *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
