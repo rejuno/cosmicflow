@@ -6,7 +6,7 @@ O cliente escolhe a noite pela previsão do céu, a dona cuida da agência e o g
 > 🌠 **Veja no ar:** [trilha-celeste.vercel.app](https://trilha-celeste.vercel.app) · [Como foi feito](https://trilha-celeste.vercel.app/#/bastidores)
 >
 > Esta é a **demonstração navegável**: telas e regras funcionam, mas os dados ficam só no seu navegador.
-> O projeto real, com React, TypeScript e servidor em Node.js, está em construção neste mesmo repositório, nas pastas [`frontend`](../frontend) e [`backend`](../backend).
+> O projeto real, com React, TypeScript e servidor em Node.js, está em construção neste mesmo repositório, nas pastas [`frontend`](../frontend) e [`backend`](../backend). O banco de dados dele, em PostgreSQL, já está no ar.
 
 ## Rodar no seu computador
 
@@ -22,7 +22,7 @@ npm test    # roda as provas das regras
 
 As fontes, as animações e o 3D vêm da internet. Algumas fotos aparecem só na versão online: a licença delas não permite distribuir os arquivos aqui.
 
-**Banco de dados e chaves:** esta demonstração não usa nenhum dos dois, então não há nada para configurar. No projeto real, quem baixar vai usar o próprio banco e as próprias chaves, com um guia passo a passo.
+**Banco de dados e chaves:** esta demonstração não usa nenhum dos dois, então não há nada para configurar. No projeto real, você usa o seu próprio banco e as suas próprias chaves: siga o [guia passo a passo](../README.md#1-instale).
 
 ## O que experimentar
 
