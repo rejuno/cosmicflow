@@ -17,6 +17,7 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Código estranho rodar na página | Política de conteúdo (CSP): só roda script do próprio site | ✅ Existe |
 | Outro site abrir o nosso escondido | `frame-ancestors 'none'` | ✅ Existe |
 | Biblioteca com falha conhecida | O Dependabot abre PRs de atualização todo mês, e os testes rodam em cada um | ✅ Existe |
+| Alguém ver a senha do banco | O endereço do banco online fica só no painel do Render. No computador, cada pessoa usa o próprio banco | ✅ Existe |
 | Dado impossível no banco | Chaves estrangeiras, índices únicos e restrições `CHECK`, com testes | ✅ Existe nas 4 primeiras tabelas |
 | Alguém descobrir uma senha | A senha é guardada como *hash*, e as tentativas são limitadas | Planejado |
 | Alguém roubar a sessão | Cookie `HttpOnly`, `Secure` e `SameSite` | Planejado |

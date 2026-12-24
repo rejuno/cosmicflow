@@ -6,6 +6,8 @@
   },
   "scripts": {
     "start": "node src/server.ts",
+    "build:render": "prisma generate && prisma migrate deploy && node prisma/seed.ts --if-empty",
+    "check": "node scripts/check-setup.ts",
     "dev": "node --watch src/server.ts",
     "update:astronauts": "node scripts/update-astronauts.ts",
     "test": "vitest run",

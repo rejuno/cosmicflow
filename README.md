@@ -28,6 +28,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
 | [Decisão: a nota do céu](docs/decisoes/0003-nota-do-ceu.md) | Como a nota é calculada e o que fica de fora |
 | [Decisão: PostgreSQL com Prisma](docs/decisoes/0004-postgresql-com-prisma.md) | Por que as regras importantes ficam também no banco |
+| [Decisão: banco no Neon](docs/decisoes/0005-banco-no-neon.md) | Onde o banco fica na internet e como ele é atualizado |
 
 ## 🚀 O que o CosmicDay faz
 
@@ -45,8 +46,9 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
 | Backend | Node.js 24, TypeScript, Express 5, Zod, Helmet e limite de pedidos por IP |
+| Banco | PostgreSQL 17 e Prisma 7, a base da Trilha Celeste |
 | Testes | Vitest, Testing Library, MSW e Supertest |
-| Publicação | Vercel (frontend), Render (backend) e GitHub Actions (testes a cada PR) |
+| Publicação | Vercel (frontend), Render (backend), Neon (banco) e GitHub Actions (testes a cada PR) |
 
 ### De onde vêm os dados
 
@@ -69,21 +71,33 @@ O navegador nunca fala direto com um serviço que usa chave. O backend faz isso,
 
 ## ⚙️ Rodar no seu computador
 
-Você precisa do [Node.js](https://nodejs.org/) 24 e de dois terminais.
+Tudo roda com o **seu** banco e as **suas** chaves. Nada se conecta ao site no ar.
 
-### 1. Backend
+### 1. Instale
+
+- [Node.js](https://nodejs.org/) 24
+- [Git](https://git-scm.com/downloads)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), para o banco de dados. Abra-o e espere ele terminar de ligar.
+
+> Não quer usar o Docker? Veja [Banco sem Docker](#banco-sem-docker).
+
+### 2. Backend e banco
 
 ```bash
 git clone https://github.com/rejuno/cosmicflow.git
 cd cosmicflow/backend
 npm install
 cp .env.example .env
+npm run db:up
+npm run db:setup
 npm run dev
 ```
 
-Ele abre em `http://localhost:3000`. Para conferir, acesse `http://localhost:3000/health`: deve aparecer `{"status":"ok"}`.
+O `db:up` liga o PostgreSQL, e o `db:setup` cria as tabelas com dados de exemplo.
 
-### 2. Frontend
+A API abre em `http://localhost:3000`. Para conferir, acesse `http://localhost:3000/health`: deve aparecer `{"status":"ok"}`.
+
+### 3. Frontend
 
 Em outro terminal, na pasta `cosmicflow`:
 
@@ -96,45 +110,50 @@ npm run dev
 
 O site abre em `http://localhost:5173`.
 
-### 3. Suas chaves
+### 4. Confira
 
-As chaves são **suas** e ficam só no arquivo `backend/.env`, que não vai para o Git. **As duas são opcionais:** sem elas, o resto do site funciona.
+Em outro terminal, na pasta `backend`:
 
-| Variável | Para que serve | Sem ela |
+```bash
+npm run check
+```
+
+Ele diz o que falta e como resolver, **sem mostrar suas chaves**.
+
+### 5. O arquivo `.env`
+
+O `backend/.env` fica só no seu computador e não vai para o Git. Os dois primeiros campos já vêm prontos.
+
+| Variável | Para que serve | Obrigatória? |
 |---|---|---|
-| `ASTRONOMY_API_KEY` | Mapa das estrelas. Crie em [astronomyapi.com](https://astronomyapi.com). | O mapa mostra um aviso de erro |
-| `TRANSLATE_SCRIPT_URL` | Tradução, com um script seu no [Google Apps Script](https://script.google.com). | O texto aparece em inglês |
-| `ALLOWED_ORIGINS` | Sites que podem usar a API. Já vem preenchida. | O navegador bloqueia as respostas |
+| `DATABASE_URL` | Endereço do seu banco. | Sim, para a Trilha Celeste. O CosmicDay ainda abre sem ela. |
+| `ALLOWED_ORIGINS` | Sites que podem usar a API. | Sim. Sem ela, o navegador bloqueia as respostas. |
+| `ASTRONOMY_API_KEY` | Mapa das estrelas. Crie em [astronomyapi.com](https://astronomyapi.com). | Não. O mapa mostra um aviso de erro. |
+| `TRANSLATE_SCRIPT_URL` | Tradução, com um script seu no [Google Apps Script](https://script.google.com). | Não. O texto aparece em inglês. |
 
 Depois de mudar o `.env`, pare o backend com `Ctrl + C` e inicie de novo.
 
-### 4. Testes
+### Banco sem Docker
 
-```bash
-npm test
-```
+Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 17. Copie o endereço com a opção **Connection pooling** desligada e cole em `DATABASE_URL`. Depois rode `npm run db:setup`. O `db:up` não é necessário.
 
-O comando funciona dentro de `backend`, `frontend` e `demo`.
+### Testes
 
-### 5. Banco de dados (opcional por enquanto)
+O `npm test` funciona dentro de `backend`, `frontend` e `demo`, sem banco. Os testes do banco usam o Docker: na pasta `backend`, rode `npm run test:db`.
 
-O site ainda não usa o banco: ele é a base da Trilha Celeste. Para experimentar, abra o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e rode na pasta `backend`:
-
-```bash
-npm run db:up
-npm run db:setup
-npm run test:db
-```
-
-O primeiro comando liga o PostgreSQL, o segundo cria as tabelas com dados de exemplo, e o terceiro prova que o banco recusa o que é impossível. Para apagar e recriar tudo, use `npm run db:reset`.
+Para apagar o banco do Docker e recriar tudo, use `npm run db:reset`.
 
 ### Se algo der errado
 
+Comece por `npm run check`. Se não resolver:
+
 | O que aparece | O que fazer |
 |---|---|
-| `EADDRINUSE` | A porta já está em uso. Feche o outro programa ou terminal que a ocupa. |
+| `EADDRINUSE` | A porta 3000 ou 5173 já está em uso. Feche o outro programa ou terminal que a ocupa. |
+| `port is already allocated` no `db:up` | Outro PostgreSQL usa a porta 5432. Feche-o e tente de novo. |
+| `failed to connect to the docker API` | O Docker Desktop está fechado ou ainda ligando. |
+| `Virtual Machine Platform` ou erro de virtualização, no Windows | Em **Ativar ou desativar recursos do Windows**, marque **Plataforma de Máquina Virtual** e reinicie. |
 | O site abre, mas os dados não carregam | Veja se o backend está rodando e se `frontend/.env` aponta para `http://localhost:3000`. |
-| Só o mapa das estrelas falha | Confira a `ASTRONOMY_API_KEY`. Ela começa com `Basic `. |
 
 ## 🎨 Visual
 
