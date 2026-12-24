@@ -19,9 +19,25 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (lint, tipos, testes e formatação)
+    name: Backend (lint, tipos, testes, banco e formatação)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Um PostgreSQL novo a cada execução, igual ao do compose.yaml. A senha só vale aqui
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: trilha
+          POSTGRES_PASSWORD: trilha
+          POSTGRES_DB: trilha_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trilha -d trilha_test"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://trilha:trilha@localhost:5432/trilha_test
     defaults:
       run:
         working-directory: backend
@@ -45,6 +61,13 @@ jobs:
 
       - name: Testes (Vitest + Supertest)
         run: npm test
+
+      - name: Testes do banco (PostgreSQL)
+        run: npm run test:db
+
+      # Falha se alguém mudar o schema e esquecer de criar a migração
+      - name: O schema e as migrações combinam
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
 
       - name: Formatação (Prettier)
         run: npm run format:check

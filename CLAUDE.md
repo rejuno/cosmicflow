@@ -7,7 +7,7 @@ Antes de mudar uma regra, leia:
 
 - `docs/produto.md`: quem usa e o que não vamos fazer
 - `docs/regras.md`: as regras, em frases testáveis
-- `docs/modelo-de-dados.md`: o desenho do banco (as tabelas ainda não existem)
+- `docs/modelo-de-dados.md`: o desenho do banco (4 tabelas já existem, em `backend/prisma`)
 - `docs/seguranca.md`: riscos, proteções e o que ainda falta
 - `docs/decisoes/`: o que já foi decidido e por quê
 
@@ -40,9 +40,11 @@ No Windows, o `format:check` pode reclamar só do fim de linha (CRLF). Para conf
 - `routes`: recebe o pedido e valida a entrada com Zod.
 - `services`: junta as partes e cuida do cache. Não conhece o Express.
 - `domain`: regra pura, sem internet, sem banco e sem relógio.
-- `lib`: conversa com serviços de fora.
+- `lib`: conversa com serviços de fora e com o banco.
 
 O Node 24 roda o TypeScript direto, sem build: os imports terminam em `.ts` e não dá para usar `enum`. O tipo do que chega numa rota sai do esquema do Zod.
+
+Banco: `npm run db:up` liga o PostgreSQL (Docker) e `npm run db:setup` cria as tabelas e os dados de exemplo. Mudou regra do banco, rode `npm run test:db`. Regra `CHECK` é escrita à mão na migração. Migração que já foi para a `main` não se edita: crie outra.
 
 No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
 

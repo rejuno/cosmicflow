@@ -1,0 +1,22 @@
+# O banco de dados do seu computador. Suba com "npm run db:up", na pasta backend.
+# A senha é só para uso local: a porta não fica aberta para a rede.
+name: trilha-celeste
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: trilha
+      POSTGRES_PASSWORD: trilha
+      POSTGRES_DB: trilha
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trilha -d trilha"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  db:

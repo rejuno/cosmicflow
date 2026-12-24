@@ -2,7 +2,7 @@
 
 Este é o desenho do banco PostgreSQL. Ele nasceu das [regras](regras.md): cada regra importante precisa de um lugar que a garanta.
 
-> **Situação:** desenho feito antes de programar. As tabelas ainda não existem e entram aos poucos, junto com a funcionalidade que precisa delas.
+> **Situação:** `users`, `places`, `tours` e `nights` já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. O site no ar ainda não usa o banco.
 
 ## A ideia principal
 
@@ -26,7 +26,7 @@ erDiagram
         text name
         text email UK
         text phone
-        text role "customer, guide, owner"
+        enum role "customer, guide, owner"
         boolean active
     }
     places {
@@ -49,7 +49,7 @@ erDiagram
         date night_date
         timestamptz starts_at
         int seats
-        text status "open, cancelled"
+        enum status "open, cancelled"
     }
     bookings {
         uuid id PK
@@ -132,6 +132,8 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | O mesmo alerta não sai duas vezes | Índice único em `night_id` e na nota do céu |
 | Vagas de 1 a 30, reserva de 1 a 8 pessoas, preço maior que zero | Restrições `CHECK` |
 | Não existe reserva sem cliente ou sem noite | Chaves estrangeiras |
+| A data da noite combina com o horário | `CHECK`: a noite vai do meio-dia ao meio-dia seguinte, no fuso de Brasília |
+| Um e-mail não vira duas contas por causa de maiúscula | `CHECK`: o e-mail é guardado em minúsculas |
 
 ## O que o servidor garante
 
@@ -140,6 +142,7 @@ Estas regras dependem de contas, do horário ou de quem pede. O servidor confere
 - **A última vaga:** soma as vagas ocupadas com a noite travada, para dois pedidos não passarem juntos.
 - **O prazo de 48 horas** e a exceção por causa do céu.
 - **As permissões:** o guia só mexe nas noites dele.
+- **Quem guia é da equipe:** o banco garante que a pessoa existe, e o servidor confere se é guia ou dona.
 - **Um nome para cada vaga** da reserva.
 - **Folga em dia com passeio:** o guia precisa pedir a troca.
 
