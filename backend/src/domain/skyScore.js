@@ -24,6 +24,4 @@ export function skyScore({ cloudCover, moonIllumination, moonUpFraction }) {
   const score = 10 * (0.7 * clearSky + 0.3 * darkness);
   // 1 casa decimal, como nota de app: 7.6899999999999995 → 7.7
   return Math.round(score * 10) / 10;
-
-  
 }

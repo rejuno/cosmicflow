@@ -14,8 +14,7 @@ SELECT ?person ?personLabel ?image WHERE {
 }`;
 
 export async function fetchWomenAstronauts() {
-  const url =
-    "https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(SPARQL);
+  const url = "https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(SPARQL);
 
   const response = await fetch(url, {
     headers: {
@@ -35,7 +34,7 @@ export async function fetchWomenAstronauts() {
   for (const row of json.results.bindings) {
     const id = row.person.value.split("/").pop(); // ".../entity/Q123" → "Q123"
     const name = row.personLabel.value;
-    if (byId.has(id) || name === id) continue;    // repetida ou sem nome
+    if (byId.has(id) || name === id) continue; // repetida ou sem nome
 
     const fileName = decodeURIComponent(row.image.value.split("/").pop());
     byId.set(id, {

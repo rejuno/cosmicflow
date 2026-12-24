@@ -8,7 +8,7 @@ import { FIFTEEN_MINUTES, ONE_DAY } from "../lib/time.js";
 
 // Lista reserva, gerada por "npm run update:astronauts" e salva no repositório
 const FALLBACK_ASTRONAUTS = JSON.parse(
-  readFileSync(new URL("../data/astronauts.json", import.meta.url), "utf8")
+  readFileSync(new URL("../data/astronauts.json", import.meta.url), "utf8"),
 );
 
 const astronautCache = { list: null, expiresAt: 0 };

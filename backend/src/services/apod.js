@@ -12,10 +12,10 @@ import { FIVE_MINUTES, FIFTEEN_MINUTES, ONE_HOUR } from "../lib/time.js";
 // APOD reserva, salvo no repositório: usado só se a NASA falhar e o servidor
 // ainda não tiver nenhum APOD bom na memória (ex.: o Render acabou de acordar)
 const FALLBACK_APOD = JSON.parse(
-  readFileSync(new URL("../data/apod-fallback.json", import.meta.url), "utf8")
+  readFileSync(new URL("../data/apod-fallback.json", import.meta.url), "utf8"),
 );
 
-const apodCache = new Map();        // "today" ou "2025-06-01" → { data, expiresAt }
+const apodCache = new Map(); // "today" ou "2025-06-01" → { data, expiresAt }
 const translationCache = new Map(); // "2025-06-01:pt" → APOD traduzido
 
 // Devolve o APOD em inglês de uma data (ou de hoje, se date não vier). null se falhar.
@@ -53,7 +53,11 @@ async function getApod(date) {
     // Hoje: stale-if-error. Melhor o último APOD bom (mesmo vencido) do que nada;
     // se não houver nenhum, o reserva. Tenta a NASA de novo em 5 minutos.
     const stale = cached?.data ?? FALLBACK_APOD;
-    console.log(cached ? "APOD: NASA falhou, servindo o último APOD bom" : "APOD: NASA falhou, usando o reserva");
+    console.log(
+      cached
+        ? "APOD: NASA falhou, servindo o último APOD bom"
+        : "APOD: NASA falhou, usando o reserva",
+    );
     setWithLimit(apodCache, key, { data: stale, expiresAt: Date.now() + FIVE_MINUTES });
     return stale;
   }

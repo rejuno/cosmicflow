@@ -10,8 +10,7 @@ export function notFound(req, res) {
 }
 
 // Middleware de erro: o Express reconhece pelos 4 parâmetros (err, req, res, next)
-// eslint-disable-next-line no-unused-vars
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, _next) {
   // Erros "do cliente" que o próprio Express já marca (ex.: JSON mal formado → 400)
   const status = err.status >= 400 && err.status < 500 ? err.status : 500;
   if (status === 500) console.error(err);

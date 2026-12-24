@@ -14,7 +14,6 @@ import { notFound, errorHandler } from "./middlewares/errors.js";
 import { corsMiddleware } from "./middlewares/cors.js";
 import { createApiLimiter } from "./middlewares/rateLimit.js";
 
-
 const app = express();
 // O Render fica atrás de um proxy: sem isto, todo visitante pareceria ter o mesmo IP
 app.set("trust proxy", 1);

@@ -48,9 +48,9 @@ describe("parseApodPost", () => {
   it("extrai título, texto e imagem de um post com imagem", () => {
     const apod = parseApodPost(
       fakePost(
-        '<p>Discover the cosmos! Texto do cabeçalho.</p>' +
+        "<p>Discover the cosmos! Texto do cabeçalho.</p>" +
           '<img src="https://exemplo.com/iss.jpg?w=100&amp;h=100" />' +
-          "<p><strong>Explanation:</strong> The <a href=\"#\">ISS</a> is big&#8217;s .</p>",
+          '<p><strong>Explanation:</strong> The <a href="#">ISS</a> is big&#8217;s .</p>',
       ),
     );
 

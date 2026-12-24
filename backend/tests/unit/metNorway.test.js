@@ -12,8 +12,14 @@ function fakeFetch(body, status = 200) {
 const MET_RESPONSE = {
   properties: {
     timeseries: [
-      { time: "2026-12-05T21:00:00Z", data: { instant: { details: { cloud_area_fraction: 100 } } } },
-      { time: "2026-12-05T22:00:00Z", data: { instant: { details: { cloud_area_fraction: 37.5 } } } },
+      {
+        time: "2026-12-05T21:00:00Z",
+        data: { instant: { details: { cloud_area_fraction: 100 } } },
+      },
+      {
+        time: "2026-12-05T22:00:00Z",
+        data: { instant: { details: { cloud_area_fraction: 37.5 } } },
+      },
     ],
   },
 };

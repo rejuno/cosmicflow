@@ -53,7 +53,9 @@ describe("GET /v1/sky-score", () => {
 
     expect(ok.status).toBe(200);
     expect(tooFar.status).toBe(400);
-    expect(tooFar.body.details.date).toBe("A data deve estar entre 2026-12-05 e 2026-12-12 (hoje + 7 noites)");
+    expect(tooFar.body.details.date).toBe(
+      "A data deve estar entre 2026-12-05 e 2026-12-12 (hoje + 7 noites)",
+    );
   });
 
   it("recusa data no passado", async () => {
@@ -71,7 +73,11 @@ describe("GET /v1/sky-score", () => {
   });
 
   it("lugar onde não escurece: 200 com score null e o motivo", async () => {
-    mocks.getSkyScore.mockResolvedValue({ date: "2026-12-05", score: null, reason: "não escurece" });
+    mocks.getSkyScore.mockResolvedValue({
+      date: "2026-12-05",
+      score: null,
+      reason: "não escurece",
+    });
 
     const res = await request(app).get("/v1/sky-score?lat=69.65&lon=18.96");
 

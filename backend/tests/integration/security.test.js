@@ -16,7 +16,6 @@ describe("helmet", () => {
   });
 });
 
-
 describe("CORS", () => {
   it("libera os sites da lista ALLOWED_ORIGINS e os previews da Vercel", () => {
     vi.stubEnv("ALLOWED_ORIGINS", "https://cosmicflow-eta.vercel.app, http://localhost:5173");
@@ -48,7 +47,6 @@ describe("CORS", () => {
     expect(estranho.headers["access-control-allow-origin"]).toBeUndefined();
   });
 });
-
 
 describe("limite de pedidos", () => {
   it("depois do limite responde 429 em JSON", async () => {
