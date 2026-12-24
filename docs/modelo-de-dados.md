@@ -2,7 +2,7 @@
 
 Este é o desenho do banco PostgreSQL. Ele nasceu das [regras](regras.md): cada regra importante precisa de um lugar que a garanta.
 
-> **Situação:** `users`, `places`, `tours` e `nights` já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. O site no ar ainda não usa o banco.
+> **Situação:** `users`, `places`, `tours` e `nights` já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) já lê essas tabelas, e o site ainda não.
 
 ## A ideia principal
 

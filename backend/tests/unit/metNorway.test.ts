@@ -2,8 +2,10 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { fetchCloudCover } from "../../src/lib/metNorway.js";
 
 // Troca o fetch de verdade por um de mentira que devolve `body` com o status pedido
-function fakeFetch(body, status = 200) {
-  const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+function fakeFetch(body, status = 200, headers = {}) {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue(new Response(JSON.stringify(body), { status, headers }));
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -32,7 +34,7 @@ describe("fetchCloudCover (MET Norway)", () => {
 
     const result = await fetchCloudCover(-22.9, -43.2);
 
-    expect(result).toEqual([
+    expect(result.points).toEqual([
       { time: Date.UTC(2026, 11, 5, 21), cloudCover: 100 },
       { time: Date.UTC(2026, 11, 5, 22), cloudCover: 37.5 },
     ]);
@@ -48,6 +50,23 @@ describe("fetchCloudCover (MET Norway)", () => {
     expect(params.get("lat")).toBe("-22.9000");
     expect(params.get("lon")).toBe("-43.2000");
     expect(options.headers["User-Agent"]).toMatch(/^CosmicFlow\/1\.0 https:\/\//);
+  });
+
+  it("lê até quando o MET pede para não buscar de novo (Expires)", async () => {
+    fakeFetch(MET_RESPONSE, 200, { Expires: "Sat, 05 Dec 2026 21:34:17 GMT" });
+
+    const result = await fetchCloudCover(-22.9, -43.2);
+
+    expect(result.expiresAt).toBe(Date.UTC(2026, 11, 5, 21, 34, 17));
+  });
+
+  it.each([{}, { Expires: "0" }])("sem um Expires que faça sentido: %o", async (headers) => {
+    fakeFetch(MET_RESPONSE, 200, headers);
+
+    const { expiresAt } = await fetchCloudCover(-22.9, -43.2);
+
+    // "0" é um jeito comum de dizer "já venceu"
+    expect(expiresAt === null || expiresAt < Date.now()).toBe(true);
   });
 
   it("devolve null quando o MET responde erro", async () => {

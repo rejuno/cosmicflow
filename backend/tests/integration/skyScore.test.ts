@@ -39,7 +39,8 @@ describe("GET /v1/sky-score", () => {
   it("'hoje' depende do fuso: no Japão já é dia 6", async () => {
     mocks.getSkyScore.mockResolvedValue(RESULT);
 
-    // 15h UTC = meia-noite em Tóquio (+9h)
+    // 1h UTC do dia 6 = 10h em Tóquio (+9h), e ainda dia 5 no Rio
+    vi.setSystemTime(new Date("2026-12-06T01:00:00Z"));
     await request(app).get("/v1/sky-score?lat=35.7&lon=139.7");
 
     expect(mocks.getSkyScore).toHaveBeenCalledWith(35.7, 139.7, "2026-12-06");
@@ -63,6 +64,22 @@ describe("GET /v1/sky-score", () => {
 
     expect(res.status).toBe(400);
     expect(mocks.getSkyScore).not.toHaveBeenCalled();
+  });
+
+  it("às 2h da manhã, sem data, dá a nota da noite que está acontecendo", async () => {
+    mocks.getSkyScore.mockResolvedValue(RESULT);
+    vi.setSystemTime(new Date("2026-12-06T05:00:00Z")); // 2h no Rio
+
+    await request(app).get("/v1/sky-score?lat=-22.9&lon=-43.2");
+
+    expect(mocks.getSkyScore).toHaveBeenCalledWith(-22.9, -43.2, "2026-12-05");
+  });
+
+  it("data que não existe e latitude impossível: 400, nunca 500", async () => {
+    const day = await request(app).get("/v1/sky-score?lat=-22.9&lon=-43.2&date=2026-12-32");
+    const lat = await request(app).get("/v1/sky-score?lat=999&lon=-43.2&date=2026-12-05");
+
+    expect([day.status, lat.status]).toEqual([400, 400]);
   });
 
   it("sem lat e lon: 400", async () => {

@@ -23,12 +23,14 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
 | [As regras](docs/regras.md) | As 17 regras, em frases que dá para testar |
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
+| [A API](docs/api.md) | Como pedir os passeios, as noites e a nota do céu |
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
 | [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
 | [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
 | [Decisão: a nota do céu](docs/decisoes/0003-nota-do-ceu.md) | Como a nota é calculada e o que fica de fora |
 | [Decisão: PostgreSQL com Prisma](docs/decisoes/0004-postgresql-com-prisma.md) | Por que as regras importantes ficam também no banco |
 | [Decisão: banco no Neon](docs/decisoes/0005-banco-no-neon.md) | Onde o banco fica na internet e como ele é atualizado |
+| [Decisão: a previsão é um extra](docs/decisoes/0006-previsao-e-um-extra.md) | Por que a lista de noites funciona mesmo sem a previsão |
 
 ## 🚀 O que o CosmicDay faz
 

@@ -1,0 +1,66 @@
+# A API
+
+O servidor entrega os passeios, as próximas noites e a nota do céu. Todas as respostas são em JSON.
+
+- **Endereço:** `https://cosmicflow.onrender.com`. No seu computador, `http://localhost:3000`.
+- **Descrição completa:** [`/v1/openapi.json`](https://cosmicflow.onrender.com/v1/openapi.json), no formato OpenAPI. Programas como o Postman e o Insomnia importam esse endereço.
+- **Limite:** 60 pedidos por minuto para cada IP.
+
+| Pedido | O que responde |
+|---|---|
+| [`GET /v1/tours`](https://cosmicflow.onrender.com/v1/tours) | Todos os passeios |
+| [`GET /v1/tours/observacao`](https://cosmicflow.onrender.com/v1/tours/observacao) | Um passeio |
+| [`GET /v1/nights`](https://cosmicflow.onrender.com/v1/nights) | As próximas noites, com a nota do céu |
+| [`GET /v1/sky-score?lat=-14.13&lon=-47.51`](https://cosmicflow.onrender.com/v1/sky-score?lat=-14.13&lon=-47.51) | A nota do céu de um lugar qualquer |
+
+## As noites
+
+| Filtro | Para que serve |
+|---|---|
+| `tour` | Só as noites de um passeio, como `observacao` |
+| `from` e `to` | Da primeira à última data, no formato `AAAA-MM-DD` |
+| `page` e `pageSize` | A página e quantas noites ela tem: 20, se você não disser, e no máximo 50 |
+
+Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
+
+```json
+{
+  "id": "6e1ad756-0570-4755-9566-18eddc3cd819",
+  "date": "2026-12-24",
+  "startsAt": "2026-12-24T23:30:00.000Z",
+  "seats": 10,
+  "guide": { "name": "Caio Reis" },
+  "tour": {
+    "slug": "observacao",
+    "name": "Observação guiada no cerrado",
+    "priceCents": 18000
+  },
+  "sky": { "status": "available", "score": 4.3, "level": "fair" }
+}
+```
+
+- O preço vem em centavos: `18000` é R$ 180,00.
+- O horário vem em UTC: `23:30` é 20h30 em Brasília.
+- `seats` é o total de vagas. As vagas livres entram junto com as reservas.
+
+### A nota do céu
+
+| `sky.status` | O que significa |
+|---|---|
+| `available` | Há nota (`score`) e nível (`level`): `good`, `fair` ou `poor` |
+| `too_early` | Falta mais de 7 dias, e ainda não há previsão |
+| `unavailable` | O serviço de previsão não respondeu. O resto da noite continua certo. |
+
+## Quando algo dá errado
+
+```json
+{ "error": "Parâmetros inválidos", "details": { "page": "A página deve ser 1 ou mais" } }
+```
+
+| Código | Quando |
+|---|---|
+| 400 | Um filtro está errado. `details` diz qual. |
+| 404 | O passeio ou o endereço não existe |
+| 429 | Pedidos demais em um minuto |
+| 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |
+| 502 | Só em `/v1/sky-score`: a previsão não respondeu |

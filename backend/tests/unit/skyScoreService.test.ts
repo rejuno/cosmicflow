@@ -5,14 +5,14 @@ const mocks = vi.hoisted(() => ({ fetchCloudCover: vi.fn() }));
 vi.mock("../../src/lib/metNorway.js", () => ({ fetchCloudCover: mocks.fetchCloudCover }));
 
 // Previsão falsa: hora a hora, de 08/12 a 11/12/2026, com nuvens de noite e de dia
-function forecast({ night, day }) {
-  const hours = [];
+function forecast({ night, day }, expiresAt = null) {
+  const points = [];
   for (let t = Date.UTC(2026, 11, 8); t < Date.UTC(2026, 11, 11); t += 60 * 60 * 1000) {
     const hourInRio = (new Date(t).getUTCHours() + 24 - 3) % 24;
     const isNight = hourInRio >= 20 || hourInRio < 4;
-    hours.push({ time: t, cloudCover: isNight ? night : day });
+    points.push({ time: t, cloudCover: isNight ? night : day });
   }
-  return hours;
+  return { points, expiresAt };
 }
 
 const RIO = [-22.9, -43.2];
@@ -81,6 +81,34 @@ describe("getSkyScore (serviço)", () => {
     expect(mocks.fetchCloudCover).toHaveBeenCalledTimes(1);
   });
 
+  it("pedidos ao mesmo tempo dividem uma busca só", async () => {
+    mocks.fetchCloudCover.mockResolvedValue(forecast({ night: 0, day: 0 }));
+
+    await Promise.all([
+      getSkyScore(...RIO, NEW_MOON),
+      getSkyScore(...RIO, "2026-12-10"),
+      getSkyScore(...RIO, NEW_MOON),
+    ]);
+
+    expect(mocks.fetchCloudCover).toHaveBeenCalledTimes(1);
+  });
+
+  it("só busca de novo depois da hora que o MET pediu", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const twoHours = 2 * 60 * 60 * 1000;
+    mocks.fetchCloudCover.mockResolvedValue(forecast({ night: 0, day: 0 }, Date.now() + twoHours));
+
+    await getSkyScore(...RIO, NEW_MOON);
+    vi.advanceTimersByTime(twoHours - 1);
+    await getSkyScore(...RIO, NEW_MOON);
+    expect(mocks.fetchCloudCover).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1);
+    await getSkyScore(...RIO, NEW_MOON);
+    expect(mocks.fetchCloudCover).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
   it("depois de uma falha, espera 5 minutos antes de pedir de novo", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     mocks.fetchCloudCover.mockResolvedValue(null);
@@ -97,7 +125,10 @@ describe("getSkyScore (serviço)", () => {
 
   it("noite curta sem nenhum ponto da previsão dentro: usa o ponto mais perto do meio", async () => {
     // Londres no verão: escuro só das ~22h20 à ~1h40 (UTC). O único ponto é às 3h, fora da noite
-    mocks.fetchCloudCover.mockResolvedValue([{ time: Date.UTC(2026, 5, 22, 3), cloudCover: 100 }]);
+    mocks.fetchCloudCover.mockResolvedValue({
+      points: [{ time: Date.UTC(2026, 5, 22, 3), cloudCover: 100 }],
+      expiresAt: null,
+    });
 
     const result = await getSkyScore(51.5, -0.1, "2026-06-21");
 

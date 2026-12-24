@@ -65,3 +65,26 @@ export function getNight(date: string, lat: number, lon: number): Night | null {
     moonUpFraction: moonUp / samples,
   };
 }
+
+// A data no lugar pedido, não no servidor: cada 15° de longitude = 1 hora de fuso
+function localDate(lon: number, now: number, daysAhead: number): string {
+  return new Date(now + (lon / 15) * HOUR + daysAhead * 24 * HOUR).toISOString().slice(0, 10);
+}
+
+// Até onde a previsão do tempo alcança, a partir de hoje
+export const FORECAST_DAYS = 7;
+
+// A primeira e a última noite com previsão. De madrugada, a primeira ainda é a de ontem:
+// ela só acaba quando clareia.
+export function forecastNights(
+  lat: number,
+  lon: number,
+  now: number,
+): { first: string; last: string } {
+  const yesterday = localDate(lon, now, -1);
+  const ongoing = getNight(yesterday, lat, lon);
+  return {
+    first: ongoing && now < ongoing.end ? yesterday : localDate(lon, now, 0),
+    last: localDate(lon, now, FORECAST_DAYS),
+  };
+}

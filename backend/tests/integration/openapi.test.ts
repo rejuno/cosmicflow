@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import request from "supertest";
+import app from "../../src/app.js";
+
+describe("GET /v1/openapi.json", () => {
+  it("descreve as rotas públicas da /v1", async () => {
+    const res = await request(app).get("/v1/openapi.json");
+
+    expect(res.status).toBe(200);
+    expect(res.body.openapi).toBe("3.1.0");
+    expect(Object.keys(res.body.paths)).toEqual([
+      "/v1/tours",
+      "/v1/tours/{slug}",
+      "/v1/nights",
+      "/v1/sky-score",
+    ]);
+  });
+
+  it("traz os limites que o servidor confere de verdade", async () => {
+    const { body } = await request(app).get("/v1/openapi.json");
+
+    const pageSize = body.paths["/v1/nights"].get.parameters.find((p) => p.name === "pageSize");
+    expect(pageSize).toMatchObject({ required: false, schema: { maximum: 50, default: 20 } });
+    const lat = body.paths["/v1/sky-score"].get.parameters.find((p) => p.name === "lat");
+    expect(lat).toMatchObject({ required: true, schema: { minimum: -90, maximum: 90 } });
+  });
+});

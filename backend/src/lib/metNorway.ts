@@ -16,6 +16,11 @@ export interface CloudPoint {
   cloudCover: number; // % de nuvens
 }
 
+export interface Forecast {
+  points: CloudPoint[];
+  expiresAt: number | null; // até quando o MET pede para não buscar de novo
+}
+
 // Só a parte da resposta que usamos
 interface ForecastResponse {
   properties: {
@@ -27,8 +32,8 @@ interface ForecastResponse {
 }
 
 // Nuvens (%) dos próximos ~9 dias: hora a hora nos primeiros ~2,5 dias, depois de 6 em 6 horas.
-// Devolve [{ time, cloudCover }] com time em milissegundos (UTC), ou null se falhar.
-export async function fetchCloudCover(lat: number, lon: number): Promise<CloudPoint[] | null> {
+// Devolve null se falhar.
+export async function fetchCloudCover(lat: number, lon: number): Promise<Forecast | null> {
   // O MET pede no máximo 4 casas decimais
   const params = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4) });
 
@@ -43,10 +48,14 @@ export async function fetchCloudCover(lat: number, lon: number): Promise<CloudPo
     }
 
     const { properties } = (await response.json()) as ForecastResponse;
-    return properties.timeseries.map((point) => ({
-      time: Date.parse(point.time),
-      cloudCover: point.data.instant.details.cloud_area_fraction,
-    }));
+    const expiresAt = Date.parse(response.headers.get("Expires") ?? "");
+    return {
+      points: properties.timeseries.map((point) => ({
+        time: Date.parse(point.time),
+        cloudCover: point.data.instant.details.cloud_area_fraction,
+      })),
+      expiresAt: Number.isNaN(expiresAt) ? null : expiresAt,
+    };
   } catch (err) {
     console.error(`Falha ao buscar a previsão no MET Norway: ${errorMessage(err)}`);
     return null;
