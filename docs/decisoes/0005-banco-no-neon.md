@@ -29,6 +29,8 @@ Se um passo falha, o Render não publica, e a versão anterior continua no ar.
 
 ## Cuidados
 
+- O banco online, o do Docker e o dos testes usam a mesma versão, o **PostgreSQL 18**. Começamos na 17 e mudamos porque o Neon cria projetos na 18.
+- O banco fica na mesma região do servidor, para cada consulta ser rápida. A região não muda depois.
 - O endereço do banco contém a senha. O do site no ar fica **só** no painel do Render.
 - Usamos o endereço **direto** do Neon, e não o que tem `-pooler`, porque as migrações precisam dele. Para um servidor só, ele basta.
 - A migração roda enquanto a versão antiga ainda atende. Por isso, ela não pode apagar nem renomear algo que essa versão usa: isso se faz em duas publicações.

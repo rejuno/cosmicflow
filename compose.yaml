@@ -4,7 +4,7 @@ name: trilha-celeste
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: trilha
       POSTGRES_PASSWORD: trilha
@@ -12,7 +12,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - db:/var/lib/postgresql/data
+      - db:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U trilha -d trilha"]
       interval: 2s

@@ -17,7 +17,7 @@ Uma reserva precisa sobreviver quando o servidor reinicia. E há regras que não
 
 ## A escolha
 
-**PostgreSQL 17** com **Prisma 7**. A versão 8 já existe, mas o login planejado (Better Auth) ainda não aceita.
+**PostgreSQL 18** com **Prisma 7**. A versão 8 já existe, mas o login planejado (Better Auth) ainda não aceita.
 
 O que não pode falhar fica **no próprio banco**: chaves estrangeiras, índices únicos e restrições `CHECK`. As `CHECK` são escritas à mão, no SQL da migração, porque o Prisma não as descreve.
 
