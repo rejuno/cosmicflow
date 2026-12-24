@@ -46,7 +46,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 
 | Parte | O que usa |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
 | Backend | Node.js 24, TypeScript, Express 5, Zod, Helmet e limite de pedidos por IP |
 | Banco | PostgreSQL 18 e Prisma 7, a base da Trilha Celeste |
 | Testes | Vitest, Testing Library, MSW e Supertest |
