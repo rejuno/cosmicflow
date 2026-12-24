@@ -1,9 +1,14 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { reactRouter } from "@react-router/dev/vite";
 
 export default defineConfig({
-  plugins: [react()],
+  // O React Router monta o site. Os testes montam um componente por vez, então basta o React
+  plugins: [process.env.VITEST ? react() : reactRouter()],
+  // O Vite prepara as bibliotecas ao ligar. Sem esta lista, ele só as descobre com o site já aberto,
+  // e a primeira abertura do npm run dev falha
+  optimizeDeps: { entries: ["src/**/*.tsx", "!src/**/*.test.tsx", "!src/test/**"] },
   // Configuração dos testes (Vitest usa o mesmo arquivo do Vite)
   test: {
     // jsdom: um "navegador simulado", com document, window e cliques, sem abrir janela

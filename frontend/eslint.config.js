@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", ".react-router"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -18,6 +18,13 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.browser,
+    },
+    rules: {
+      // Um arquivo de rota exporta a página e também o que o React Router lê dela
+      "react-refresh/only-export-components": [
+        "error",
+        { allowConstantExport: true, allowExportNames: ["meta", "links", "clientLoader"] },
+      ],
     },
   },
 ]);

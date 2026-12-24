@@ -49,6 +49,8 @@ Banco: `npm run db:up` liga o PostgreSQL (Docker) e `npm run db:setup` cria as t
 
 No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
 
+As páginas públicas são geradas na publicação ([decisão 0007](docs/decisoes/0007-paginas-geradas-na-publicacao.md)). Página nova entra em `src/routes.ts` e na lista `prerender` de `react-router.config.ts`. O que só existe no navegador (`localStorage`, `navigator`, data de hoje) não pode ser lido direto na primeira montagem: veja `useLanguage`. Não use `style={{ }}` em página pronta: a CSP recusa, e o build falha.
+
 ## Nunca
 
 - Colocar chave ou segredo no código, em log ou em variável com prefixo `VITE_`. Segredo fica no `.env` do computador e no painel do Render.

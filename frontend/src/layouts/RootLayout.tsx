@@ -5,18 +5,11 @@
  */
 import { Outlet } from "react-router";
 import Header from "../components/Header/Header";
-import { useTheme } from "../contexts/ThemeContext";
-import fundoLight from "../assets/images/fundolightmode.webp";
-import fundoDark from "../assets/images/fundodarkmode.webp";
 
 export default function RootLayout() {
-  const { isDark } = useTheme();
-
   return (
-    <div
-      className="min-h-screen bg-cover bg-center transition-all duration-700 ease-in-out"
-      style={{ backgroundImage: `url(${isDark ? fundoDark : fundoLight})` }}
-    >
+    // O fundo vem do tailwind.config.js, e não de style={{ }}: a CSP recusa style escrito no HTML pronto
+    <div className="min-h-screen bg-sky-light bg-cover bg-center transition-all duration-700 ease-in-out dark:bg-sky-dark">
       <Header />
       <main>
         <Outlet />

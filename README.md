@@ -31,6 +31,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: PostgreSQL com Prisma](docs/decisoes/0004-postgresql-com-prisma.md) | Por que as regras importantes ficam também no banco |
 | [Decisão: banco no Neon](docs/decisoes/0005-banco-no-neon.md) | Onde o banco fica na internet e como ele é atualizado |
 | [Decisão: a previsão é um extra](docs/decisoes/0006-previsao-e-um-extra.md) | Por que a lista de noites funciona mesmo sem a previsão |
+| [Decisão: páginas geradas na publicação](docs/decisoes/0007-paginas-geradas-na-publicacao.md) | Por que o site público chega pronto, sem esperar o JavaScript |
 
 ## 🚀 O que o CosmicDay faz
 
