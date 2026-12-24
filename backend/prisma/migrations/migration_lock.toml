@@ -1,0 +1,2 @@
+# Diz ao Prisma para qual banco as migrações foram escritas
+provider = "postgresql"

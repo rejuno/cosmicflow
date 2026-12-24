@@ -27,6 +27,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
 | [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
 | [Decisão: a nota do céu](docs/decisoes/0003-nota-do-ceu.md) | Como a nota é calculada e o que fica de fora |
+| [Decisão: PostgreSQL com Prisma](docs/decisoes/0004-postgresql-com-prisma.md) | Por que as regras importantes ficam também no banco |
 
 ## 🚀 O que o CosmicDay faz
 
@@ -114,6 +115,18 @@ npm test
 ```
 
 O comando funciona dentro de `backend`, `frontend` e `demo`.
+
+### 5. Banco de dados (opcional por enquanto)
+
+O site ainda não usa o banco: ele é a base da Trilha Celeste. Para experimentar, abra o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e rode na pasta `backend`:
+
+```bash
+npm run db:up
+npm run db:setup
+npm run test:db
+```
+
+O primeiro comando liga o PostgreSQL, o segundo cria as tabelas com dados de exemplo, e o terceiro prova que o banco recusa o que é impossível. Para apagar e recriar tudo, use `npm run db:reset`.
 
 ### Se algo der errado
 

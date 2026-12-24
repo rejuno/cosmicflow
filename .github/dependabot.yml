@@ -10,6 +10,15 @@ updates:
     groups:
       backend-minor:
         update-types: [minor, patch]
+    ignore:
+      # O login planejado (Better Auth) ainda não aceita o Prisma 8
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
+      # Acompanha a versão do Node em uso, que é trocada à mão
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /frontend

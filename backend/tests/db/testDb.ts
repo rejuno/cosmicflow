@@ -1,0 +1,15 @@
+import { createDb, type Db } from "../../src/lib/db.ts";
+
+// Um banco só para testes. Nunca lê DATABASE_URL: os testes apagam tudo
+export const TEST_DATABASE_URL =
+  process.env.TEST_DATABASE_URL ?? "postgresql://trilha:trilha@localhost:5432/trilha_test";
+
+if (!new URL(TEST_DATABASE_URL).pathname.endsWith("_test")) {
+  throw new Error("O banco de testes precisa terminar em _test, porque os testes apagam tudo");
+}
+
+export const db: Db = createDb(TEST_DATABASE_URL);
+
+export async function clearDb(): Promise<void> {
+  await db.$executeRaw`TRUNCATE "nights", "tours", "places", "users" CASCADE`;
+}

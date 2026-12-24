@@ -1,0 +1,97 @@
+// As tabelas do banco. O desenho completo está em docs/modelo-de-dados.md.
+// As restrições CHECK não cabem aqui: ficam no SQL da migração.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  importFileExtension    = "ts"
+  generatedFileExtension = "ts"
+  previewFeatures        = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  customer
+  guide
+  owner
+
+  @@map("role")
+}
+
+enum NightStatus {
+  open
+  cancelled
+
+  @@map("night_status")
+}
+
+/// Cliente, guia ou dona
+model User {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  email     String   @unique
+  phone     String?
+  role      Role     @default(customer)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  nights Night[]
+
+  @@map("users")
+}
+
+/// Lugar de onde se vê o céu
+model Place {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String  @unique
+  name      String
+  city      String
+  latitude  Decimal @db.Decimal(8, 5)
+  longitude Decimal @db.Decimal(8, 5)
+
+  tours Tour[]
+
+  @@map("places")
+}
+
+/// Passeio: o que a agência vende
+model Tour {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  placeId         String @map("place_id") @db.Uuid
+  slug            String @unique
+  name            String
+  summary         String
+  priceCents      Int    @map("price_cents")
+  defaultSeats    Int    @map("default_seats")
+  durationMinutes Int    @map("duration_minutes")
+
+  place  Place   @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  nights Night[]
+
+  @@index([placeId])
+  @@map("tours")
+}
+
+/// Noite: um passeio, em uma data, com um guia
+model Night {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tourId    String      @map("tour_id") @db.Uuid
+  guideId   String      @map("guide_id") @db.Uuid
+  /// A noite começa ao meio-dia: um passeio à 1h da manhã é da noite anterior
+  nightDate DateTime    @map("night_date") @db.Date
+  startsAt  DateTime    @map("starts_at") @db.Timestamptz(3)
+  seats     Int
+  status    NightStatus @default(open)
+
+  tour  Tour @relation(fields: [tourId], references: [id], onDelete: Restrict)
+  guide User @relation(fields: [guideId], references: [id], onDelete: Restrict)
+
+  // Só entre as noites abertas: uma cancelada não impede marcar de novo
+  @@unique([guideId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_guide")
+  @@unique([tourId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_tour")
+  @@index([nightDate])
+  @@map("nights")
+}
