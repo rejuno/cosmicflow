@@ -16,7 +16,7 @@ Antes de mudar uma regra, leia:
 | Pasta | O que é | Como vai para o ar |
 |---|---|---|
 | `backend/` | API em Node.js e Express 5, em TypeScript | Render, pela `main` |
-| `frontend/` | React 18, TypeScript, Vite e Tailwind | Vercel, pela `main` |
+| `frontend/` | React 19, TypeScript, Vite e Tailwind | Vercel, pela `main` |
 | `demo/` | Demonstração da Trilha Celeste, sem dependências | Vercel, só pelo comando `npx vercel --cwd demo --prod` |
 
 A demonstração é referência de tela e de regra. Não copie o código dela para o projeto real: nela tudo roda no navegador.
