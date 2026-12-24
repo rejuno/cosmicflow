@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
-import { seed } from "../../prisma/seed.ts";
+import { seed, seedIfEmpty } from "../../prisma/seed.ts";
 import { clearDb, db } from "./testDb.ts";
 
 const NOW = new Date("2026-12-24T01:00:00Z"); // ainda dia 23 na Chapada
@@ -33,4 +33,15 @@ it("rodar de novo não duplica nem desfaz uma mudança", async () => {
   expect(await db.night.count()).toBe(nights);
   const familia = await db.tour.findUniqueOrThrow({ where: { slug: "familia" } });
   expect(familia.priceCents).toBe(15000);
+});
+
+it("uma publicação nova não traz de volta a noite que foi cancelada", async () => {
+  expect(await seedIfEmpty(db, NOW)).toBe(true);
+  const nights = await db.night.count();
+  const night = await db.night.findFirstOrThrow({ orderBy: { startsAt: "asc" } });
+  await db.night.update({ where: { id: night.id }, data: { status: "cancelled" } });
+
+  expect(await seedIfEmpty(db, NOW)).toBe(false);
+
+  expect(await db.night.count()).toBe(nights);
 });

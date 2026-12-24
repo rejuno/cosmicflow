@@ -2,6 +2,8 @@
  * DADOS DE EXEMPLO, os mesmos da demonstração. Rode com: npm run db:setup
  * Todas as pessoas são inventadas. Só acrescenta o que falta: rodar de novo não duplica
  * nem desfaz o que você mudou.
+ * No Render, roda com --if-empty: só na primeira vez. Senão, uma noite cancelada voltaria a
+ * existir a cada publicação, porque o cancelamento libera a data.
  */
 import "dotenv/config";
 import { createDb, type Db } from "../src/lib/db.ts";
@@ -135,6 +137,13 @@ export async function seed(db: Db, now = new Date()): Promise<void> {
   await db.night.createMany({ data: nights, skipDuplicates: true });
 }
 
+// Diz se acrescentou alguma coisa
+export async function seedIfEmpty(db: Db, now = new Date()): Promise<boolean> {
+  if ((await db.tour.count()) > 0) return false;
+  await seed(db, now);
+  return true;
+}
+
 function idOf(ids: Map<string, string>, key: string): string {
   const id = ids.get(key);
   if (!id) throw new Error(`Dados de exemplo: não encontrei "${key}" no banco`);
@@ -147,7 +156,9 @@ if (import.meta.main) {
   if (!url) throw new Error("Falta DATABASE_URL no arquivo .env");
 
   const db = createDb(url);
-  await seed(db);
+  const onlyIfEmpty = process.argv.includes("--if-empty");
+  if (!onlyIfEmpty) await seed(db);
+  else if (!(await seedIfEmpty(db))) console.log("O banco já tinha dados. Nada foi acrescentado");
   console.log(
     `✅ ${await db.tour.count()} passeios, ${await db.user.count()} pessoas e ${await db.night.count()} noites no banco`,
   );
