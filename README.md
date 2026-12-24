@@ -41,7 +41,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | Parte | O que usa |
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
-| Backend | Node.js 22, Express 5, Zod, Helmet e limite de pedidos por IP |
+| Backend | Node.js 24, Express 5, Zod, Helmet e limite de pedidos por IP |
 | Testes | Vitest, Testing Library, MSW e Supertest |
 | Publicação | Vercel (frontend), Render (backend) e GitHub Actions (testes a cada PR) |
 
@@ -66,7 +66,7 @@ O navegador nunca fala direto com um serviço que usa chave. O backend faz isso,
 
 ## ⚙️ Rodar no seu computador
 
-Você precisa do [Node.js](https://nodejs.org/) 22 e de dois terminais.
+Você precisa do [Node.js](https://nodejs.org/) 24 e de dois terminais.
 
 ### 1. Backend
 

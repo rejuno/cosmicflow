@@ -23,6 +23,9 @@ updates:
     ignore:
       - dependency-name: "@vitejs/plugin-react"
         update-types: ["version-update:semver-major"]
+      # Acompanha a versão do Node em uso, que é trocada à mão
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
