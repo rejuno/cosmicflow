@@ -46,7 +46,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
 | Backend | Node.js 24, TypeScript, Express 5, Zod, Helmet e limite de pedidos por IP |
-| Banco | PostgreSQL 17 e Prisma 7, a base da Trilha Celeste |
+| Banco | PostgreSQL 18 e Prisma 7, a base da Trilha Celeste |
 | Testes | Vitest, Testing Library, MSW e Supertest |
 | Publicação | Vercel (frontend), Render (backend), Neon (banco) e GitHub Actions (testes a cada PR) |
 
@@ -135,7 +135,7 @@ Depois de mudar o `.env`, pare o backend com `Ctrl + C` e inicie de novo.
 
 ### Banco sem Docker
 
-Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 17. Copie o endereço com a opção **Connection pooling** desligada e cole em `DATABASE_URL`. Depois rode `npm run db:setup`. O `db:up` não é necessário.
+Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 18. Copie o endereço com a opção **Connection pooling** desligada e cole em `DATABASE_URL`. Depois rode `npm run db:setup`. O `db:up` não é necessário.
 
 ### Testes
 
