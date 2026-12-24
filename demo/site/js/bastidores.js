@@ -4,11 +4,12 @@
  *  - "Conferir as regras agora" roda aqui as mesmas provas do "npm test"
  */
 (function () {
-  var REAL = "https://github.com/rejuno/cosmicflow", REPO = REAL + "/tree/main/demo", BAIXAR = REAL + "/archive/refs/heads/main.zip";
+  var REAL = "https://github.com/rejuno/cosmicflow", REPO = REAL + "/tree/main/demo", BAIXAR = REAL + "/archive/refs/heads/main.zip",
+    GUIA = REAL + "#1-instale", REGISTRO = REAL + "/tree/main/docs/decisoes";
   var d;
 
   var COMPARA = [
-    ["Onde ficam os dados", "No seu navegador (<code>localStorage</code>). Ninguém mais vê o que você digita aqui.", "PostgreSQL, com migrações e regras também no banco."],
+    ["Onde ficam os dados", "No seu navegador (<code>localStorage</code>). Ninguém mais vê o que você digita aqui.", "PostgreSQL 18, com regras também no banco. As primeiras tabelas já existem: lugares, passeios, equipe e noites."],
     ["Onde as regras rodam", "No navegador. Quem abre o console consegue burlar.", "No servidor. A tela só pede, e o servidor decide."],
     ["Login", "Simulado, com um clique. Nenhuma senha é guardada.", "Sessão em cookie e permissão conferida em cada pedido."],
     ["Nota do céu", "Nuvens de exemplo. A fase da Lua é calculada de verdade.", "Previsão real do MET Norway. Essa parte já existe no projeto real."],
@@ -26,6 +27,7 @@
   var DECISOES = [
     ["Uma cópia particular por visitante", "Uma demonstração compartilhada vira bagunça, e uma só de leitura esconde metade do sistema.", "Cada pessoa usa a própria cópia, guardada no navegador dela. Pode reservar como cliente e conferir como dona, sem afetar mais ninguém.", "A cópia não passa para outro aparelho. No projeto real, vai exigir cópias temporárias, com prazo e limite por visitante."],
     ["Protótipo completo antes do banco de dados", "Mudar uma regra depois que existem tabelas e API custa caro.", "Validar telas e regras no navegador primeiro. As regras já testadas viram os critérios de aceite do servidor.", "Uma parte do código é descartável. As telas serão refeitas em React."],
+    ["Regra que não pode falhar fica no banco", "Dois pedidos ao mesmo tempo podem passar pela mesma conferência do servidor.", "No projeto real, o próprio PostgreSQL recusa dois passeios do mesmo guia na mesma noite. Um teste envia os dois pedidos juntos e confere que só um entra.", "A regra existe em dois lugares, e mudar o banco exige uma migração."],
     ["Regras separadas das telas", "Regra escrita dentro do botão se repete e fica diferente em cada tela.", "Cada regra é uma função que recebe os dados e devolve <code>{ ok }</code> ou <code>{ ok: false, erro }</code>. O site e o sistema da equipe usam a mesma conferência de vagas.", "Mais arquivos, e cada tela precisa tratar a resposta."],
     ["O horário entra como parâmetro", "Como testar “até 48 horas antes” sem esperar dias?", "A regra recebe o “agora”. O teste simula 49h e 47h em milissegundos.", "Quem chama a regra precisa lembrar de passar o horário certo nos testes."],
     ["Permissão dentro da regra", "Esconder um botão não impede ninguém de fazer o pedido.", "Toda regra da equipe confere quem está pedindo. O guia só mexe nas noites dele, e só a dona vê o financeiro completo.", "Nesta demonstração isso ainda roda no navegador, então serve como modelo, não como segurança."],
@@ -69,7 +71,7 @@
   }
   function resumo() {
     return '<section class="secao ba-resumo"><div class="wrap ba-duas"><h2>O que é este projeto</h2><div class="ba-texto"><p>Uma agência fictícia de passeios para ver estrelas na Chapada dos Veadeiros. O cliente escolhe a noite pela previsão do céu, a dona cuida da agência e o guia trabalha em campo.</p>' +
-      "<p>Você está numa <strong>demonstração navegável</strong>. As telas e as regras funcionam, mas tudo acontece no seu navegador. O " + fora(REAL, "projeto real") + ", com React, TypeScript e servidor em Node.js, está em construção e já calcula a nota do céu com previsão de verdade.</p></div></div></section>";
+      "<p>Você está numa <strong>demonstração navegável</strong>. As telas e as regras funcionam, mas tudo acontece no seu navegador. O " + fora(REAL, "projeto real") + ", com React, TypeScript e servidor em Node.js, está em construção. Ele já calcula a nota do céu com previsão de verdade e já tem o banco de dados no ar.</p></div></div></section>";
   }
   function compara() {
     return '<section class="secao"><div class="wrap"><h2>O que é demonstração e <em>o que muda no projeto real</em></h2><table class="ba-tabela"><thead><tr><th scope="col">Parte</th><th scope="col">Nesta demonstração</th><th scope="col">No projeto real (em construção)</th></tr></thead><tbody>' +
@@ -101,12 +103,15 @@
   }
   function ia() {
     return '<section class="secao" id="ia"><div class="wrap ba-duas"><h2>Como a <em>IA foi usada</em></h2><div class="ba-texto"><p>Esta demonstração foi construída com ajuda de IA (Claude Code). A direção foi minha: o que o sistema faz, para quem, como deve parecer e o que não estava bom e precisou ser refeito.</p>' +
-      "<p>Código escrito com IA só entra depois de conferido. Por isso cada regra tem prova automática e esta página mostra os limites. No projeto real, cada decisão vai ficar registrada por escrito, junto do código.</p></div></div></section>";
+      "<p>Código escrito com IA só entra depois de conferido. Por isso cada regra tem prova automática e esta página mostra os limites. No projeto real, " + fora(REGISTRO, "cada decisão importante fica registrada") + " junto do código.</p></div></div></section>";
   }
   function baixar() {
-    return '<section class="secao" id="baixar"><div class="wrap ba-duas"><div><h2>Teste no <em>seu computador</em></h2><div class="acoes">' + fora(BAIXAR, "Baixar o projeto (ZIP)", "btn btn--pri") + '</div></div><div class="ba-texto"><h3>Jeito rápido</h3><p>Extraia o ZIP, entre na pasta <code>demo</code> e abra <code>site/index.html</code> com dois cliques. Não precisa instalar nada nem conectar banco ou chaves.</p>' +
-      "<h3>Com Node.js 22 ou mais novo</h3><p>Abra o terminal na pasta extraída. Também não precisa de <code>npm install</code>.</p>" +
-      '<pre><code>cd demo\nnpm start   # abre em http://localhost:4321\nnpm test    # roda as provas das regras</code></pre><p>As fontes, as animações e o 3D vêm da internet. Algumas fotos aparecem só na versão online, porque a licença não permite distribuir os arquivos.</p></div></div></section>';
+    return '<section class="secao" id="baixar"><div class="wrap ba-duas"><div><h2>Teste no <em>seu computador</em></h2><div class="acoes">' + fora(BAIXAR, "Baixar o projeto (ZIP)", "btn btn--pri") + '</div></div><div class="ba-texto"><h3>Esta demonstração, do jeito rápido</h3><p>Extraia o ZIP, entre na pasta <code>demo</code> e abra <code>site/index.html</code> com dois cliques. Não precisa instalar nada nem conectar banco ou chaves.</p>' +
+      "<h3>Esta demonstração, com Node.js 22 ou mais novo</h3><p>Abra o terminal na pasta extraída. Também não precisa de <code>npm install</code>.</p>" +
+      '<pre><code>cd demo\nnpm start   # abre em http://localhost:4321\nnpm test    # roda as provas das regras</code></pre><p>As fontes, as animações e o 3D vêm da internet. Algumas fotos aparecem só na versão online, porque a licença não permite distribuir os arquivos.</p>' +
+      "<h3>O projeto real, com o seu banco</h3><p>Você precisa do Node.js 24 e do Docker Desktop aberto. O banco e as chaves são seus: nada se conecta ao site no ar.</p>" +
+      '<pre><code>cd backend\nnpm install\ncp .env.example .env\nnpm run db:up      # liga o PostgreSQL\nnpm run db:setup   # cria as tabelas e os dados de exemplo\nnpm run check      # diz o que falta, sem mostrar as chaves</code></pre>' +
+      "<p>O " + fora(GUIA, "guia completo") + " mostra como abrir o site, usar um banco sem Docker e resolver os erros comuns.</p></div></div></section>";
   }
   function creditos() {
     var vistos = {}, lista = window.Inicio.fotos.map(function (f) { return f.credito.replace(" (imagem ilustrativa)", ""); }).filter(function (c) { if (vistos[c]) return false; vistos[c] = 1; return true; }).sort();
