@@ -1,26 +1,44 @@
 /*
  * SERVIÇO DA NOTA DO CÉU
  * Junta os ingredientes (nuvens do MET Norway + noite e Lua do suncalc)
- * e usa a receita (domain/skyScore.js). Não conhece o Express.
+ * e usa a receita (domain/skyScore.ts). Não conhece o Express.
  */
 import { fetchCloudCover, type CloudPoint } from "../lib/metNorway.ts";
 import { getNight, type Night } from "../lib/night.ts";
-import { skyLevel, skyScore, type SkyLevel } from "../domain/skyScore.ts";
+import { skyLevel, skyScore } from "../domain/skyScore.ts";
+import type { SkyScoreResult } from "../schemas/skyScore.ts";
 import { setWithLimit, type CacheEntry } from "../lib/cache.ts";
 import { FIVE_MINUTES, ONE_HOUR } from "../lib/time.ts";
 
-// Previsão por lugar, guardada por 1 hora (o MET atualiza mais ou menos de hora em hora).
+// Previsão por lugar, guardada até a hora que o MET pede (ou por 1 hora, se ele não disser).
 // Falha também fica guardada, por 5 minutos: não insistimos num serviço que está com problema.
 const forecastCache = new Map<string, CacheEntry<CloudPoint[] | null>>(); // "-22.90,-43.20" → { data, expiresAt }
+// Buscas em andamento: quem pede o mesmo lugar ao mesmo tempo espera a mesma resposta
+const pending = new Map<string, Promise<CloudPoint[] | null>>();
 
-async function getForecast(lat: number, lon: number): Promise<CloudPoint[] | null> {
+function getForecast(lat: number, lon: number): Promise<CloudPoint[] | null> {
   const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
   const cached = forecastCache.get(key);
-  if (cached && Date.now() < cached.expiresAt) return cached.data;
+  if (cached && Date.now() < cached.expiresAt) return Promise.resolve(cached.data);
 
-  const data = await fetchCloudCover(lat, lon);
-  const ttl = data ? ONE_HOUR : FIVE_MINUTES;
-  setWithLimit(forecastCache, key, { data, expiresAt: Date.now() + ttl });
+  let search = pending.get(key);
+  if (!search) {
+    search = searchForecast(key, lat, lon).finally(() => pending.delete(key));
+    pending.set(key, search);
+  }
+  return search;
+}
+
+async function searchForecast(key: string, lat: number, lon: number) {
+  const forecast = await fetchCloudCover(lat, lon);
+  const now = Date.now();
+  let expiresAt = now + FIVE_MINUTES;
+  if (forecast) {
+    const asked = forecast.expiresAt ?? 0;
+    expiresAt = asked > now ? asked : now + ONE_HOUR;
+  }
+  const data = forecast?.points ?? null;
+  setWithLimit(forecastCache, key, { data, expiresAt });
   return data;
 }
 
@@ -37,20 +55,6 @@ function nightPoints(forecast: CloudPoint[], night: Night): CloudPoint[] {
   // Só vale se estiver a no máximo 3 horas do meio da noite (senão é outro dia)
   return Math.abs(closest.time - middle) <= 3 * 60 * 60 * 1000 ? [closest] : [];
 }
-
-// Ou o céu escurece e há uma nota, ou não escurece e há um motivo
-export type SkyScoreResult =
-  | {
-      date: string;
-      score: number;
-      level: SkyLevel;
-      cloudCover: number;
-      moonIllumination: number;
-      moonUpFraction: number;
-      darkStart: string;
-      darkEnd: string;
-    }
-  | { date: string; score: null; reason: string };
 
 // Nota do céu da noite que começa em `date` (AAAA-MM-DD).
 // Devolve o resultado, { date, score: null } se ali não escurece, ou null se a previsão falhar.

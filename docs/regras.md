@@ -10,6 +10,13 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o céu está todo coberto, **quando** a nota é calculada, **então** ela é zero, mesmo sem Lua.
 - **Dado** que há 80% de nuvens e não há Lua, **quando** a nota é calculada, **então** ela é 2,8, "céu fechado".
 - **Dado** que a nota é 7 ou mais, **então** o céu é "bom". De 4 até 6,9, é "médio". Abaixo de 4, é "fechado".
+- **Dado** que são 2h da manhã, **quando** alguém pede a nota de hoje, **então** vale a noite que ainda está acontecendo.
+
+## A lista de noites
+- **Dado** que uma noite foi cancelada ou já começou, **quando** alguém vê a lista, **então** ela não aparece.
+- **Dado** que a previsão do tempo está fora do ar, **quando** alguém vê a lista, **então** todas as noites aparecem, sem a nota.
+- **Dado** que falta mais de 7 dias para a noite, **então** ela aparece com o aviso de que ainda não há previsão.
+- **Dado** que qualquer pessoa pode ver a lista, **então** ela mostra só o nome do guia, nunca o e-mail ou o telefone.
 
 ## 1. Reservar
 - **Dado** que resta 1 vaga, **quando** duas pessoas reservam ao mesmo tempo, **então** só uma consegue, e a outra recebe um aviso.

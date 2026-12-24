@@ -15,3 +15,16 @@ export function createDb(connectionString: string): Db {
     adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: CONNECT_TIMEOUT_MS }),
   });
 }
+
+let serverDb: Db | undefined;
+
+// O banco do servidor. Só conecta no primeiro pedido que precisa dele: assim o CosmicDay
+// abre mesmo sem banco, e o /health não acorda o banco à toa
+export function getDb(): Db {
+  if (!serverDb) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("Falta DATABASE_URL. Rode: npm run check");
+    serverDb = createDb(url);
+  }
+  return serverDb;
+}

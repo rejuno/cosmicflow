@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getNight } from "../../src/lib/night.js";
+import { forecastNights, getNight } from "../../src/lib/night.js";
 
 const RIO = [-22.9, -43.2];
 const HOURS = 60 * 60 * 1000;
@@ -40,5 +40,23 @@ describe("getNight (janela escura e Lua)", () => {
     const length = (night.end - night.start) / HOURS;
     expect(length).toBeGreaterThan(2);
     expect(length).toBeLessThan(5);
+  });
+});
+
+describe("forecastNights (quais noites têm previsão)", () => {
+  const CHAPADA = [-14.13, -47.51];
+  const at = (time) => forecastNights(...CHAPADA, Date.parse(time));
+
+  it("às 2h da manhã, a primeira noite ainda é a que está acontecendo", () => {
+    expect(at("2026-12-06T02:00:00-03:00").first).toBe("2026-12-05");
+  });
+
+  it("depois que clareia, a primeira noite é a de hoje", () => {
+    expect(at("2026-12-06T09:00:00-03:00").first).toBe("2026-12-06");
+    expect(at("2026-12-06T21:00:00-03:00").first).toBe("2026-12-06");
+  });
+
+  it("vai até 7 noites depois de hoje", () => {
+    expect(at("2026-12-06T09:00:00-03:00").last).toBe("2026-12-13");
   });
 });

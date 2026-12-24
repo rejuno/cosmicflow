@@ -38,11 +38,12 @@ No Windows, o `format:check` pode reclamar só do fim de linha (CRLF). Para conf
 `routes` → `services` → `domain` e `lib`
 
 - `routes`: recebe o pedido e valida a entrada com Zod.
+- `schemas`: o formato dos pedidos e das respostas, em Zod. A documentação (`src/openapi.ts`) sai deles: rota nova na `/v1` entra lá e em `docs/api.md`.
 - `services`: junta as partes e cuida do cache. Não conhece o Express.
 - `domain`: regra pura, sem internet, sem banco e sem relógio.
 - `lib`: conversa com serviços de fora e com o banco.
 
-O Node 24 roda o TypeScript direto, sem build: os imports terminam em `.ts` e não dá para usar `enum`. O tipo do que chega numa rota sai do esquema do Zod.
+O Node 24 roda o TypeScript direto, sem build: os imports terminam em `.ts` e não dá para usar `enum`. O tipo do que chega numa rota sai do esquema do Zod. O servidor pega o banco com `getDb()`, que só conecta no primeiro uso.
 
 Banco: `npm run db:up` liga o PostgreSQL (Docker) e `npm run db:setup` cria as tabelas e os dados de exemplo. Mudou regra do banco, rode `npm run test:db`. Regra `CHECK` é escrita à mão na migração. Migração que já foi para a `main` não se edita: crie outra. No Render, `npm run build:render` aplica as migrações enquanto a versão antiga ainda atende: não apague nem renomeie, de uma vez, algo que ela usa. O `/health` não consulta o banco, de propósito. `npm run check` confere a configuração.
 

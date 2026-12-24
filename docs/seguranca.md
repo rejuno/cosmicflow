@@ -11,6 +11,7 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 |---|---|---|
 | Alguém ver uma chave de API | As chaves ficam só no servidor. O `.env` não vai para o Git. | ✅ Existe |
 | Pedido com dado inválido | O servidor confere toda entrada com Zod e responde com erro 400 | ✅ Existe |
+| A API mostrar o contato da equipe | Cada consulta escolhe as colunas que saem, e um teste procura e-mail e telefone na resposta | ✅ Existe |
 | Uma pessoa sobrecarregar a API | Limite de 60 pedidos por minuto para cada IP | ✅ Existe |
 | Outro site ler a API pelo navegador | CORS com lista de sites permitidos | ✅ Existe |
 | Um erro revelar detalhes internos | O visitante recebe uma mensagem genérica, e o detalhe fica no log | ✅ Existe |
