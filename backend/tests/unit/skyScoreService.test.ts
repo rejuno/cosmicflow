@@ -26,12 +26,13 @@ beforeEach(async () => {
 });
 
 describe("getSkyScore (serviço)", () => {
-  it("noite limpa e Lua nova: nota 10", async () => {
+  it("noite limpa e Lua nova: nota 10, céu bom", async () => {
     mocks.fetchCloudCover.mockResolvedValue(forecast({ night: 0, day: 0 }));
 
     const result = await getSkyScore(...RIO, NEW_MOON);
 
     expect(result.score).toBe(10);
+    expect(result.level).toBe("good");
     expect(result.cloudCover).toBe(0);
     expect(result.moonIllumination).toBeLessThan(5);
   });
@@ -44,12 +45,13 @@ describe("getSkyScore (serviço)", () => {
     expect(result.score).toBe(10);
   });
 
-  it("noite toda nublada: nota 3", async () => {
+  it("noite toda nublada: nota 0, céu fechado", async () => {
     mocks.fetchCloudCover.mockResolvedValue(forecast({ night: 100, day: 0 }));
 
     const result = await getSkyScore(...RIO, NEW_MOON);
 
-    expect(result.score).toBe(3);
+    expect(result.score).toBe(0);
+    expect(result.level).toBe("poor");
     expect(result.cloudCover).toBe(100);
   });
 
