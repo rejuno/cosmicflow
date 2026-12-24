@@ -54,6 +54,7 @@ O mapa do céu usa a localização só se a pessoa permitir. O servidor a envia 
 
 | Escolha | Por quê | O que se perde |
 |---|---|---|
+| Scripts das páginas prontas em arquivos separados | A CSP continua sem aceitar script escrito dentro do HTML | Um passo a mais no fim da publicação |
 | CSP com lista de endereços | Um script de fora não roda, mesmo que alguém consiga colocá-lo na página | Um serviço novo só funciona depois de entrar na lista, em `frontend/vercel.json` |
 | Limite de pedidos na memória | Simples e suficiente para um servidor só | O contador zera quando o servidor reinicia |
 | Atualizações uma vez por mês | Menos interrupções | Uma versão nova pode esperar algumas semanas. Falha grave deve ser tratada na hora. |

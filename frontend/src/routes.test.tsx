@@ -1,21 +1,37 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { createRoutesStub } from "react-router";
 import { renderWithProviders } from "./test/render";
-import { routes } from "./router";
+import RootLayout from "./layouts/RootLayout";
+import NotFound from "./pages/NotFound";
+import routes from "./routes";
 
 beforeEach(() => {
   vi.spyOn(navigator, "language", "get").mockReturnValue("pt-BR");
 });
 
-// Abre o site num endereço, usando o MAPA DE ROTAS REAL com um roteador "de memória"
-// (finge a barra de endereço, sem navegador de verdade)
+// Abre a 404 dentro da moldura, num roteador "de memória" (sem navegador de verdade)
 function visitar(endereco: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [endereco] });
-  renderWithProviders(<RouterProvider router={router} />);
+  const Site = createRoutesStub([
+    { Component: RootLayout, children: [{ path: "*", Component: NotFound }] },
+  ]);
+  renderWithProviders(<Site initialEntries={[endereco]} />);
 }
 
 describe("Rotas", () => {
+  // O mapa de verdade só aponta arquivos. Aqui conferimos que ele monta o que o teste abre
+  it("o mapa põe o início e a 404 dentro da moldura", () => {
+    expect(routes).toMatchObject([
+      {
+        file: "layouts/RootLayout.tsx",
+        children: [
+          { index: true, file: "Dashboard.tsx" },
+          { path: "*", file: "pages/NotFound/index.tsx" },
+        ],
+      },
+    ]);
+  });
+
   it("endereço inexistente mostra a 404, dentro da moldura (com o cabeçalho)", async () => {
     visitar("/rota-que-nao-existe");
 

@@ -4,6 +4,17 @@ import CeuLocal from "./pages/CeuLocal";
 import DataComemorativa from "./pages/DataComemorativa";
 import CalendarioLunar from "./pages/CalendarioLunar";
 
+// O dashboard depende de quem visita (idioma, data de hoje, localização), então é montado no
+// navegador. O HTML pronto leva a moldura, e esta área fica reservada até o JavaScript chegar.
+export async function clientLoader() {
+  return null;
+}
+clientLoader.hydrate = true as const;
+
+export function HydrateFallback() {
+  return <div className="min-h-screen" />;
+}
+
 export default function Dashboard() {
   return (
     <div className="containerDashboard flex flex-col 2xl:flex-col-reverse justify-center p-3 lg:justify-end items-center w-full lg:px-12">

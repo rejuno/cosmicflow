@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { Language } from "../services/types";
 
 const SUPPORTED_LANGUAGES: Language[] = ["pt", "en", "es", "ja"];
@@ -9,8 +9,11 @@ export function detectLanguage(): Language {
   return SUPPORTED_LANGUAGES.includes(browserLang) ? browserLang : "en";
 }
 
-// Hook: o idioma de quem está usando o site (detectado uma vez, quando o componente monta)
+// O idioma não muda com a página aberta: não há o que acompanhar
+const subscribe = () => () => {};
+
+// Hook: o idioma de quem está usando o site.
+// Na página gerada na publicação ainda não há visitante, então vale o inglês do <html lang="en">
 export function useLanguage(): Language {
-  const [language] = useState(detectLanguage);
-  return language;
+  return useSyncExternalStore(subscribe, detectLanguage, () => "en");
 }
