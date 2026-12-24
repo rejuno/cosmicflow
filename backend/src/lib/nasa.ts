@@ -8,7 +8,24 @@
  * O resto do backend recebe o mesmo formato de antes:
  * { date, title, explanation, url, media_type }.
  */
-import { ONE_DAY } from "./time.js";
+import { errorMessage } from "./errors.ts";
+import { ONE_DAY } from "./time.ts";
+
+export interface Apod {
+  date: string;
+  title: string;
+  explanation: string;
+  url?: string; // alguns dias não têm mídia
+  media_type: "image" | "video";
+}
+
+// Só a parte do post do WordPress que usamos
+interface WordPressPost {
+  date: string;
+  slug?: string;
+  title?: { rendered?: string };
+  content?: { rendered?: string };
+}
 
 export const FIRST_APOD = "1995-06-16"; // primeiro APOD da história
 
@@ -16,13 +33,13 @@ const WP_API = "https://science.nasa.gov/wp-json/wp/v2/image-article";
 const TIMEOUT_MS = 15000;
 
 // Data no fuso da NASA (horário de Nova York), no formato AAAA-MM-DD
-export function nasaDate(daysAgo = 0) {
+export function nasaDate(daysAgo = 0): string {
   const d = new Date(Date.now() - daysAgo * ONE_DAY);
   return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 }
 
 // Formato AAAA-MM-DD, data que existe no calendário e entre o primeiro APOD e hoje
-export function isValidApodDate(date) {
+export function isValidApodDate(date: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
 
   // O JavaScript "conserta" datas impossíveis (2024-02-30 vira 2024-03-01)
@@ -36,15 +53,15 @@ export function isValidApodDate(date) {
 }
 
 // Dia anterior, em AAAA-MM-DD (o filtro "after" do WordPress não inclui o próprio instante)
-function previousDay(date) {
+function previousDay(date: string): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) - ONE_DAY).toISOString().slice(0, 10);
 }
 
 // Troca códigos HTML (&#8217; &amp; &nbsp;...) pelos caracteres de verdade
-function decodeEntities(html) {
+function decodeEntities(html: string): string {
   return html
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&nbsp;/g, " ")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
@@ -54,7 +71,7 @@ function decodeEntities(html) {
 }
 
 // HTML → texto simples, sem tags e sem espaços sobrando
-function htmlToText(html) {
+function htmlToText(html: string): string {
   return decodeEntities(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .replace(/\s+([.,;:!?)])/g, "$1")
@@ -63,7 +80,7 @@ function htmlToText(html) {
 }
 
 // Transforma um post do WordPress no formato que o backend usa. null se faltar o essencial.
-export function parseApodPost(post) {
+export function parseApodPost(post: WordPressPost): Apod | null {
   const html = post.content?.rendered ?? "";
 
   // O texto do APOD vem depois de "Explanation:" e termina na primeira linha em branco
@@ -80,7 +97,7 @@ export function parseApodPost(post) {
   const video =
     html.match(/<iframe[^>]+src="([^"]+)"/i) ?? html.match(/<source[^>]+src="([^"]+)"/i);
   const image = html.match(/<img[^>]+src="([^"]+)"/i);
-  const media = video ?? image;
+  const mediaUrl = (video ?? image)?.[1];
 
   // "APOD: 2010 March 3 – The International Space Station from Above" → só o título
   const title = htmlToText(post.title?.rendered ?? "").replace(/^APOD:\s.*?\s[–-]\s/, "");
@@ -89,13 +106,13 @@ export function parseApodPost(post) {
     date: post.date.slice(0, 10),
     title,
     explanation,
-    url: media ? decodeEntities(media[1]) : undefined,
+    url: mediaUrl ? decodeEntities(mediaUrl) : undefined,
     media_type: video ? "video" : "image",
   };
 }
 
 // Busca o APOD de uma data (AAAA-MM-DD). Devolve os dados ou null se falhar
-export async function fetchApod(date) {
+export async function fetchApod(date: string): Promise<Apod | null> {
   // search=apod: o mesmo dia tem outras matérias, inclusive ocultas, que ocupam
   // lugar na página. per_page=20 garante que o APOD caiba no resultado.
   const params = new URLSearchParams({
@@ -115,7 +132,7 @@ export async function fetchApod(date) {
       return null;
     }
 
-    const posts = await response.json();
+    const posts = (await response.json()) as WordPressPost[];
     const post = posts.find((p) => p.slug?.startsWith("apod-") && p.date?.startsWith(date));
     if (!post) {
       console.error(`APOD de ${date} não encontrado no science.nasa.gov`);
@@ -126,7 +143,7 @@ export async function fetchApod(date) {
     if (!apod) console.error(`APOD de ${date} veio num formato desconhecido`);
     return apod;
   } catch (err) {
-    console.error(`Falha ao buscar o APOD de ${date}: ${err.message}`);
+    console.error(`Falha ao buscar o APOD de ${date}: ${errorMessage(err)}`);
     return null;
   }
 }

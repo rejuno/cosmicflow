@@ -3,18 +3,22 @@
  * Regras: cache de 24h, lista reserva e a mesma astronauta para todos no mesmo dia.
  */
 import { readFileSync } from "node:fs";
-import { fetchWomenAstronauts } from "../lib/wikidata.js";
-import { FIFTEEN_MINUTES, ONE_DAY } from "../lib/time.js";
+import { fetchWomenAstronauts, type Astronaut } from "../lib/wikidata.ts";
+import { errorMessage } from "../lib/errors.ts";
+import { FIFTEEN_MINUTES, ONE_DAY } from "../lib/time.ts";
 
 // Lista reserva, gerada por "npm run update:astronauts" e salva no repositório
 const FALLBACK_ASTRONAUTS = JSON.parse(
   readFileSync(new URL("../data/astronauts.json", import.meta.url), "utf8"),
-);
+) as Astronaut[];
 
-const astronautCache = { list: null, expiresAt: 0 };
+const astronautCache: { list: Astronaut[] | null; expiresAt: number } = {
+  list: null,
+  expiresAt: 0,
+};
 
 // Devolve a lista: do cache, do Wikidata ou, em último caso, do arquivo reserva
-async function getAstronauts() {
+async function getAstronauts(): Promise<Astronaut[]> {
   if (astronautCache.list && Date.now() < astronautCache.expiresAt) {
     console.log("Astronautas: cache HIT");
     return astronautCache.list;
@@ -25,7 +29,7 @@ async function getAstronauts() {
     astronautCache.list = await fetchWomenAstronauts();
     astronautCache.expiresAt = Date.now() + ONE_DAY;
   } catch (err) {
-    console.error("Astronautas:", err.message);
+    console.error("Astronautas:", errorMessage(err));
     // Nunca deu certo desde que o servidor ligou? Usa o arquivo reserva
     if (!astronautCache.list) {
       console.log("Astronautas: usando a lista reserva do arquivo");
@@ -39,10 +43,8 @@ async function getAstronauts() {
 }
 
 // Mesma astronauta para todos no mesmo dia; muda sozinha amanhã. null se não houver lista
-export async function getAstronautOfTheDay() {
+export async function getAstronautOfTheDay(): Promise<Astronaut | null> {
   const list = await getAstronauts();
-  if (!list || list.length === 0) return null;
-
   const dayNumber = Math.floor(Date.now() / ONE_DAY);
-  return list[dayNumber % list.length];
+  return list[dayNumber % list.length] ?? null;
 }

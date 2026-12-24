@@ -8,7 +8,7 @@ import { getMoonIllumination } from "suncalc";
 const LUNAR_DAY = 1 / 29.53; // 1 dia em fração do ciclo lunar (29,53 dias)
 
 // Nomes iguais aos da WeatherAPI, para o front mudar o mínimo
-export function phaseName(phase) {
+export function phaseName(phase: number): string {
   if (phase < LUNAR_DAY || phase > 1 - LUNAR_DAY) return "New Moon";
   if (phase < 0.25 - LUNAR_DAY) return "Waxing Crescent";
   if (phase < 0.25 + LUNAR_DAY) return "First Quarter";
@@ -19,7 +19,13 @@ export function phaseName(phase) {
   return "Waning Crescent";
 }
 
-export function getMoon(date = new Date()) {
+export interface Moon {
+  moon_phase: string;
+  illumination: number;
+  phase: number;
+}
+
+export function getMoon(date = new Date()): Moon {
   const { fraction, phase } = getMoonIllumination(date);
   return {
     moon_phase: phaseName(phase),

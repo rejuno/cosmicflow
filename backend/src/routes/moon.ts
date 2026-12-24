@@ -1,10 +1,10 @@
 import { Router } from "express";
-import { getMoon } from "../services/moon.js";
+import { getMoon } from "../services/moon.ts";
 
 const router = Router();
 
 // GET /api/moon → fase da Lua de hoje (calculada, sem API externa)
-router.get("/", (req, res) => {
+router.get("/", (_req, res) => {
   res.json(getMoon());
 });
 

@@ -4,15 +4,15 @@
  */
 import express from "express";
 import helmet from "helmet";
-import healthRouter from "./routes/health.js";
-import apodRouter from "./routes/apod.js";
-import moonRouter from "./routes/moon.js";
-import astronautRouter from "./routes/astronaut.js";
-import skyRouter from "./routes/sky.js";
-import skyScoreRouter from "./routes/skyScore.js";
-import { notFound, errorHandler } from "./middlewares/errors.js";
-import { corsMiddleware } from "./middlewares/cors.js";
-import { createApiLimiter } from "./middlewares/rateLimit.js";
+import healthRouter from "./routes/health.ts";
+import apodRouter from "./routes/apod.ts";
+import moonRouter from "./routes/moon.ts";
+import astronautRouter from "./routes/astronaut.ts";
+import skyRouter from "./routes/sky.ts";
+import skyScoreRouter from "./routes/skyScore.ts";
+import { notFound, errorHandler } from "./middlewares/errors.ts";
+import { corsMiddleware } from "./middlewares/cors.ts";
+import { createApiLimiter } from "./middlewares/rateLimit.ts";
 
 const app = express();
 // O Render fica atrás de um proxy: sem isto, todo visitante pareceria ter o mesmo IP

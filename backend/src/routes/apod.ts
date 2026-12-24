@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
-import { FIRST_APOD, isValidApodDate } from "../lib/nasa.js";
-import { getApodInLanguage } from "../services/apod.js";
-import { validateQuery } from "../middlewares/validate.js";
+import { FIRST_APOD, isValidApodDate } from "../lib/nasa.ts";
+import { getApodInLanguage } from "../services/apod.ts";
+import { validateQuery } from "../middlewares/validate.ts";
 
 const router = Router();
 
@@ -19,7 +19,7 @@ const apodQuery = z.object({
 });
 
 // GET /api/apod?date=AAAA-MM-DD&lang=pt → imagem astronômica do dia (NASA)
-router.get("/", validateQuery(apodQuery), async (req, res) => {
+router.get("/", validateQuery(apodQuery), async (_req, res) => {
   const { date, lang } = res.locals.query;
 
   const apod = await getApodInLanguage(date, lang);

@@ -3,6 +3,25 @@
  * Usado pelo servidor (com cache) e pelo script que gera src/data/astronauts.json.
  */
 
+export interface Astronaut {
+  id: string;
+  name: string;
+  profile_image: string;
+  image_credit_url: string;
+}
+
+// Só a parte da resposta que usamos
+interface SparqlResponse {
+  results: {
+    bindings: Record<"person" | "personLabel" | "image", { value: string }>[];
+  };
+}
+
+// O que vem depois da última barra: ".../entity/Q123" → "Q123"
+function lastSegment(url: string): string {
+  return url.slice(url.lastIndexOf("/") + 1);
+}
+
 // "Quem é humana, astronauta, do gênero feminino e tem foto?"
 const SPARQL = `
 SELECT ?person ?personLabel ?image WHERE {
@@ -13,7 +32,7 @@ SELECT ?person ?personLabel ?image WHERE {
   SERVICE wikibase:label { bd:serviceParam wikibase:language "pt,en,mul". }
 }`;
 
-export async function fetchWomenAstronauts() {
+export async function fetchWomenAstronauts(): Promise<Astronaut[]> {
   const url = "https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(SPARQL);
 
   const response = await fetch(url, {
@@ -27,16 +46,16 @@ export async function fetchWomenAstronauts() {
     throw new Error(`Wikidata respondeu ${response.status}`);
   }
 
-  const json = await response.json();
+  const json = (await response.json()) as SparqlResponse;
 
   // Uma pessoa com 2 fotos vem em 2 linhas: o Map guarda só a primeira
-  const byId = new Map();
+  const byId = new Map<string, Astronaut>();
   for (const row of json.results.bindings) {
-    const id = row.person.value.split("/").pop(); // ".../entity/Q123" → "Q123"
+    const id = lastSegment(row.person.value);
     const name = row.personLabel.value;
     if (byId.has(id) || name === id) continue; // repetida ou sem nome
 
-    const fileName = decodeURIComponent(row.image.value.split("/").pop());
+    const fileName = decodeURIComponent(lastSegment(row.image.value));
     byId.set(id, {
       id,
       name,

@@ -4,22 +4,22 @@
  * Não conhece o Express: recebe dados simples e devolve dados ou null.
  */
 import { readFileSync } from "node:fs";
-import { fetchApod, nasaDate } from "../lib/nasa.js";
-import { translate, SUPPORTED_LANGUAGES } from "../lib/translator.js";
-import { setWithLimit } from "../lib/cache.js";
-import { FIVE_MINUTES, FIFTEEN_MINUTES, ONE_HOUR } from "../lib/time.js";
+import { fetchApod, nasaDate, type Apod } from "../lib/nasa.ts";
+import { translate, SUPPORTED_LANGUAGES } from "../lib/translator.ts";
+import { setWithLimit, type CacheEntry } from "../lib/cache.ts";
+import { FIVE_MINUTES, FIFTEEN_MINUTES, ONE_HOUR } from "../lib/time.ts";
 
 // APOD reserva, salvo no repositório: usado só se a NASA falhar e o servidor
 // ainda não tiver nenhum APOD bom na memória (ex.: o Render acabou de acordar)
 const FALLBACK_APOD = JSON.parse(
   readFileSync(new URL("../data/apod-fallback.json", import.meta.url), "utf8"),
-);
+) as Apod;
 
-const apodCache = new Map(); // "today" ou "2025-06-01" → { data, expiresAt }
-const translationCache = new Map(); // "2025-06-01:pt" → APOD traduzido
+const apodCache = new Map<string, CacheEntry<Apod>>(); // "today" ou "2025-06-01" → { data, expiresAt }
+const translationCache = new Map<string, Apod>(); // "2025-06-01:pt" → APOD traduzido
 
 // Devolve o APOD em inglês de uma data (ou de hoje, se date não vier). null se falhar.
-async function getApod(date) {
+async function getApod(date?: string): Promise<Apod | null> {
   const key = date ?? "today";
   const cached = apodCache.get(key);
   if (cached && Date.now() < cached.expiresAt) {
@@ -28,8 +28,8 @@ async function getApod(date) {
   }
 
   console.log(`APOD: cache MISS (${key}), buscando na NASA`);
-  let json;
-  let ttl;
+  let json: Apod | null;
+  let ttl: number;
 
   if (date) {
     // Dia escolhido no calendário: a imagem daquele dia nunca muda
@@ -62,7 +62,7 @@ async function getApod(date) {
     return stale;
   }
 
-  const apod = {
+  const apod: Apod = {
     date: json.date,
     title: json.title,
     explanation: json.explanation,
@@ -75,7 +75,10 @@ async function getApod(date) {
 }
 
 // Devolve o APOD no idioma pedido (ou em inglês, se não der para traduzir). null se falhar.
-export async function getApodInLanguage(date, lang) {
+export async function getApodInLanguage(
+  date: string | undefined,
+  lang: string,
+): Promise<Apod | null> {
   const apod = await getApod(date);
   if (!apod) return null;
 
@@ -85,9 +88,10 @@ export async function getApodInLanguage(date, lang) {
   }
 
   const key = `${apod.date}:${lang}`;
-  if (translationCache.has(key)) {
+  const cached = translationCache.get(key);
+  if (cached) {
     console.log(`Tradução: cache HIT (${key})`);
-    return translationCache.get(key);
+    return cached;
   }
 
   console.log(`Tradução: cache MISS (${key})`);

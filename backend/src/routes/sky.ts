@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { getSkyChart } from "../services/sky.js";
-import { validateQuery } from "../middlewares/validate.js";
+import { getSkyChart } from "../services/sky.ts";
+import { validateQuery } from "../middlewares/validate.ts";
 
 const router = Router();
 
@@ -18,7 +18,7 @@ const skyQuery = z.object({
 });
 
 // GET /api/sky?lat=-23.55&lon=-46.63 → mapa estelar do céu acima do usuário
-router.get("/", validateQuery(skyQuery), async (req, res) => {
+router.get("/", validateQuery(skyQuery), async (_req, res) => {
   const { lat, lon } = res.locals.query;
 
   const chart = await getSkyChart(lat, lon);

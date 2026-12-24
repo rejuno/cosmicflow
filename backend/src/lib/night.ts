@@ -9,23 +9,33 @@ const HOUR = 60 * 60 * 1000;
 const STEP = 10 * 60 * 1000; // confere a Lua a cada 10 minutos
 
 // O suncalc devolve null ou "data inválida" quando o Sol não chega naquela altura
-const isTime = (d) => d instanceof Date && !Number.isNaN(d.getTime());
+const isTime = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
 
 // Meio-dia "do lugar" em UTC: cada 15° de longitude = 1 hora de diferença do relógio
-function localNoon(date, lon) {
+function localNoon(date: string, lon: number): Date {
   return new Date(Date.parse(`${date}T12:00:00Z`) - (lon / 15) * HOUR);
+}
+
+interface DarkWindow {
+  start: number; // milissegundos (UTC)
+  end: number;
+}
+
+export interface Night extends DarkWindow {
+  moonIllumination: number; // de 0 a 1
+  moonUpFraction: number; // de 0 a 1
 }
 
 // Escuridão total (Sol 18° abaixo do horizonte); se ela não chega (verão perto dos polos),
 // aceita a escuridão "náutica" (Sol 12° abaixo). Sem nenhuma das duas, não há noite.
-function darkWindow(date, lat, lon) {
+function darkWindow(date: string, lat: number, lon: number): DarkWindow | null {
   const today = getTimes(localNoon(date, lon), lat, lon);
   const tomorrow = getTimes(new Date(localNoon(date, lon).getTime() + 24 * HOUR), lat, lon);
 
   const options = [
     [today.night, tomorrow.nightEnd],
     [today.nauticalDusk, tomorrow.nauticalDawn],
-  ];
+  ] as const;
   for (const [start, end] of options) {
     if (isTime(start) && isTime(end) && start < end) {
       return { start: start.getTime(), end: end.getTime() };
@@ -36,7 +46,7 @@ function darkWindow(date, lat, lon) {
 
 // A noite que começa na data (AAAA-MM-DD, no horário do lugar).
 // Devolve { start, end, moonIllumination, moonUpFraction } ou null se não escurece.
-export function getNight(date, lat, lon) {
+export function getNight(date: string, lat: number, lon: number): Night | null {
   const dark = darkWindow(date, lat, lon);
   if (!dark) return null;
 

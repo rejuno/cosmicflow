@@ -4,14 +4,31 @@
  * compartilhado do Render. O MET identifica o app pelo User-Agent (o "crachá"), não pelo IP.
  * Termos de uso: https://api.met.no/doc/TermsOfService
  */
+import { errorMessage } from "./errors.ts";
+
 const FORECAST_API = "https://api.met.no/weatherapi/locationforecast/2.0/compact";
 const TIMEOUT_MS = 15000;
 // Crachá exigido pelo MET: nome do app + um contato
 const USER_AGENT = "CosmicFlow/1.0 https://cosmicflow-eta.vercel.app";
 
+export interface CloudPoint {
+  time: number; // milissegundos (UTC)
+  cloudCover: number; // % de nuvens
+}
+
+// Só a parte da resposta que usamos
+interface ForecastResponse {
+  properties: {
+    timeseries: {
+      time: string;
+      data: { instant: { details: { cloud_area_fraction: number } } };
+    }[];
+  };
+}
+
 // Nuvens (%) dos próximos ~9 dias: hora a hora nos primeiros ~2,5 dias, depois de 6 em 6 horas.
 // Devolve [{ time, cloudCover }] com time em milissegundos (UTC), ou null se falhar.
-export async function fetchCloudCover(lat, lon) {
+export async function fetchCloudCover(lat: number, lon: number): Promise<CloudPoint[] | null> {
   // O MET pede no máximo 4 casas decimais
   const params = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4) });
 
@@ -25,13 +42,13 @@ export async function fetchCloudCover(lat, lon) {
       return null;
     }
 
-    const { properties } = await response.json();
+    const { properties } = (await response.json()) as ForecastResponse;
     return properties.timeseries.map((point) => ({
       time: Date.parse(point.time),
       cloudCover: point.data.instant.details.cloud_area_fraction,
     }));
   } catch (err) {
-    console.error(`Falha ao buscar a previsão no MET Norway: ${err.message}`);
+    console.error(`Falha ao buscar a previsão no MET Norway: ${errorMessage(err)}`);
     return null;
   }
 }

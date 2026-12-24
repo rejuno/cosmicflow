@@ -5,13 +5,19 @@
 
 // Falha rápida: um valor impossível quer dizer bug antes daqui (API mudou, conta errada).
 // Melhor um erro alto do que uma nota "bonita" e errada no site da pousada.
-function assertRange(name, value, min, max) {
+function assertRange(name: string, value: number, min: number, max: number): void {
   if (!Number.isFinite(value) || value < min || value > max) {
     throw new RangeError(`${name} deve estar entre ${min} e ${max} (recebido: ${value})`);
   }
 }
 
-export function skyScore({ cloudCover, moonIllumination, moonUpFraction }) {
+export interface SkyScoreInput {
+  cloudCover: number; // % de nuvens, de 0 a 100
+  moonIllumination: number; // parte acesa da Lua, de 0 a 1
+  moonUpFraction: number; // parte da noite com a Lua no céu, de 0 a 1
+}
+
+export function skyScore({ cloudCover, moonIllumination, moonUpFraction }: SkyScoreInput): number {
   assertRange("cloudCover", cloudCover, 0, 100);
   assertRange("moonIllumination", moonIllumination, 0, 1);
   assertRange("moonUpFraction", moonUpFraction, 0, 1);

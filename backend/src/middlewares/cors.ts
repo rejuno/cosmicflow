@@ -9,14 +9,14 @@ import cors from "cors";
 const VERCEL_PREVIEW = /^https:\/\/cosmicflow-[a-z0-9-]+-es4a4s-projects\.vercel\.app$/;
 
 // Lista vinda da variável ALLOWED_ORIGINS, separada por vírgula
-function allowedOrigins() {
+function allowedOrigins(): string[] {
   return (process.env.ALLOWED_ORIGINS ?? "")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
 }
 
-export function isAllowedOrigin(origin) {
+export function isAllowedOrigin(origin: string): boolean {
   return allowedOrigins().includes(origin) || VERCEL_PREVIEW.test(origin);
 }
 

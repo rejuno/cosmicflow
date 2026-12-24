@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
-import { getSkyScore } from "../services/skyScore.js";
-import { validateQuery } from "../middlewares/validate.js";
+import { getSkyScore } from "../services/skyScore.ts";
+import { validateQuery } from "../middlewares/validate.ts";
 
 const router = Router();
 const DAY = 24 * 60 * 60 * 1000;
 
 // "Hoje" no lugar pedido, não no servidor: cada 15° de longitude = 1 hora de fuso
-function localDate(lon, daysAhead = 0) {
+function localDate(lon: number, daysAhead = 0): string {
   return new Date(Date.now() + (lon / 15) * 60 * 60 * 1000 + daysAhead * DAY)
     .toISOString()
     .slice(0, 10);
@@ -46,7 +46,7 @@ const skyScoreQuery = z
   .transform((q) => ({ ...q, date: q.date ?? localDate(q.lon) }));
 
 // GET /v1/sky-score?lat=-22.9&lon=-43.2&date=2026-12-05 → nota do céu de 0 a 10
-router.get("/", validateQuery(skyScoreQuery), async (req, res) => {
+router.get("/", validateQuery(skyScoreQuery), async (_req, res) => {
   const { lat, lon, date } = res.locals.query;
 
   const result = await getSkyScore(lat, lon, date);

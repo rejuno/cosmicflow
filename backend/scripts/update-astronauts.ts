@@ -1,6 +1,6 @@
 // Gera src/data/astronauts.json (a lista reserva). Rode com: npm run update:astronauts
 import { mkdir, writeFile } from "node:fs/promises";
-import { fetchWomenAstronauts } from "../src/lib/wikidata.js";
+import { fetchWomenAstronauts } from "../src/lib/wikidata.ts";
 
 const list = await fetchWomenAstronauts();
 

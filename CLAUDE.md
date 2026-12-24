@@ -15,7 +15,7 @@ Antes de mudar uma regra, leia:
 
 | Pasta | O que é | Como vai para o ar |
 |---|---|---|
-| `backend/` | API em Node.js e Express 5, em JavaScript | Render, pela `main` |
+| `backend/` | API em Node.js e Express 5, em TypeScript | Render, pela `main` |
 | `frontend/` | React 18, TypeScript, Vite e Tailwind | Vercel, pela `main` |
 | `demo/` | Demonstração da Trilha Celeste, sem dependências | Vercel, só pelo comando `npx vercel --cwd demo --prod` |
 
@@ -27,7 +27,7 @@ Rode dentro da pasta indicada.
 
 | Pasta | Rodar | Conferir antes do PR |
 |---|---|---|
-| `backend` | `npm run dev` | `npm test` |
+| `backend` | `npm run dev` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run format:check` |
 | `frontend` | `npm run dev` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run format:check`, `npm run build` |
 | `demo` | `npm start` | `npm test` |
 
@@ -41,6 +41,8 @@ No Windows, o `format:check` pode reclamar só do fim de linha (CRLF). Para conf
 - `services`: junta as partes e cuida do cache. Não conhece o Express.
 - `domain`: regra pura, sem internet, sem banco e sem relógio.
 - `lib`: conversa com serviços de fora.
+
+O Node 24 roda o TypeScript direto, sem build: os imports terminam em `.ts` e não dá para usar `enum`. O tipo do que chega numa rota sai do esquema do Zod.
 
 No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
 
