@@ -26,6 +26,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
 | [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
 | [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
+| [Decisão: a nota do céu](docs/decisoes/0003-nota-do-ceu.md) | Como a nota é calculada e o que fica de fora |
 
 ## 🚀 O que o CosmicDay faz
 

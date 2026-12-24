@@ -4,6 +4,13 @@ Cada regra está escrita de um jeito que dá para testar: **Dado** a situação,
 
 As regras funcionam na [demonstração](https://trilha-celeste.vercel.app/#/bastidores), com duas exceções listadas no fim. Na versão com banco de dados, quem confere é o servidor.
 
+## A nota do céu
+Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está na [decisão 0003](decisoes/0003-nota-do-ceu.md).
+
+- **Dado** que o céu está todo coberto, **quando** a nota é calculada, **então** ela é zero, mesmo sem Lua.
+- **Dado** que há 80% de nuvens e não há Lua, **quando** a nota é calculada, **então** ela é 2,8, "céu fechado".
+- **Dado** que a nota é 7 ou mais, **então** o céu é "bom". De 4 até 6,9, é "médio". Abaixo de 4, é "fechado".
+
 ## 1. Reservar
 - **Dado** que resta 1 vaga, **quando** duas pessoas reservam ao mesmo tempo, **então** só uma consegue, e a outra recebe um aviso.
 - **Dado** que a pessoa já reservou uma noite, **quando** tenta reservar a mesma noite de novo, **então** o sistema recusa.

@@ -5,7 +5,7 @@
  */
 import { fetchCloudCover, type CloudPoint } from "../lib/metNorway.ts";
 import { getNight, type Night } from "../lib/night.ts";
-import { skyScore } from "../domain/skyScore.ts";
+import { skyLevel, skyScore, type SkyLevel } from "../domain/skyScore.ts";
 import { setWithLimit, type CacheEntry } from "../lib/cache.ts";
 import { FIVE_MINUTES, ONE_HOUR } from "../lib/time.ts";
 
@@ -43,6 +43,7 @@ export type SkyScoreResult =
   | {
       date: string;
       score: number;
+      level: SkyLevel;
       cloudCover: number;
       moonIllumination: number;
       moonUpFraction: number;
@@ -73,13 +74,16 @@ export async function getSkyScore(
   if (nightHours.length === 0) return null;
   const cloudCover = nightHours.reduce((sum, h) => sum + h.cloudCover, 0) / nightHours.length;
 
+  const score = skyScore({
+    cloudCover,
+    moonIllumination: night.moonIllumination,
+    moonUpFraction: night.moonUpFraction,
+  });
+
   return {
     date,
-    score: skyScore({
-      cloudCover,
-      moonIllumination: night.moonIllumination,
-      moonUpFraction: night.moonUpFraction,
-    }),
+    score,
+    level: skyLevel(score), // bom, médio ou fechado
     cloudCover: Math.round(cloudCover), // % de nuvens na noite
     moonIllumination: Math.round(night.moonIllumination * 100), // % da Lua acesa
     moonUpFraction: Math.round(night.moonUpFraction * 100), // % da noite com a Lua no céu
