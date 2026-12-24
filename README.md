@@ -25,6 +25,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
 | [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
+| [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
 
 ## 🚀 O que o CosmicDay faz
 
@@ -41,7 +42,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | Parte | O que usa |
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
-| Backend | Node.js 24, Express 5, Zod, Helmet e limite de pedidos por IP |
+| Backend | Node.js 24, TypeScript, Express 5, Zod, Helmet e limite de pedidos por IP |
 | Testes | Vitest, Testing Library, MSW e Supertest |
 | Publicação | Vercel (frontend), Render (backend) e GitHub Actions (testes a cada PR) |
 

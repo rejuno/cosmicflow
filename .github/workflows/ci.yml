@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (testes)
+    name: Backend (lint, tipos, testes e formatação)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -37,8 +37,17 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Tipos (TypeScript)
+        run: npm run typecheck
+
       - name: Testes (Vitest + Supertest)
         run: npm test
+
+      - name: Formatação (Prettier)
+        run: npm run format:check
 
   frontend:
     name: Frontend (lint, tipos, testes, formatação e build)
