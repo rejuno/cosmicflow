@@ -14,6 +14,7 @@ describe("GET /v1/openapi.json", () => {
       "/v1/nights",
       "/v1/auth/sign-up",
       "/v1/auth/sign-in",
+      "/v1/auth/demo",
       "/v1/auth/sign-out",
       "/v1/auth/two-factor/verify",
       "/v1/auth/two-factor/setup",

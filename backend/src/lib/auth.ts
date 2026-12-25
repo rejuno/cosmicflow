@@ -2,10 +2,12 @@
  * LOGIN (Better Auth): cuida do hash da senha, da sessão e do cookie.
  * As rotas HTTP dele não são ligadas: só existem as nossas, em routes/account.ts.
  */
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthEndpoint } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
 import { twoFactor } from "better-auth/plugins";
+import { z } from "zod";
 import { getDb, type Db } from "./db.ts";
 
 const DAY_S = 24 * 60 * 60;
@@ -14,6 +16,25 @@ const MIN_SECRET_LENGTH = 32;
 // Campos que o cadastro grava, mas que nunca voltam junto com a sessão
 const privateField = <T extends "string" | "boolean" | "date">(type: T) =>
   ({ type, required: false, returned: false }) as const;
+
+// Abre a sessão de alguém sem senha. serverOnly: não vira rota, só o nosso código chama.
+// Quem chama garante que a pessoa é de uma demonstração (services/demo.ts)
+const demoSignIn = {
+  id: "demo-sign-in",
+  endpoints: {
+    signInDemo: createAuthEndpoint.serverOnly(
+      { method: "POST", body: z.object({ userId: z.string() }) },
+      async (ctx) => {
+        const { internalAdapter } = ctx.context;
+        const user = await internalAdapter.findUserById(ctx.body.userId);
+        if (!user) throw new APIError("NOT_FOUND");
+        const session = await internalAdapter.createSession(user.id);
+        await setSessionCookie(ctx, { session, user });
+        return ctx.json({ ok: true });
+      },
+    ),
+  },
+} satisfies BetterAuthPlugin;
 
 function createAuth(db: Db, secret: string) {
   return betterAuth({
@@ -26,12 +47,13 @@ function createAuth(db: Db, secret: string) {
     session: { expiresIn: 7 * DAY_S, updateAge: DAY_S },
     // Depois da senha certa, pede o código do celular. 5 tentativas por entrada, e 10 erros seguidos
     // travam o código da conta por 15 minutos
-    plugins: [twoFactor({ issuer: "Trilha Celeste" })],
+    plugins: [twoFactor({ issuer: "Trilha Celeste" }), demoSignIn],
     user: {
       additionalFields: {
         // input: false → ninguém escolhe o próprio papel nem reativa o próprio acesso
         role: { type: "string", required: false, input: false },
         active: { type: "boolean", required: false, input: false },
+        workspaceId: { type: "string", required: false, input: false },
         phone: privateField("string"),
         birthDate: privateField("date"),
         city: privateField("string"),

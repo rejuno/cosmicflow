@@ -1,8 +1,10 @@
 /*
  * CONSULTAS DE PASSEIOS E NOITES
+ * O site público lê a cópia principal. Quando alguém reservar em uma demonstração (melhoria 19),
+ * a cópia da pessoa entra em workspaceId.
  * Cada consulta escolhe as colunas que saem: e-mail e telefone da equipe nunca são lidos aqui.
  */
-import { getDb } from "./db.ts";
+import { MAIN_WORKSPACE, workspaceDb } from "./workspaces.ts";
 
 const TOUR_COLUMNS = {
   slug: true,
@@ -13,12 +15,12 @@ const TOUR_COLUMNS = {
   place: { select: { slug: true, name: true, city: true, latitude: true, longitude: true } },
 } as const;
 
-export function findTours() {
-  return getDb().tour.findMany({ select: TOUR_COLUMNS, orderBy: { name: "asc" } });
+export function findTours(workspaceId = MAIN_WORKSPACE) {
+  return workspaceDb(workspaceId).tour.findMany({ select: TOUR_COLUMNS, orderBy: { name: "asc" } });
 }
 
-export function findTour(slug: string) {
-  return getDb().tour.findUnique({ select: TOUR_COLUMNS, where: { slug } });
+export function findTour(slug: string, workspaceId = MAIN_WORKSPACE) {
+  return workspaceDb(workspaceId).tour.findFirst({ select: TOUR_COLUMNS, where: { slug } });
 }
 
 export interface NightFilter {
@@ -31,14 +33,17 @@ export interface NightFilter {
 }
 
 // As noites abertas que ainda não começaram, já com passeio, lugar e guia, e o total
-export async function findNights({ tour, from, to, startsAfter, skip, take }: NightFilter) {
+export async function findNights(
+  { tour, from, to, startsAfter, skip, take }: NightFilter,
+  workspaceId = MAIN_WORKSPACE,
+) {
   const where = {
     status: "open" as const,
     startsAt: { gt: startsAfter },
     nightDate: { ...(from && { gte: new Date(from) }), ...(to && { lte: new Date(to) }) },
     ...(tour && { tour: { slug: tour } }),
   };
-  const db = getDb();
+  const db = workspaceDb(workspaceId);
   const [nights, total] = await Promise.all([
     db.night.findMany({
       where,

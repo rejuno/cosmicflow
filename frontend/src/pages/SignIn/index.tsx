@@ -4,6 +4,7 @@
  */
 import { useState } from "react";
 import type { FormEvent } from "react";
+import DemoButtons from "../../components/agency/DemoButtons";
 import Field from "../../components/agency/Field";
 import SiteLink from "../../components/agency/SiteLink";
 import SubmitButton from "../../components/agency/SubmitButton";
@@ -143,6 +144,11 @@ export default function SignIn() {
         )}
         <SubmitButton pending={isPending} label="Entrar" waiting="Entrando…" />
       </form>
+      <section className="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">Só quer conhecer?</h2>
+        <p>Entre sem cadastro. Os dados são inventados, e a cópia é só sua por 24 horas.</p>
+        <DemoButtons />
+      </section>
     </div>
   );
 }

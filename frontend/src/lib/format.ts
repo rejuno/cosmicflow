@@ -48,6 +48,12 @@ export const formatDatePart = (date: string, options: Intl.DateTimeFormatOptions
 export const todayInBrasilia = () =>
   new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 
+// Quando a demonstração se apaga: "em 26/12, às 0h45"
+export function formatDemoEnd(instant: string): string {
+  const date = new Date(instant).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  return `em ${formatDay(date)}, às ${formatHour(instant)}`;
+}
+
 // 20 → "20min"; 120 → "2h"; 150 → "2h30"
 export function formatDuration(minutes: number): string {
   const rest = minutes % 60;

@@ -4,8 +4,10 @@
  */
 import { isAPIError } from "better-auth/api";
 import { getAuth } from "../lib/auth.ts";
+// eslint-disable-next-line no-restricted-imports -- um e-mail é único entre todas as cópias
 import { getDb } from "../lib/db.ts";
 import { HttpError } from "../lib/errors.ts";
+import { findDemo, MAIN_WORKSPACE, workspaceDb } from "../lib/workspaces.ts";
 import type { Me, SignInBody, SignInResult, SignUpBody } from "../schemas/account.ts";
 
 export interface WithCookies<T> {
@@ -23,13 +25,14 @@ interface AuthUser {
   twoFactorEnabled?: boolean | null;
 }
 
-function toMe(user: AuthUser): Me {
+export function toMe(user: AuthUser, demoUntil: Date | null = null): Me {
   return {
     id: user.id,
     name: user.name,
     email: user.email,
     role: user.role as Me["role"],
     twoFactor: user.twoFactorEnabled === true,
+    demoUntil: demoUntil && demoUntil.toISOString(),
   };
 }
 
@@ -89,17 +92,25 @@ export async function signOut(headers: Headers): Promise<string[]> {
 }
 
 // Quem está pedindo, ou null. O papel e o acesso são lidos do banco a cada pedido
-export async function findCurrentUser(headers: Headers): Promise<WithCookies<Me | null>> {
+export async function findCurrentUser(
+  headers: Headers,
+): Promise<WithCookies<{ user: Me; workspaceId: string } | null>> {
   const { response, headers: out } = await getAuth().api.getSession({
     headers,
     returnHeaders: true,
   });
   const user = response?.user;
-  return { data: user?.active ? toMe(user) : null, cookies: out.getSetCookie() };
+  const cookies = out.getSetCookie();
+  const workspaceId = user?.workspaceId;
+  if (!user?.active || !workspaceId) return { data: null, cookies };
+  if (workspaceId === MAIN_WORKSPACE) return { data: { user: toMe(user), workspaceId }, cookies };
+  // Uma demonstração vencida pode ainda não ter sido apagada, mas já não abre
+  const demo = await findDemo(workspaceId);
+  return { data: demo && { user: toMe(user, demo.expiresAt), workspaceId }, cookies };
 }
 
-export function listTeam() {
-  return getDb().user.findMany({
+export function listTeam(workspaceId: string) {
+  return workspaceDb(workspaceId).user.findMany({
     select: { id: true, name: true, email: true, phone: true, role: true, active: true },
     where: { role: { in: ["guide", "owner"] } },
     orderBy: { name: "asc" },

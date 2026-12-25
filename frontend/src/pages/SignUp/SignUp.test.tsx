@@ -224,3 +224,39 @@ describe("Entrar e sair", () => {
     });
   });
 });
+
+describe("Demonstração", () => {
+  it("entra com um clique, e troca de papel na própria conta", async () => {
+    const asked: unknown[] = [];
+    const demo = { ...ANA, demoUntil: "2026-12-26T15:00:00.000Z" };
+    server.use(
+      http.get("*/v1/me", () => HttpResponse.json({ user: demo })),
+      http.post("*/v1/auth/demo", async ({ request }) => {
+        const { role } = (await request.json()) as { role: string };
+        asked.push(role);
+        const user = role === "owner" ? { ...demo, role, name: "Marina Lopes" } : demo;
+        return HttpResponse.json({ user });
+      }),
+    );
+    const user = open("/trilha-celeste/entrar");
+    await user.click(screen.getByRole("button", { name: "Cliente" }));
+
+    expect(await screen.findByRole("heading", { name: "Olá, Ana" })).toBeInTheDocument();
+    expect(screen.getByText(/se apaga em 26\/12, às 12h/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cliente" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Dona" }));
+    expect(await screen.findByRole("heading", { name: "Olá, Marina" })).toBeInTheDocument();
+    // Na demonstração, a dona não precisa do código do celular
+    expect(screen.queryByRole("heading", { name: "Código do celular" })).not.toBeInTheDocument();
+    expect(asked).toEqual(["customer", "owner"]);
+  });
+
+  it("explica quando não dá para abrir mais uma", async () => {
+    const error = "Há demonstrações demais abertas agora.";
+    server.use(http.post("*/v1/auth/demo", () => HttpResponse.json({ error }, { status: 429 })));
+    const user = open("/trilha-celeste/entrar");
+    await user.click(screen.getByRole("button", { name: "Guia" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(error);
+  });
+});

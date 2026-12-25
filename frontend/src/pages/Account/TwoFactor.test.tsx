@@ -8,7 +8,13 @@ import { server } from "../../test/server";
 import Account from ".";
 
 const URI = "otpauth://totp/Trilha%20Celeste:marina?secret=ABCDEFGHIJ&issuer=Trilha%20Celeste";
-const MARINA = { id: "1", name: "Marina Alves", email: "marina@exemplo.com", role: "owner" };
+const MARINA = {
+  id: "1",
+  name: "Marina Alves",
+  email: "marina@exemplo.com",
+  role: "owner",
+  demoUntil: null,
+};
 const person = (twoFactor: boolean) => HttpResponse.json({ user: { ...MARINA, twoFactor } });
 
 function open(twoFactor: boolean, role = "owner") {

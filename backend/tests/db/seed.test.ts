@@ -1,8 +1,10 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
 import { seed, seedIfEmpty } from "../../prisma/seed.ts";
 import { addMissingNights } from "../../src/lib/sampleNights.ts";
+import { MAIN_WORKSPACE } from "../../src/lib/workspaces.ts";
 import { clearDb, db } from "./testDb.ts";
 
+const slug = (slug: string) => ({ workspaceId_slug: { workspaceId: MAIN_WORKSPACE, slug } });
 const NOW = new Date("2026-12-24T01:00:00Z"); // ainda dia 23 na Chapada
 
 beforeEach(clearDb);
@@ -27,12 +29,12 @@ it("cria os três passeios, a equipe e as noites a partir de hoje na Chapada", a
 it("rodar de novo não duplica nem desfaz uma mudança", async () => {
   await seed(db, NOW);
   const nights = await db.night.count();
-  await db.tour.update({ where: { slug: "familia" }, data: { priceCents: 15000 } });
+  await db.tour.update({ where: slug("familia"), data: { priceCents: 15000 } });
 
   await seed(db, NOW);
 
   expect(await db.night.count()).toBe(nights);
-  const familia = await db.tour.findUniqueOrThrow({ where: { slug: "familia" } });
+  const familia = await db.tour.findUniqueOrThrow({ where: slug("familia") });
   expect(familia.priceCents).toBe(15000);
 });
 
@@ -74,7 +76,7 @@ it("renovar não traz de volta a noite cancelada, e usa as vagas que a dona defi
   await seed(db, NOW);
   const night = await db.night.findFirstOrThrow({ orderBy: { startsAt: "asc" } });
   await db.night.update({ where: { id: night.id }, data: { status: "cancelled" } });
-  await db.tour.update({ where: { slug: "astrofoto" }, data: { defaultSeats: 4 } });
+  await db.tour.update({ where: slug("astrofoto"), data: { defaultSeats: 4 } });
 
   await addMissingNights(db, inDays(7));
 

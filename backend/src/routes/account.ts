@@ -1,10 +1,11 @@
 import { fromNodeHeaders } from "better-auth/node";
 import { Router } from "express";
-import { signInLimits, signUpLimit } from "../middlewares/accountLimits.ts";
+import { demoLimits, signInLimits, signUpLimit } from "../middlewares/accountLimits.ts";
 import { requirePermission, requireUser, sendCookies } from "../middlewares/auth.ts";
 import { validateBody } from "../middlewares/validate.ts";
-import { signInBody, signUpBody } from "../schemas/account.ts";
+import { demoBody, signInBody, signUpBody } from "../schemas/account.ts";
 import { listTeam, signIn, signOut, signUp } from "../services/account.ts";
+import { enterDemo } from "../services/demo.ts";
 
 const router = Router();
 
@@ -22,6 +23,13 @@ router.post("/auth/sign-in", validateBody(signInBody), ...signInLimits, async (r
   res.json(data);
 });
 
+// POST /v1/auth/demo → entra em uma cópia particular, como cliente, guia ou dona
+router.post("/auth/demo", ...demoLimits, validateBody(demoBody), async (req, res) => {
+  const { data, cookies } = await enterDemo(res.locals.body, fromNodeHeaders(req.headers));
+  sendCookies(res, cookies);
+  res.json({ user: data });
+});
+
 // POST /v1/auth/sign-out → sai. Sem login, também responde certo: o resultado é o mesmo
 router.post("/auth/sign-out", async (req, res) => {
   sendCookies(res, await signOut(fromNodeHeaders(req.headers)));
@@ -35,7 +43,7 @@ router.get("/me", requireUser, (_req, res) => {
 
 // GET /v1/team → a equipe, com contato. Só para a dona
 router.get("/team", ...requirePermission("team:manage"), async (_req, res) => {
-  res.json({ data: await listTeam() });
+  res.json({ data: await listTeam(res.locals.workspaceId) });
 });
 
 export default router;

@@ -82,6 +82,10 @@ export const removeTwoFactorBody = z.object({ password: currentPassword, code })
 
 export const role = z.enum(["customer", "guide", "owner"]);
 
+export const demoBody = z.object({
+  role: z.enum(["customer", "guide", "owner"], { error: "Escolha cliente, guia ou dona" }),
+});
+
 export const me = z.object({
   user: z.object({
     id: z.uuid(),
@@ -89,6 +93,10 @@ export const me = z.object({
     email: z.string(),
     role,
     twoFactor: z.boolean().describe("O código do celular está ativo"),
+    demoUntil: z.iso
+      .datetime()
+      .nullable()
+      .describe("Quando a cópia de demonstração se apaga. null em uma conta de verdade"),
   }),
 });
 
@@ -116,6 +124,7 @@ export const team = z.object({
 export type SignUpBody = z.infer<typeof signUpBody>;
 export type SignInBody = z.infer<typeof signInBody>;
 export type RemoveTwoFactorBody = z.infer<typeof removeTwoFactorBody>;
+export type DemoBody = z.infer<typeof demoBody>;
 export type SignInResult = z.infer<typeof signInResult>;
 export type TwoFactorSetup = z.infer<typeof twoFactorSetup>;
 export type Me = z.infer<typeof me>["user"];

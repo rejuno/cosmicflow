@@ -9,7 +9,9 @@ try {
 // Primeira visita à Trilha Celeste: liga a abertura (components/agency/Intro.tsx) antes de a página
 // aparecer. Nas próximas visitas, ela não aparece mais.
 try {
-  if (location.pathname.startsWith("/trilha-celeste") && !localStorage.getItem("trilha-intro")) {
+  // Entrar e criar conta não têm a abertura: ela apareceria depois, no meio do caminho
+  const hasIntro = /^\/trilha-celeste(?!\/(entrar|criar-conta))/.test(location.pathname);
+  if (hasIntro && !localStorage.getItem("trilha-intro")) {
     localStorage.setItem("trilha-intro", "seen");
     document.documentElement.classList.add("first-visit");
   }

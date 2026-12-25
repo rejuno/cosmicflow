@@ -68,3 +68,13 @@
     600 17px/1.5 ui-monospace,
     monospace;
 }
+.trilha .account__demo {
+  width: min(620px, 100%);
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--indigo);
+}
+.trilha .account__demo .demo__roles .btn {
+  margin-top: 0;
+}

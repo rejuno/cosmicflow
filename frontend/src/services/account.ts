@@ -50,6 +50,10 @@ export async function signIn(data: { email: string; password: string }): Promise
   return ((await response.json()) as { user?: Person }).user ?? null;
 }
 
+// Uma cópia particular dos dados de exemplo. Pedir de novo com outro papel continua na mesma
+export const enterDemo = async (role: Person["role"]) =>
+  readPerson(await send("/v1/auth/demo", { role }));
+
 // Depois de signIn: 6 números do aplicativo ou um código reserva
 export const verifyCode = async (code: string) =>
   readPerson(await send("/v1/auth/two-factor/verify", { code }));
