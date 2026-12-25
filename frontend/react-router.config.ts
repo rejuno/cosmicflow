@@ -8,7 +8,7 @@ export default {
   // Sem servidor próprio: a publicação gera arquivos prontos, e a Vercel só entrega
   ssr: false,
   // Páginas geradas na publicação. Endereço novo do site público entra aqui
-  prerender: ["/"],
+  prerender: ["/", "/trilha-celeste"],
   async buildEnd({ reactRouterConfig }) {
     await prepareStaticPages(path.join(reactRouterConfig.buildDirectory, "client"));
   },

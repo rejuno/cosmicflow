@@ -34,3 +34,36 @@ export type Astronaut = {
 export type SkyChart = {
   imageUrl: string | null;
 };
+
+/* TRILHA CELESTE (/v1). O contrato completo está em docs/api.md */
+
+export type SkyLevel = "good" | "fair" | "poor";
+
+// GET /v1/sky-score. Sem nota quando o céu não escurece de verdade: "reason" diz por quê
+export type SkyScore =
+  | {
+      date: string;
+      score: number;
+      level: SkyLevel;
+      cloudCover: number;
+      moonIllumination: number;
+      darkStart: string;
+    }
+  | { date: string; score: null; reason: string };
+
+// GET /v1/tours
+export type Tour = {
+  slug: string;
+  name: string;
+  summary: string;
+  priceCents: number;
+};
+
+// GET /v1/nights
+export type Night = {
+  id: string;
+  date: string;
+  startsAt: string;
+  guide: { name: string };
+  tour: { slug: string; name: string };
+};

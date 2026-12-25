@@ -14,11 +14,22 @@ export default {
         secondary: "#F4F4F4",
         dark: "#C6D5F2",
         light: "#A8DCEC",
+        // Trilha Celeste: os valores ficam em src/styles/agency.css
+        night: "var(--night)",
+        indigo: "var(--indigo)",
+        plum: "var(--plum)",
+        line: "var(--line)",
+        pink: "var(--pink)",
+        star: "var(--star)",
+        lilac: "var(--lilac)",
       },
     },
     fontFamily: {
       cinzel: ["Cinzel", "serif"],
       sora: ["Cormorant", "sans-serif"],
+      // Trilha Celeste
+      display: "var(--serif)",
+      body: "var(--sans)",
     },
   },
   plugins: [],

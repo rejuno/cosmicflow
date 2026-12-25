@@ -20,7 +20,7 @@ function visitar(endereco: string) {
 
 describe("Rotas", () => {
   // O mapa de verdade só aponta arquivos. Aqui conferimos que ele monta o que o teste abre
-  it("o mapa põe o início e a 404 dentro da moldura", () => {
+  it("cada página fica dentro da moldura da sua parte do site", () => {
     expect(routes).toMatchObject([
       {
         file: "layouts/RootLayout.tsx",
@@ -28,6 +28,10 @@ describe("Rotas", () => {
           { index: true, file: "Dashboard.tsx" },
           { path: "*", file: "pages/NotFound/index.tsx" },
         ],
+      },
+      {
+        file: "layouts/AgencyLayout.tsx",
+        children: [{ path: "trilha-celeste", file: "pages/Home/index.tsx" }],
       },
     ]);
   });

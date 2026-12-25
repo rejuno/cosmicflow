@@ -23,7 +23,10 @@ export default defineConfig([
       // Um arquivo de rota exporta a página e também o que o React Router lê dela
       "react-refresh/only-export-components": [
         "error",
-        { allowConstantExport: true, allowExportNames: ["meta", "links", "clientLoader"] },
+        {
+          allowConstantExport: true,
+          allowExportNames: ["meta", "links", "handle", "clientLoader"],
+        },
       ],
     },
   },

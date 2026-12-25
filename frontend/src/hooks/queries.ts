@@ -3,8 +3,17 @@
  * Cada um diz QUAL dado quer (a chave) e COMO buscar (a função do services/).
  * O TanStack Query cuida do resto: cache, carregando, erro e nova tentativa.
  */
-import { useQuery } from "@tanstack/react-query";
-import { getApod, getAstronaut, getMoon, getSkyChart } from "../services/api";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { addDays } from "../lib/format";
+import {
+  getApod,
+  getAstronaut,
+  getMoon,
+  getNextNights,
+  getSkyChart,
+  getSkyScore,
+  getTours,
+} from "../services/api";
 import type { Language } from "../services/types";
 
 // APOD de hoje (sem date) ou de um dia do calendário.
@@ -34,4 +43,35 @@ export function useSkyChartQuery(coords: { lat: number; lon: number } | null) {
     queryFn: () => getSkyChart(coords!.lat, coords!.lon),
     enabled: coords !== null,
   });
+}
+
+/* TRILHA CELESTE */
+
+type Place = { latitude: number; longitude: number };
+
+const skyScoreQuery = ({ latitude, longitude }: Place, date?: string) => ({
+  queryKey: ["sky-score", latitude, longitude, date ?? "today"],
+  queryFn: () => getSkyScore(latitude, longitude, date),
+  staleTime: 30 * 60 * 1000, // a previsão muda poucas vezes por dia
+});
+
+export function useSkyScoreQuery(place: Place) {
+  return useQuery(skyScoreQuery(place));
+}
+
+// As noites depois de hoje. Só busca quando a pessoa abre o painel (today chega preenchido)
+export function useNextSkyScores(place: Place, today: string | undefined, nights: number) {
+  return useQueries({
+    queries: today
+      ? Array.from({ length: nights }, (_, i) => skyScoreQuery(place, addDays(today, i + 1)))
+      : [],
+  });
+}
+
+export function useToursQuery() {
+  return useQuery({ queryKey: ["tours"], queryFn: getTours });
+}
+
+export function useNextNightsQuery() {
+  return useQuery({ queryKey: ["nights"], queryFn: getNextNights });
 }

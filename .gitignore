@@ -31,3 +31,7 @@ dist-ssr
 skills-lock.json
 # Tipos gerados pelo React Router
 .react-router/
+
+# Fotos do Freepik: aparecem no site, com crédito, mas a licença não deixa distribuir aqui.
+# frontend/scripts/licensed-photos.ts baixa cada uma
+frontend/public/agency/licensed/
