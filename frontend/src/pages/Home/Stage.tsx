@@ -1,6 +1,6 @@
 /* Os dois títulos grandes. scenes/clouds.ts troca um pelo outro atrás das nuvens. */
 import Film from "./Film";
-import RisingWords from "./RisingWords";
+import RisingWords from "../../components/agency/RisingWords";
 import SkyScoreTab from "./SkyScoreTab";
 
 function Ridges() {

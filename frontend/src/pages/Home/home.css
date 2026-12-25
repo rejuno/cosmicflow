@@ -1,25 +1,4 @@
 /* Página Início da Trilha Celeste: as cenas e as seções, no layout aprovado no protótipo. */
-.trilha .giant-title {
-  font-size: clamp(48px, 7vw, 108px);
-  line-height: 0.95;
-  letter-spacing: -0.025em;
-}
-.trilha .giant-title em {
-  font-style: italic;
-  font-weight: 500;
-  color: var(--pink);
-}
-.trilha .giant-title .word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
-}
-.trilha .giant-title .word > span {
-  display: inline-block;
-}
-
 /* ---------- página inicial: palco com a transição de nuvens ---------- */
 .trilha .stage {
   position: relative;
@@ -112,12 +91,6 @@
 .trilha .header--stage .menu a[aria-current="page"],
 .trilha .header--stage .menu a:hover {
   background: rgba(14, 11, 31, 0.45);
-}
-@media (min-width: 900px) {
-  .trilha .menu,
-  .trilha .menu {
-    justify-content: flex-end;
-  }
 }
 @media (max-width: 899px) {
   .trilha .header--stage[data-open="true"] {
@@ -553,9 +526,6 @@
 }
 
 /* ---------- depoimentos, galeria, chamada final ---------- */
-.trilha .section-title {
-  font-size: clamp(34px, 4.6vw, 60px);
-}
 .trilha .quotes {
   padding-block: 96px;
   overflow: hidden;
@@ -1230,38 +1200,4 @@
   .trilha .score-panel {
     top: 50svh;
   }
-}
-/* cada palavra do título sobe de dentro da sua janela, uma depois da outra */
-.trilha .word > span {
-  animation: word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(0.15s + var(--i) * 70ms);
-}
-@keyframes word-up {
-  from {
-    transform: translateY(110%);
-  }
-}
-.trilha .step-0 {
-  --i: 0;
-}
-.trilha .step-1 {
-  --i: 1;
-}
-.trilha .step-2 {
-  --i: 2;
-}
-.trilha .step-3 {
-  --i: 3;
-}
-.trilha .step-4 {
-  --i: 4;
-}
-.trilha .step-5 {
-  --i: 5;
-}
-.trilha .step-6 {
-  --i: 6;
-}
-.trilha .step-7 {
-  --i: 7;
 }

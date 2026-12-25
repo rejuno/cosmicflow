@@ -30,3 +30,20 @@ export function addDays(date: string, days: number): string {
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 export const formatWeekday = (date: string) => WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
+
+// "20:30" como se fala: "20h30". Hora cheia fica só "21h"
+export const formatHour = (instant: string) =>
+  formatTime(instant).replace(":", "h").replace("h00", "h");
+
+// "2026-12-26" → "26", "dez" ou "sáb". O meio-dia em UTC evita que o fuso troque o dia
+export const formatDatePart = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(`${date}T12:00:00Z`)
+    .toLocaleDateString("pt-BR", { ...options, timeZone: "UTC" })
+    .replace(".", "");
+
+// A data de hoje na Chapada, no formato da API
+export const todayInBrasilia = () =>
+  new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+
+export const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;

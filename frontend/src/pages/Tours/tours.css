@@ -1,0 +1,859 @@
+/* Página Passeios da Trilha Celeste, no layout aprovado no protótipo. */
+.trilha .price {
+  font: 700 34px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .score {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.trilha .score i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.trilha .score b {
+  font: 700 24px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .score--good {
+  color: var(--good);
+}
+.trilha .score--fair {
+  color: var(--fair);
+}
+.trilha .score--poor {
+  color: var(--poor);
+}
+
+/* ---------- topo: a foto se mistura com o céu do site ---------- */
+.trilha .tours-hero {
+  position: relative;
+  min-height: min(860px, calc(100svh - var(--header)));
+  display: grid;
+  align-items: end;
+  padding: 150px 0 72px;
+  overflow: hidden;
+}
+.trilha .tours-hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.trilha .tours-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    80deg,
+    rgba(14, 11, 31, 0.82),
+    rgba(14, 11, 31, 0.3) 60%,
+    transparent
+  );
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.trilha .tours-hero .wrap {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 24px;
+}
+.trilha .tours-hero .giant-title {
+  max-width: 9.5em;
+  text-wrap: balance;
+  font-size: clamp(48px, 6.6vw, 100px);
+}
+.trilha .tours-hero__text {
+  font-size: 19px;
+  max-width: 46ch;
+}
+.trilha .tour-search {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 16px;
+  align-items: end;
+  padding: 20px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--indigo) 86%, transparent);
+  backdrop-filter: blur(14px);
+}
+.trilha .tour-search .btn {
+  min-height: 48px;
+  padding-inline: 28px;
+}
+
+/* ---------- os três passeios ---------- */
+.trilha .tour-cards {
+  padding-block: 110px 90px;
+}
+.trilha .tour-cards__list {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.trilha .tour-cards__credit {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--lilac);
+}
+.trilha .tour-card {
+  display: grid;
+}
+.trilha .tour-card > a {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  text-decoration: none;
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--indigo) 84%, transparent);
+  transition: border-color 0.3s ease;
+}
+.trilha .tour-card > a:hover {
+  color: var(--star);
+  border-color: color-mix(in oklab, var(--pink) 60%, transparent);
+}
+.trilha .tour-card__photo {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: var(--indigo);
+}
+.trilha .tour-card__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    opacity 0.7s ease,
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .tour-card__photo img + img {
+  opacity: 0;
+  transform: scale(1.06);
+}
+.trilha .tour-card > a:is(:hover, :focus-visible) .tour-card__photo img + img {
+  opacity: 1;
+  transform: none;
+}
+.trilha .tour-card__place {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(14, 11, 31, 0.78);
+}
+.trilha .tour-card__body {
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+  grid-template-rows: auto auto 1fr auto;
+}
+.trilha .tour-card h3 {
+  font-size: 30px;
+  text-wrap: balance;
+}
+.trilha .tour-card__body > p {
+  color: #cfc5de;
+}
+.trilha .tour-card dl {
+  display: grid;
+  align-content: end;
+  font-size: 14px;
+}
+.trilha .tour-card dl div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.trilha .tour-card dt {
+  color: var(--lilac);
+}
+.trilha .tour-card dd {
+  font-weight: 500;
+}
+.trilha .tour-card__end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.trilha .tour-card__end p {
+  display: grid;
+  gap: 4px;
+}
+.trilha .tour-card__end p > span {
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .tour-card > a:hover .btn {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--pink-ink);
+}
+
+/* ---------- próximas saídas ---------- */
+.trilha .departures {
+  padding-block: 70px 110px;
+  scroll-margin-top: 60px;
+}
+.trilha .departures__list {
+  margin-top: 32px;
+}
+.trilha .departures__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 8px;
+  margin-bottom: 18px;
+  min-height: 50px;
+}
+.trilha .departures__clear {
+  font: 600 15px/1 var(--sans);
+  color: var(--pink);
+  padding: 12px 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.trilha .departures__order {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--indigo) 70%, transparent);
+}
+.trilha .departures__order button {
+  font: 600 14px/1 var(--sans);
+  color: var(--lilac);
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 0 16px;
+}
+.trilha .departures__order button:hover {
+  color: var(--star);
+}
+.trilha .departures__order button[aria-pressed="true"] {
+  color: var(--star);
+  background: color-mix(in oklab, var(--star) 15%, transparent);
+}
+.trilha .departures__empty {
+  padding: 32px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.trilha .departures__more {
+  margin-top: 28px;
+}
+.trilha .departure {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1.5fr) minmax(0, 1.15fr) 104px auto;
+  gap: 24px;
+  align-items: center;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.trilha .departure:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.trilha .departure__day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trilha .departure__day b {
+  font: 600 54px/0.9 var(--serif);
+  font-variant-numeric: lining-nums;
+  min-width: 1.02em;
+}
+.trilha .departure__day span {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--lilac);
+}
+.trilha .departure h3 {
+  font-size: 25px;
+}
+.trilha .departure h3 a {
+  text-decoration: none;
+}
+.trilha .departure h3 a:hover {
+  color: var(--pink);
+}
+.trilha .departure__tour p {
+  font-size: 15px;
+  color: var(--lilac);
+  margin-top: 4px;
+}
+.trilha .departure__sky {
+  display: grid;
+  gap: 5px;
+}
+.trilha .departure__no-score {
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--lilac);
+}
+.trilha .departure__moon {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .departure__moon b {
+  color: var(--pink);
+}
+.trilha .departure__price {
+  display: grid;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .departure__price b {
+  font: 700 25px/1.2 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--star);
+}
+.trilha .departure__price .departure__few {
+  color: var(--fair);
+  font-weight: 600;
+}
+/* o lugar das linhas, enquanto o servidor não responde */
+.trilha .departure--waiting {
+  grid-template-columns: 92px minmax(0, 1fr) 104px;
+  min-height: 100px;
+}
+.trilha .departure--waiting i {
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--star) 9%, transparent);
+  animation: waiting 1.6s ease-in-out infinite alternate;
+}
+.trilha .departure--waiting i:nth-child(2) {
+  max-width: 320px;
+}
+@keyframes waiting {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* ---------- o que inclui ---------- */
+.trilha .included {
+  padding-block: 100px;
+  background: linear-gradient(
+    transparent,
+    rgba(14, 11, 31, 0.55) 25%,
+    rgba(14, 11, 31, 0.55) 75%,
+    transparent
+  );
+}
+.trilha .included__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: center;
+}
+.trilha .included .section-title {
+  text-wrap: balance;
+}
+.trilha .included img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+.trilha .included figcaption {
+  font-size: 13px;
+  color: var(--lilac);
+  margin-top: 10px;
+}
+.trilha .included__items {
+  margin-top: 34px;
+  display: grid;
+  gap: 18px;
+  font-size: 18px;
+}
+.trilha .included__items li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.trilha .included__items svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trilha .included__not {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: #cfc5de;
+}
+
+/* ---------- da reserva até a noite: quatro estrelas ligadas ---------- */
+.trilha .booking-steps {
+  padding-block: 90px 130px;
+}
+.trilha .booking-steps ol {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+.trilha .booking-steps li {
+  position: relative;
+  padding-top: 44px;
+}
+.trilha .booking-steps li:nth-child(even) {
+  translate: 0 28px;
+}
+.trilha .booking-steps i {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 7px rgba(244, 166, 160, 0.16),
+    0 0 26px 6px rgba(244, 166, 160, 0.5);
+}
+.trilha .booking-steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 24px;
+  width: calc(100% - 4px);
+  height: 1px;
+  background: color-mix(in oklab, var(--pink) 55%, transparent);
+  transform-origin: 0 50%;
+  rotate: 5.5deg;
+}
+.trilha .booking-steps li:nth-child(even):not(:last-child)::before {
+  rotate: -5.5deg;
+}
+.trilha .booking-steps h3 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.trilha .booking-steps p {
+  color: #cfc5de;
+  max-width: 30ch;
+}
+
+/* ---------- destinos em tela cheia ---------- */
+.trilha .places {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  overflow: hidden;
+  isolation: isolate;
+}
+.trilha .places__photos,
+.trilha .places__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.trilha .places__photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.trilha .places__photos img.active {
+  opacity: 1;
+  animation: place-photo 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes place-photo {
+  from {
+    transform: scale(1.14);
+  }
+}
+.trilha .places__veil {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(14, 11, 31, 0.94) 0%,
+      rgba(14, 11, 31, 0.6) 48%,
+      rgba(14, 11, 31, 0.25) 100%
+    ),
+    linear-gradient(0deg, rgba(14, 11, 31, 0.92), transparent 50%);
+}
+.trilha .places__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 32px 56px;
+  padding-block: 112px 56px;
+}
+.trilha .places__names {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  align-self: start;
+  justify-items: start;
+}
+.trilha .places__names button {
+  padding: 4px 0;
+  opacity: 0.8;
+  text-align: left;
+  font: 600 clamp(30px, 4.2vw, 60px) / 1.05 var(--serif);
+  letter-spacing: -0.02em;
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .places__names button:hover {
+  opacity: 1;
+  transform: translateX(10px);
+}
+.trilha .places__names button[aria-current="true"] {
+  opacity: 1;
+  color: var(--pink);
+  font-size: clamp(48px, 7.6vw, 116px);
+  line-height: 0.95;
+  transform: none;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+}
+.trilha .places__names .letter {
+  display: inline-block;
+  white-space: pre;
+  animation: place-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i) * 35ms);
+}
+@keyframes place-letter {
+  from {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+}
+.trilha .places__text {
+  display: grid;
+  gap: 22px;
+  align-content: end;
+}
+.trilha .places__text > p {
+  font-size: 18px;
+  max-width: 46ch;
+}
+.trilha .places__text > p,
+.trilha .places__text dl > div {
+  animation: place-text 0.6s 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes place-text {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.trilha .places__text dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+}
+.trilha .places__text dt {
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .places__text dd {
+  font: 600 26px/1.2 var(--serif);
+}
+.trilha .places__side {
+  display: grid;
+  gap: 16px;
+  align-content: end;
+  justify-items: end;
+}
+.trilha .places__arrows {
+  display: flex;
+  gap: 8px;
+}
+.trilha .places__arrows .btn {
+  background: rgba(14, 11, 31, 0.6);
+  border-color: color-mix(in oklab, var(--star) 40%, transparent);
+}
+.trilha .places__text .btn:not(.btn--primary) {
+  border-color: color-mix(in oklab, var(--star) 40%, transparent);
+  background: rgba(14, 11, 31, 0.4);
+}
+.trilha .places__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+}
+.trilha .places__cards button {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in oklab, var(--star) 24%, transparent);
+  background: var(--indigo);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+.trilha .places__cards img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .places__cards button::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgba(14, 11, 31, 0.92));
+}
+.trilha .places__cards span {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  right: 8px;
+  bottom: 10px;
+  text-align: left;
+  font: 600 18px/1.1 var(--serif);
+}
+.trilha .places__cards button:hover img {
+  transform: scale(1.08);
+}
+.trilha .places__cards button.active {
+  border-color: var(--pink);
+  transform: translateY(-12px);
+}
+.trilha .places__credit {
+  font-size: 13px;
+  color: var(--lilac);
+}
+
+/* ---------- grupo fechado ---------- */
+.trilha .group-call {
+  position: relative;
+  min-height: 78svh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  background: var(--night);
+}
+.trilha .group-call > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 60%;
+}
+.trilha .group-call::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(14, 11, 31, 0.93),
+      rgba(14, 11, 31, 0.66) 45%,
+      rgba(14, 11, 31, 0.1)
+    ),
+    linear-gradient(var(--night), transparent 22%);
+}
+.trilha .group-call .wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  padding-block: 90px;
+}
+.trilha .group-call h2 {
+  max-width: 9em;
+  text-wrap: balance;
+}
+.trilha .group-call p {
+  font-size: 18px;
+  max-width: 42ch;
+}
+
+@media (max-width: 1099px) {
+  .trilha .tour-cards__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .tour-card > a {
+    grid-template: auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .trilha .tour-card__photo {
+    aspect-ratio: auto;
+    min-height: 320px;
+  }
+  .trilha .departure:not(.departure--waiting) {
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    gap: 14px 24px;
+  }
+  .trilha .departure__sky {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .trilha .departure__price {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  .trilha .departure .btn {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .trilha .departure--waiting {
+    min-height: 145px;
+  }
+}
+@media (max-width: 899px) {
+  .trilha .tour-search {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trilha .included__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+  .trilha .booking-steps ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 36px;
+  }
+  .trilha .booking-steps li {
+    padding: 0 0 34px 40px;
+  }
+  .trilha .booking-steps li:nth-child(even) {
+    translate: none;
+  }
+  .trilha .booking-steps i {
+    top: 10px;
+    left: 7px;
+  }
+  .trilha .booking-steps li:nth-child(n):not(:last-child)::before {
+    top: 30px;
+    bottom: -4px;
+    left: 12px;
+    width: 1px;
+    height: auto;
+    rotate: none;
+  }
+  .trilha .places__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: end;
+    padding-block: 80px 40px;
+  }
+  .trilha .places__side {
+    justify-items: start;
+  }
+  .trilha .places__veil {
+    background: rgba(14, 11, 31, 0.66);
+  }
+}
+@media (max-width: 639px) {
+  .trilha .tours-hero {
+    padding: 110px 0 40px;
+  }
+  .trilha .tours-hero__photo {
+    object-position: 44% 60%;
+  }
+  .trilha .tour-search {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+  .trilha .tour-cards {
+    padding-block: 64px 48px;
+  }
+  .trilha .tour-card > a {
+    grid-template: auto 1fr / minmax(0, 1fr);
+  }
+  .trilha .tour-card__photo {
+    aspect-ratio: 3 / 2;
+    min-height: 0;
+  }
+  .trilha .departures {
+    padding-block: 48px 64px;
+  }
+  .trilha .departures__order {
+    width: 100%;
+  }
+  .trilha .departures__order button {
+    flex: 1;
+    padding: 0 8px;
+  }
+  .trilha .departure:not(.departure--waiting) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 16px;
+  }
+  .trilha .departure__day {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .trilha .departure__price {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .trilha .departure__tour {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .trilha .departure__sky {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .trilha .departure .btn {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .trilha .departure--waiting {
+    min-height: 214px;
+  }
+  .trilha .included {
+    padding-block: 64px;
+  }
+  .trilha .booking-steps {
+    padding-block: 56px 64px;
+  }
+}
