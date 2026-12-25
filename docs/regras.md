@@ -76,6 +76,7 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o cliente mudou o contato de emergência, **então** ele muda em todas as viagens dessa pessoa.
 - **Dado** que a reserva foi cancelada ou o passeio já começou, **quando** o cliente tenta mudar quem vai, **então** o sistema recusa.
 - **Dado** que o cliente marcou o que já separou para levar, **quando** volta no mesmo navegador, **então** as marcas continuam lá. Essa lista não vai para o servidor.
+- **Dado** que alguém abre o perfil de um guia, **então** vê só as próximas noites dele que ainda têm vaga.
 
 ## 8. Criar conta
 - **Dado** que há três campos errados, **quando** a pessoa envia o cadastro, **então** os três erros aparecem juntos, cada um no seu campo.

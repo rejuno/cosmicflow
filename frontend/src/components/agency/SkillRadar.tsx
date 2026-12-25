@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { SKILLS } from "../../content/guides";
 import { clamp, everyFrame, prefersReducedMotion } from "../../scenes/motion";
+import "./guide-art.css";
 
 const [CENTER_X, CENTER_Y, RADIUS] = [150, 112, 78];
 

@@ -1,0 +1,71 @@
+/* A cor, a constelação e o gráfico de cada guia. Usados na página inicial e no perfil */
+.trilha .guide--serpent {
+  --color: #15103a;
+  background: linear-gradient(170deg, #241c5c, #15103a);
+}
+.trilha .guide--pegasus {
+  --color: #4a1d40;
+  background: linear-gradient(170deg, #8c3f5c, #4a1d40);
+}
+.trilha .guide--centaur {
+  --color: #2a1a48;
+  background: linear-gradient(170deg, #5a3a72, #2a1a48);
+}
+.trilha .constellation {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: min(460px, 115%);
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease;
+  pointer-events: none;
+}
+.trilha .constellation polyline {
+  fill: none;
+  stroke: var(--star);
+  stroke-width: 0.35;
+  opacity: 0.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.trilha .constellation circle {
+  fill: var(--star);
+}
+.trilha .constellation .constellation__halo {
+  opacity: 0.16;
+}
+.trilha .radar {
+  display: block;
+  width: 100%;
+  max-height: 264px;
+}
+.trilha .radar__ring,
+.trilha .radar__axis {
+  fill: none;
+  stroke: var(--star);
+  stroke-width: 0.7;
+  opacity: 0.24;
+}
+.trilha .radar__shape {
+  fill: rgba(244, 166, 160, 0.42);
+  stroke: var(--pink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.trilha .radar__dot {
+  fill: var(--star);
+}
+.trilha .radar__name {
+  font: 500 12px var(--sans);
+  fill: var(--star);
+}
+.trilha .radar__name tspan {
+  font-weight: 700;
+}
+.trilha .radar__name--best {
+  fill: var(--pink);
+  font-weight: 700;
+}

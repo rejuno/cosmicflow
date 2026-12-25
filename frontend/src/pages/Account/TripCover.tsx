@@ -2,9 +2,10 @@
 import type { ReactNode } from "react";
 import { LineIcon } from "../../components/agency/icons";
 import Photo from "../../components/agency/Photo";
-import { GUIDES } from "../../content/guides";
+import { findGuide } from "../../content/guides";
 import { photoUrl } from "../../content/photos";
 import { TOURS } from "../../content/tours";
+import { useGuideProfile } from "../../hooks/useGuideProfile";
 import { countdown, STATUS_NAMES } from "../../lib/bookings";
 import {
   formatHour,
@@ -20,7 +21,8 @@ type Props = { booking: Booking; heading: "h1" | "h2"; children: ReactNode };
 export default function TripCover({ booking, heading: Heading, children }: Props) {
   const { night, people, status, totalCents } = booking;
   const tour = TOURS.find(({ slug }) => slug === night.tour.slug);
-  const guide = GUIDES.find(({ name }) => name === night.guide.name);
+  const guide = findGuide(night.guide.name);
+  const profile = useGuideProfile(guide);
   const left = status === "cancelled" ? null : countdown(night.date, todayInBrasilia());
 
   return (
@@ -37,12 +39,27 @@ export default function TripCover({ booking, heading: Heading, children }: Props
         </p>
       </div>
       <div className="cover__foot">
-        <p className="cover__guide">
-          {guide && <Photo src={photoUrl(guide.face, "mini")} alt="" />}
-          <span>
-            Com <b>{night.guide.name}</b>
-          </span>
-        </p>
+        {guide ? (
+          <button
+            type="button"
+            className="cover__guide"
+            aria-label={`Com ${guide.name}: ver perfil`}
+            {...profile.hover}
+            onClick={profile.open}
+          >
+            <Photo src={photoUrl(guide.face, "mini")} alt="" />
+            <span>
+              Com <b>{guide.name}</b>
+            </span>
+          </button>
+        ) : (
+          <p className="cover__guide">
+            <span>
+              Com <b>{night.guide.name}</b>
+            </span>
+          </p>
+        )}
+        {profile.element}
         <ul className="cover__facts">
           <li>
             <LineIcon name="date" />

@@ -7,12 +7,14 @@ import { CheckIcon } from "../../components/agency/icons";
 import Photo from "../../components/agency/Photo";
 import Schedule from "../../components/agency/Schedule";
 import SiteLink from "../../components/agency/SiteLink";
-import { GUIDES } from "../../content/guides";
+import { findGuide } from "../../content/guides";
+import { INCLUDED } from "../../content/included";
 import { LINKS } from "../../content/links";
 import { photoUrl } from "../../content/photos";
 import { TOURS, type TourContent } from "../../content/tours";
 import { useBookingQuery, useCancelBooking } from "../../hooks/bookings";
 import { useAccount } from "../../hooks/useAccount";
+import { useGuideProfile } from "../../hooks/useGuideProfile";
 import { bookingCode } from "../../lib/bookings";
 import { calendarFile, downloadCalendarFile } from "../../lib/calendarFile";
 import {
@@ -43,16 +45,10 @@ export const meta = () =>
 
 type Part = "roteiro" | "preparar" | "ceu" | "reserva";
 
-const INCLUDED = [
-  "Guia a noite toda",
-  "Telescópio de 10 polegadas",
-  "Chá e café quentes",
-  "Foto do grupo sob as estrelas",
-];
-
 function Plan({ booking, tour }: { booking: BookingDetail; tour: TourContent }) {
   const { night } = booking;
-  const guide = GUIDES.find(({ name }) => name === night.guide.name);
+  const guide = findGuide(night.guide.name);
+  const profile = useGuideProfile(guide);
   const map = `https://www.google.com/maps/search/?${new URLSearchParams({
     api: "1",
     query: `${tour.meeting.place}, ${night.place.city}`,
@@ -69,12 +65,16 @@ function Plan({ booking, tour }: { booking: BookingDetail; tour: TourContent }) 
           <section className="panel" aria-labelledby="guide-title">
             <h2 id="guide-title">Quem guia você</h2>
             <div className="trip-guide">
-              <Photo src={photoUrl(guide.face, "mini")} alt="" />
+              <Photo {...profile.hover} src={photoUrl(guide.face, "mini")} alt="" />
               <div>
                 <h3>{guide.name}</h3>
                 <p>{guide.about}</p>
+                <button type="button" className="link" {...profile.hover} onClick={profile.open}>
+                  Ver perfil completo
+                </button>
               </div>
             </div>
+            {profile.element}
           </section>
         )}
         <section className="panel" aria-labelledby="meeting-title">
@@ -91,10 +91,10 @@ function Plan({ booking, tour }: { booking: BookingDetail; tour: TourContent }) 
         <section className="panel" aria-labelledby="included-title">
           <h2 id="included-title">O que está incluído</h2>
           <ul className="trip-included">
-            {INCLUDED.map((item) => (
-              <li key={item}>
+            {INCLUDED.map(({ label }) => (
+              <li key={label}>
                 <CheckIcon />
-                {item}
+                {label}
               </li>
             ))}
           </ul>
