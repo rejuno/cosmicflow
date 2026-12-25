@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import Footer from "../../components/agency/Footer";
+import TourCards from "../../components/agency/TourCards";
 import { EVERYTHING, firstView } from "../../lib/departures";
 import { agencyMeta } from "../../lib/meta";
 import { prefersReducedMotion } from "../../scenes/motion";
@@ -14,7 +15,6 @@ import Hero from "./Hero";
 import Included from "./Included";
 import Places from "./Places";
 import Steps from "./Steps";
-import TourCards from "./TourCards";
 import "./tours.css";
 
 export const meta = () =>
@@ -44,7 +44,13 @@ export default function Tours() {
           });
         }}
       />
-      <TourCards />
+      <TourCards
+        title={
+          <>
+            Três jeitos de <em>ver o céu</em>
+          </>
+        }
+      />
       <Departures
         ref={departures}
         view={view}

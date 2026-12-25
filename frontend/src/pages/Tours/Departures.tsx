@@ -56,7 +56,6 @@ type DepartureProps = { night: Night; people: number; place?: string; best: bool
 function Departure({ night, people, place, best }: DepartureProps) {
   const { date, startsAt, seats, tour, sky } = night;
   const phase = moonPhase(date);
-  const to = LINKS.tour(tour.slug);
   const longDate = formatDatePart(date, { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -71,7 +70,7 @@ function Departure({ night, people, place, best }: DepartureProps) {
       </p>
       <div className="departure__tour">
         <h3>
-          <SiteLink to={to}>{tour.name}</SiteLink>
+          <SiteLink to={LINKS.tour(tour.slug)}>{tour.name}</SiteLink>
         </h3>
         <p>
           {formatHour(startsAt)}
@@ -93,7 +92,7 @@ function Departure({ night, people, place, best }: DepartureProps) {
         </span>
       </p>
       <SiteLink
-        to={to}
+        to={LINKS.chooseNight(tour.slug, date, people)}
         className="btn btn--primary"
         aria-label={`Reservar ${tour.name}, ${longDate}`}
       >

@@ -13,6 +13,7 @@ type Line = [x: number, y: number][];
 
 export type Guide = {
   id: string;
+  face: string;
   name: string; // igual ao do banco: é por ele que achamos a próxima saída
   title: string;
   style: string;
@@ -29,6 +30,7 @@ type Photo = { file: string; width: number; height: number };
 export const GUIDES: Guide[] = [
   {
     id: "caio",
+    face: "rosto-caio",
     name: "Caio Reis",
     title: "Serpente do Espaço",
     style: "O engraçado que se perde",
@@ -64,6 +66,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "marina",
+    face: "rosto-marina",
     name: "Marina Lopes",
     title: "Cavaleira de\u00a0Pégaso",
     style: "A exploradora curiosa",
@@ -104,6 +107,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "bia",
+    face: "rosto-bia",
     name: "Bia Santos",
     title: "Guerreira de\u00a0Centauro",
     style: "A mãezona do grupo",

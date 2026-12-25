@@ -21,10 +21,12 @@ const GUIDES = [
   "guia-bia-animada",
 ];
 
-export const LICENSED_PHOTOS = new Set([...GALLERY, ...GUIDES]);
+// O rosto só existe em miniatura
+const FACES = ["rosto-caio", "rosto-marina", "rosto-bia"];
 
-// Só as da galeria têm miniatura
+export const LICENSED_PHOTOS = new Set([...GALLERY, ...GUIDES, ...FACES]);
+
 export const LICENSED_FILES = [
-  ...[...LICENSED_PHOTOS].map((name) => `${name}.webp`),
-  ...GALLERY.map((name) => `mini/${name}.webp`),
+  ...[...GALLERY, ...GUIDES].map((name) => `${name}.webp`),
+  ...[...GALLERY, ...FACES].map((name) => `mini/${name}.webp`),
 ];

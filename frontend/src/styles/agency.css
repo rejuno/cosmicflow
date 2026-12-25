@@ -455,6 +455,66 @@ html:has(.trilha) {
 .trilha.has-sky .header {
   background: color-mix(in oklab, var(--night) 70%, transparent);
 }
+/* preço, nota do céu e o que está incluído */
+.trilha .price {
+  font: 700 34px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .score {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.trilha .score i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.trilha .score b {
+  font: 700 24px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .score--good {
+  color: var(--good);
+}
+.trilha .score--fair {
+  color: var(--fair);
+}
+.trilha .score--poor {
+  color: var(--poor);
+}
+.trilha .included__items {
+  margin-top: 34px;
+  display: grid;
+  gap: 18px;
+  font-size: 18px;
+}
+.trilha .included__items li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.trilha .included__items svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trilha .included__not {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: #cfc5de;
+}
+
 /* ENTRADA AO ROLAR (scenes/reveal.ts marca cada bloco) */
 .trilha [data-reveal="waiting"] {
   opacity: 0;

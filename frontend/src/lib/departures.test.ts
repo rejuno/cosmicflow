@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Night, NightSky } from "../services/types";
-import { bestNight, EVERYTHING, findNights, sortBySky } from "./departures";
+import { bestNight, EVERYTHING, findNights, sortBySky, suggestNight } from "./departures";
 
 const TODAY = "2026-12-24"; // quinta-feira
 const scored = (score: number, level: "good" | "fair" | "poor"): NightSky => ({
@@ -55,6 +55,13 @@ describe("melhor céu", () => {
 
   it("ordena da maior nota para a menor e deixa por último quem não tem nota", () => {
     expect(sortBySky([poor, later, offline, good])).toEqual([good, poor, offline, later]);
+  });
+
+  it("a sugestão é a maior nota em que o grupo cabe", () => {
+    const small = night("2026-12-26", { sky: scored(9, "good"), seats: 2 });
+    expect(suggestNight([poor, good, small], 2)).toBe(small);
+    expect(suggestNight([poor, good, small], 3)).toBe(good);
+    expect(suggestNight([poor, good, small], 9)).toBeUndefined();
   });
 
   it("o selo vai para a maior nota, mas nunca para céu fechado", () => {

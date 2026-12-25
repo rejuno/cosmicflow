@@ -22,6 +22,9 @@ export const formatTime = (instant: string) =>
     timeZone: "America/Sao_Paulo",
   });
 
+export const addMinutes = (instant: string, minutes: number) =>
+  new Date(Date.parse(instant) + minutes * 60_000).toISOString();
+
 export function addDays(date: string, days: number): string {
   const result = new Date(`${date}T12:00:00Z`);
   result.setUTCDate(result.getUTCDate() + days);
@@ -33,7 +36,7 @@ export const formatWeekday = (date: string) => WEEKDAYS[new Date(`${date}T12:00:
 
 // "20:30" como se fala: "20h30". Hora cheia fica só "21h"
 export const formatHour = (instant: string) =>
-  formatTime(instant).replace(":", "h").replace("h00", "h");
+  formatTime(instant).replace(":", "h").replace("h00", "h").replace(/^0/, "");
 
 // "2026-12-26" → "26", "dez" ou "sáb". O meio-dia em UTC evita que o fuso troque o dia
 export const formatDatePart = (date: string, options: Intl.DateTimeFormatOptions) =>
@@ -44,6 +47,13 @@ export const formatDatePart = (date: string, options: Intl.DateTimeFormatOptions
 // A data de hoje na Chapada, no formato da API
 export const todayInBrasilia = () =>
   new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+
+// 20 → "20min"; 120 → "2h"; 150 → "2h30"
+export function formatDuration(minutes: number): string {
+  const rest = minutes % 60;
+  if (minutes < 60) return `${rest}min`;
+  return `${Math.floor(minutes / 60)}h${rest ? String(rest).padStart(2, "0") : ""}`;
+}
 
 export const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;

@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { Config } from "@react-router/dev/config";
 import { prepareStaticPages } from "./scripts/static-pages.ts";
+import { TOURS } from "./src/content/tours.ts";
 
 export default {
   appDirectory: "src",
@@ -8,7 +9,12 @@ export default {
   // Sem servidor próprio: a publicação gera arquivos prontos, e a Vercel só entrega
   ssr: false,
   // Páginas geradas na publicação. Endereço novo do site público entra aqui
-  prerender: ["/", "/trilha-celeste", "/trilha-celeste/passeios"],
+  prerender: [
+    "/",
+    "/trilha-celeste",
+    "/trilha-celeste/passeios",
+    ...TOURS.map(({ slug }) => `/trilha-celeste/passeios/${slug}`),
+  ],
   async buildEnd({ reactRouterConfig }) {
     await prepareStaticPages(path.join(reactRouterConfig.buildDirectory, "client"));
   },

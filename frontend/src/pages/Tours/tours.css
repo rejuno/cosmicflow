@@ -1,36 +1,4 @@
 /* Página Passeios da Trilha Celeste, no layout aprovado no protótipo. */
-.trilha .price {
-  font: 700 34px/1 var(--serif);
-  font-variant-numeric: lining-nums;
-}
-.trilha .score {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.trilha .score i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: none;
-}
-.trilha .score b {
-  font: 700 24px/1 var(--serif);
-  font-variant-numeric: lining-nums;
-}
-.trilha .score--good {
-  color: var(--good);
-}
-.trilha .score--fair {
-  color: var(--fair);
-}
-.trilha .score--poor {
-  color: var(--poor);
-}
-
 /* ---------- topo: a foto se mistura com o céu do site ---------- */
 .trilha .tours-hero {
   position: relative;
@@ -92,126 +60,6 @@
 .trilha .tour-search .btn {
   min-height: 48px;
   padding-inline: 28px;
-}
-
-/* ---------- os três passeios ---------- */
-.trilha .tour-cards {
-  padding-block: 110px 90px;
-}
-.trilha .tour-cards__list {
-  margin-top: 44px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-.trilha .tour-cards__credit {
-  margin-top: 16px;
-  font-size: 13px;
-  color: var(--lilac);
-}
-.trilha .tour-card {
-  display: grid;
-}
-.trilha .tour-card > a {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  text-decoration: none;
-  border-radius: var(--r);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: color-mix(in oklab, var(--indigo) 84%, transparent);
-  transition: border-color 0.3s ease;
-}
-.trilha .tour-card > a:hover {
-  color: var(--star);
-  border-color: color-mix(in oklab, var(--pink) 60%, transparent);
-}
-.trilha .tour-card__photo {
-  position: relative;
-  aspect-ratio: 5 / 4;
-  overflow: hidden;
-  background: var(--indigo);
-}
-.trilha .tour-card__photo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition:
-    opacity 0.7s ease,
-    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.trilha .tour-card__photo img + img {
-  opacity: 0;
-  transform: scale(1.06);
-}
-.trilha .tour-card > a:is(:hover, :focus-visible) .tour-card__photo img + img {
-  opacity: 1;
-  transform: none;
-}
-.trilha .tour-card__place {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(14, 11, 31, 0.78);
-}
-.trilha .tour-card__body {
-  padding: 24px;
-  display: grid;
-  gap: 14px;
-  grid-template-rows: auto auto 1fr auto;
-}
-.trilha .tour-card h3 {
-  font-size: 30px;
-  text-wrap: balance;
-}
-.trilha .tour-card__body > p {
-  color: #cfc5de;
-}
-.trilha .tour-card dl {
-  display: grid;
-  align-content: end;
-  font-size: 14px;
-}
-.trilha .tour-card dl div {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  gap: 12px;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-}
-.trilha .tour-card dt {
-  color: var(--lilac);
-}
-.trilha .tour-card dd {
-  font-weight: 500;
-}
-.trilha .tour-card__end {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-.trilha .tour-card__end p {
-  display: grid;
-  gap: 4px;
-}
-.trilha .tour-card__end p > span {
-  font-size: 14px;
-  color: var(--lilac);
-}
-.trilha .tour-card > a:hover .btn {
-  background: var(--pink);
-  border-color: var(--pink);
-  color: var(--pink-ink);
 }
 
 /* ---------- próximas saídas ---------- */
@@ -396,33 +244,6 @@
   font-size: 13px;
   color: var(--lilac);
   margin-top: 10px;
-}
-.trilha .included__items {
-  margin-top: 34px;
-  display: grid;
-  gap: 18px;
-  font-size: 18px;
-}
-.trilha .included__items li {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.trilha .included__items svg {
-  width: 28px;
-  height: 28px;
-  flex: none;
-  fill: none;
-  stroke: var(--pink);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.trilha .included__not {
-  margin-top: 26px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  color: #cfc5de;
 }
 
 /* ---------- da reserva até a noite: quatro estrelas ligadas ---------- */
@@ -716,16 +537,6 @@
 }
 
 @media (max-width: 1099px) {
-  .trilha .tour-cards__list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .trilha .tour-card > a {
-    grid-template: auto / minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .trilha .tour-card__photo {
-    aspect-ratio: auto;
-    min-height: 320px;
-  }
   .trilha .departure:not(.departure--waiting) {
     grid-template-columns: 110px minmax(0, 1fr) auto;
     gap: 14px 24px;
@@ -802,16 +613,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     padding: 16px;
-  }
-  .trilha .tour-cards {
-    padding-block: 64px 48px;
-  }
-  .trilha .tour-card > a {
-    grid-template: auto 1fr / minmax(0, 1fr);
-  }
-  .trilha .tour-card__photo {
-    aspect-ratio: 3 / 2;
-    min-height: 0;
   }
   .trilha .departures {
     padding-block: 48px 64px;
