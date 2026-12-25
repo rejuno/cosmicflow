@@ -3,11 +3,13 @@ import { useState } from "react";
 import { Navigate } from "react-router";
 import Photo from "../../components/agency/Photo";
 import SiteLink from "../../components/agency/SiteLink";
+import { findGuide } from "../../content/guides";
 import { LINKS } from "../../content/links";
 import { photoUrl } from "../../content/photos";
 import { TOURS } from "../../content/tours";
 import { useBookingsQuery } from "../../hooks/bookings";
 import { useAccount } from "../../hooks/useAccount";
+import { useGuideProfile } from "../../hooks/useGuideProfile";
 import { splitBookings, STATUS_NAMES } from "../../lib/bookings";
 import {
   formatHour,
@@ -32,6 +34,7 @@ export const meta = () =>
 function TripRow({ booking }: { booking: Booking }) {
   const { id, night, people, status, totalCents } = booking;
   const cover = TOURS.find(({ slug }) => slug === night.tour.slug)?.cover ?? "ceu-parque";
+  const profile = useGuideProfile(findGuide(night.guide.name));
   return (
     <li>
       <SiteLink to={LINKS.trip(id)} className="trip-row">
@@ -44,7 +47,7 @@ function TripRow({ booking }: { booking: Booking }) {
           <small>Data</small>
           {formatShortDate(night.date)}, {formatHour(night.startsAt)}
         </span>
-        <span className="trip-row__extra">
+        <span className="trip-row__extra" {...profile.hover}>
           <small>Guia</small>
           {night.guide.name}
         </span>
@@ -54,6 +57,7 @@ function TripRow({ booking }: { booking: Booking }) {
         </span>
         <span className={`status status--${status}`}>{STATUS_NAMES[status]}</span>
       </SiteLink>
+      {profile.element}
     </li>
   );
 }

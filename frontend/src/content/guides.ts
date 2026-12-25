@@ -15,6 +15,7 @@ export type Guide = {
   id: string;
   face: string;
   name: string; // igual ao do banco: é por ele que achamos a próxima saída
+  role: string;
   title: string;
   style: string;
   look: "serpent" | "pegasus" | "centaur";
@@ -32,6 +33,7 @@ export const GUIDES: Guide[] = [
     id: "caio",
     face: "rosto-caio",
     name: "Caio Reis",
+    role: "Guia de observação",
     title: "Serpente do Espaço",
     style: "O engraçado que se perde",
     look: "serpent",
@@ -68,6 +70,7 @@ export const GUIDES: Guide[] = [
     id: "marina",
     face: "rosto-marina",
     name: "Marina Lopes",
+    role: "Fundadora e astrônoma",
     title: "Cavaleira de\u00a0Pégaso",
     style: "A exploradora curiosa",
     look: "pegasus",
@@ -109,6 +112,7 @@ export const GUIDES: Guide[] = [
     id: "bia",
     face: "rosto-bia",
     name: "Bia Santos",
+    role: "Guia de observação",
     title: "Guerreira de\u00a0Centauro",
     style: "A mãezona do grupo",
     look: "centaur",
@@ -150,3 +154,5 @@ export const GUIDES: Guide[] = [
     tour: "astrofoto",
   },
 ];
+
+export const findGuide = (name?: string) => GUIDES.find((guide) => guide.name === name);

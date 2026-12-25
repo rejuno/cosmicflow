@@ -1,0 +1,218 @@
+/* ---------- cartão rápido ---------- */
+.trilha .guide-card {
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  border-radius: 22px;
+  background: #2a2052;
+  color: var(--star);
+  box-shadow: 0 24px 60px rgba(6, 4, 16, 0.6);
+  font: 400 15px/1.5 var(--sans);
+  animation: guide-card-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes guide-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.trilha .guide-card__top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.trilha .guide-card__top img {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--plum);
+}
+.trilha .guide-card__top div {
+  display: grid;
+}
+.trilha .guide-card__top b {
+  font: 600 26px/1.1 var(--serif);
+}
+.trilha .guide-card__top span {
+  font-size: 14px;
+  color: var(--pink);
+}
+.trilha .guide-card ul {
+  display: grid;
+  gap: 8px;
+}
+.trilha .guide-card li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #d6cbe2;
+}
+.trilha .guide-card progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--star) 14%, transparent);
+}
+.trilha .guide-card progress::-webkit-progress-bar {
+  background: transparent;
+}
+.trilha .guide-card progress::-webkit-progress-value {
+  border-radius: 9px;
+  background: var(--pink);
+}
+.trilha .guide-card progress::-moz-progress-bar {
+  border-radius: 9px;
+  background: var(--pink);
+}
+
+/* ---------- perfil completo ---------- */
+html:has(.guide-profile[open]) {
+  overflow: hidden;
+}
+.trilha .guide-profile {
+  width: min(840px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: #221a47;
+  color: var(--star);
+  font: 400 15px/1.6 var(--sans);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  animation: guide-card-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .guide-profile::backdrop {
+  background: rgba(8, 6, 20, 0.72);
+}
+.trilha .guide-profile__inside {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.trilha .guide-profile__close {
+  position: sticky;
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: end;
+  align-self: start;
+  top: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin: 14px 14px 0 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(14, 11, 31, 0.8);
+  color: var(--star);
+  cursor: pointer;
+}
+.trilha .guide-profile__close:hover {
+  color: var(--pink);
+}
+.trilha .guide-profile__close:focus-visible {
+  border-radius: 50%;
+}
+.trilha .guide-profile__photo {
+  grid-area: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+}
+.trilha .guide-profile__photo .constellation {
+  top: 24%;
+  width: 110%;
+}
+.trilha .guide-profile__photo img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 74%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+}
+.trilha .guide-profile__text {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 30px 32px;
+}
+.trilha .guide-profile h2 {
+  padding-right: 48px;
+  font-size: 40px;
+  line-height: 1;
+  outline: none;
+}
+.trilha .guide-profile header p {
+  margin-top: 6px;
+  color: var(--pink);
+}
+.trilha .guide-profile h3 {
+  font-size: 22px;
+}
+.trilha .guide-profile .radar {
+  max-height: 210px;
+}
+.trilha .guide-profile ul {
+  margin-top: 4px;
+}
+.trilha .guide-profile li + li {
+  border-top: 1px solid var(--line);
+}
+.trilha .guide-profile li a {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 0;
+  text-decoration: none;
+}
+.trilha .guide-profile li a:hover b:first-child {
+  color: var(--pink);
+}
+@media (max-width: 699px) {
+  .trilha .guide-profile__inside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .guide-profile__photo {
+    min-height: 0;
+    height: 300px;
+  }
+  .trilha .guide-profile__photo img {
+    height: 88%;
+  }
+  .trilha .guide-profile__photo .constellation {
+    top: 40%;
+    width: 300px;
+  }
+  .trilha .guide-profile__text {
+    grid-area: 2 / 1;
+    padding: 24px 20px 28px;
+  }
+  .trilha .guide-profile li a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+  .trilha .guide-profile li a span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

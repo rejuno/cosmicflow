@@ -10,11 +10,12 @@ import Photo from "../../components/agency/Photo";
 import Schedule from "../../components/agency/Schedule";
 import SiteLink from "../../components/agency/SiteLink";
 import TourCards from "../../components/agency/TourCards";
-import { GUIDES } from "../../content/guides";
+import { findGuide } from "../../content/guides";
 import { LINKS } from "../../content/links";
 import { photoUrl } from "../../content/photos";
 import { TOURS, type TourContent } from "../../content/tours";
 import { useNextNightsQuery, useToursQuery } from "../../hooks/queries";
+import { useGuideProfile } from "../../hooks/useGuideProfile";
 import { MAX_PEOPLE, suggestNight } from "../../lib/departures";
 import { formatHour, formatPrice } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
@@ -63,7 +64,8 @@ function Details({ tour }: { tour: TourContent }) {
     nights.find((night) => night.id === choice.night && fits(night)) ??
     nights.find((night) => night.date === link.get("noite") && fits(night)) ??
     suggestNight(nights, people);
-  const guide = GUIDES.find(({ name }) => name === selected?.guide.name);
+  const guide = findGuide(selected?.guide.name);
+  const profile = useGuideProfile(guide);
 
   const unknown = loading ? <span aria-label="carregando">…</span> : "Consulte";
   const priceText = (
@@ -163,6 +165,7 @@ function Details({ tour }: { tour: TourContent }) {
             {guide && (
               <div className="tour-guide">
                 <Photo
+                  {...profile.hover}
                   src={photoUrl(guide.face, "mini")}
                   alt=""
                   width="120"
@@ -172,10 +175,11 @@ function Details({ tour }: { tour: TourContent }) {
                 <div>
                   <h2>{guide.name} leva você</h2>
                   <p>{guide.about}</p>
-                  <SiteLink to={LINKS.guides} className="btn">
-                    Conhecer os guias
-                  </SiteLink>
+                  <button type="button" className="btn" {...profile.hover} onClick={profile.open}>
+                    Ver perfil completo
+                  </button>
                 </div>
+                {profile.element}
               </div>
             )}
             {/* Só no celular: a caixa de reserva já ficou lá em cima */}

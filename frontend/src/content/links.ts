@@ -9,7 +9,6 @@ const tourPage = (slug: string) => `/trilha-celeste/passeios/${slug}`;
 
 export const LINKS = {
   home: "/trilha-celeste",
-  guides: "/trilha-celeste#guias",
   explore: "/",
   tours: "/trilha-celeste/passeios",
   about: `${DEMO}/#/sobre`,

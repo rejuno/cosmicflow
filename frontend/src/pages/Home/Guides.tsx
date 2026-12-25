@@ -1,31 +1,14 @@
 /* Os guias: três colunas que abrem ao passar o mouse, tocar ou chegar com o teclado. */
 import { useRef, useState } from "react";
+import Constellation from "../../components/agency/Constellation";
 import SiteLink from "../../components/agency/SiteLink";
+import SkillRadar from "../../components/agency/SkillRadar";
 import { GUIDES, type Guide } from "../../content/guides";
 import { LINKS } from "../../content/links";
 import { photoUrl } from "../../content/photos";
 import { TOURS } from "../../content/tours";
 import { useNextNightsQuery } from "../../hooks/queries";
 import { formatDay, formatTime } from "../../lib/format";
-import SkillRadar from "./SkillRadar";
-
-function Constellation({ lines }: { lines: Guide["constellation"] }) {
-  // Uma estrela pode estar em duas linhas: desenha uma vez só
-  const stars = new Map(lines.flatMap((line) => line.map((p, i) => [p.join(), { p, i }] as const)));
-  return (
-    <svg className="constellation" viewBox="0 0 100 100" aria-hidden="true">
-      {lines.map((line, i) => (
-        <polyline key={i} pathLength="1" points={line.map((p) => p.join(",")).join(" ")} />
-      ))}
-      {[...stars.values()].map(({ p: [x, y], i }) => (
-        <g key={`${x},${y}`}>
-          <circle className="constellation__halo" cx={x} cy={y} r={i % 3 ? 2.2 : 3.2} />
-          <circle cx={x} cy={y} r={i % 3 ? 0.65 : 1} />
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 type Card = { label: string; text: string; to: string; action: string };
 
