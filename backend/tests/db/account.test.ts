@@ -47,7 +47,9 @@ const signIn = (email: string, password: string) =>
 // Cria a conta e muda o papel direto no banco, como só quem cuida do sistema consegue
 async function enterAs(role: "customer" | "guide" | "owner") {
   const res = await signUp({ email: `${role}@exemplo.com` });
-  await db.user.update({ where: { id: res.body.user.id }, data: { role } });
+  // A dona já com o código do celular ativo. O caminho para ativar está em twoFactor.test.ts
+  const data = { role, twoFactorEnabled: role === "owner" };
+  await db.user.update({ where: { id: res.body.user.id }, data });
   return { id: res.body.user.id as string, cookie: cookiesOf(res) };
 }
 
@@ -61,6 +63,7 @@ describe("criar conta", () => {
       name: "Ana Lima",
       email: "ana@exemplo.com",
       role: "customer",
+      twoFactor: false,
     });
     const me = await send("get", "/v1/me", cookiesOf(res));
     expect(me.body.user.email).toBe("ana@exemplo.com");

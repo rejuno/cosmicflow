@@ -20,8 +20,12 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | Pedido | O que faz |
 |---|---|
 | `POST /v1/auth/sign-up` | Cria uma conta de cliente e já entra |
-| `POST /v1/auth/sign-in` | Entra |
+| `POST /v1/auth/sign-in` | Entra. Na conta com o código do celular, responde `{ "needsCode": true }` e ainda não entra. |
+| `POST /v1/auth/two-factor/verify` | Termina de entrar, com o código do celular ou um código reserva |
 | `POST /v1/auth/sign-out` | Sai |
+| `POST /v1/auth/two-factor/setup` | O QR Code e os códigos reserva. Esta e as duas seguintes são só para a dona. |
+| `POST /v1/auth/two-factor/activate` | Ativa, com o primeiro código |
+| `POST /v1/auth/two-factor/remove` | Desliga, para trocar de celular |
 | `GET /v1/me` | Diz quem entrou |
 | `GET /v1/team` | A equipe, com contato. Só para a dona. |
 
@@ -72,10 +76,10 @@ Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
 | Código | Quando |
 |---|---|
 | 400 | Um filtro ou campo está errado. `details` diz qual. |
-| 401 | Falta entrar na conta, ou o e-mail e a senha não conferem |
+| 401 | Falta entrar na conta, ou o e-mail, a senha ou o código não conferem |
 | 403 | Sua conta não pode fazer isso, ou o pedido veio de outro site |
-| 409 | O e-mail já tem conta |
+| 409 | O e-mail já tem conta, ou o código do celular já está ativo |
 | 404 | O passeio ou o endereço não existe |
-| 429 | Pedidos demais em um minuto, ou senhas erradas demais |
+| 429 | Pedidos demais em um minuto, ou senhas e códigos errados demais |
 | 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |
 | 502 | Só em `/v1/sky-score`: a previsão não respondeu |

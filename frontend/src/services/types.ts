@@ -81,7 +81,11 @@ export type Person = {
   name: string;
   email: string;
   role: "customer" | "guide" | "owner";
+  twoFactor: boolean; // o código do celular está ativo
 };
+
+// POST /v1/auth/two-factor/setup
+export type TwoFactorSetup = { uri: string; backupCodes: string[] };
 
 // POST /v1/auth/sign-up
 export type SignUpData = {

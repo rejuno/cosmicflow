@@ -98,13 +98,14 @@ erDiagram
 
 As principais entram antes: `users`, `places`, `tours` e `nights` na 15, `bookings` na 19, `travelers` na 20, `payments` na 24 e `reschedule_links` na 25.
 
-O login usa mais três, no formato que o Better Auth pede ([decisão 0010](decisoes/0010-login.md)):
+O login usa mais quatro, no formato que o Better Auth pede ([decisão 0010](decisoes/0010-login.md)):
 
 | Tabela | Para que serve |
 |---|---|
 | `accounts` | O hash da senha, separado dos dados da pessoa |
 | `sessions` | Quem está conectado. Apagar a linha desconecta na hora. |
 | `verifications` | Códigos com prazo, como o de criar outra senha |
+| `two_factors` | O segredo do código do celular e os códigos reserva, criptografados ([decisão 0011](decisoes/0011-codigo-do-celular.md)) |
 
 ## Os estados de uma reserva
 

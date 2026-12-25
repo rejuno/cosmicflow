@@ -26,7 +26,7 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | A senha parar no endereço da página, se o JavaScript não carregar | Os formulários usam `method="post"` | ✅ Existe |
 | Uma resposta com dados de alguém ficar guardada no caminho | Cabeçalho `no-store` em todas as rotas de conta | ✅ Existe |
 | Alguém escolher o próprio papel | O cadastro só cria cliente. O papel enviado é ignorado. | ✅ Existe |
-| Alguém entrar na conta da dona | Código extra no celular, além da senha | Planejado |
+| Alguém entrar na conta da dona | Código do celular, além da senha. Sem ele ativo, o servidor nega tudo ([decisão 0011](decisoes/0011-codigo-do-celular.md)) | ✅ Existe |
 | Um cliente ver a reserva de outro | O servidor confere quem pede em cada pedido, começando por negar tudo | Planejado |
 | Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança | Planejado |
 | Perder o banco | Cópia de segurança, com restauração testada | Planejado |

@@ -4,7 +4,7 @@
  */
 import { fromNodeHeaders } from "better-auth/node";
 import type { RequestHandler, Response } from "express";
-import { can, type Action } from "../domain/permissions.ts";
+import { can, needsTwoFactor, type Action } from "../domain/permissions.ts";
 import { HttpError } from "../lib/errors.ts";
 import type { Me } from "../schemas/account.ts";
 import { findCurrentUser } from "../services/account.ts";
@@ -25,12 +25,16 @@ export const requireUser: WithUser = async (req, res, next) => {
   next();
 };
 
+export const TWO_FACTOR_REQUIRED = "Ative o código do celular em Minha conta para continuar";
+
 // Para ações que não dependem de uma noite. As outras chamam can() com a noite na mão
 export function requirePermission(action: Action): WithUser[] {
   return [
     requireUser,
     (_req, res, next) => {
-      if (!can(res.locals.user, action)) throw new HttpError(403, "Sua conta não pode fazer isso");
+      const { user } = res.locals;
+      if (needsTwoFactor(user) && !user.twoFactor) throw new HttpError(403, TWO_FACTOR_REQUIRED);
+      if (!can(user, action)) throw new HttpError(403, "Sua conta não pode fazer isso");
       next();
     },
   ];

@@ -1,5 +1,5 @@
 /*
- * MINHA CONTA: por enquanto, só quem entrou e o botão de sair.
+ * MINHA CONTA: por enquanto, só quem entrou, o botão de sair e, para a dona, o código do celular.
  * As reservas chegam aqui na área do cliente. A página pronta não sabe quem é a pessoa:
  * o nome aparece depois que o servidor responde.
  */
@@ -10,6 +10,7 @@ import { LINKS } from "../../content/links";
 import { useMe, useSignOut } from "../../hooks/session";
 import { agencyMeta } from "../../lib/meta";
 import type { Person } from "../../services/types";
+import TwoFactor from "./TwoFactor";
 import "../../styles/access.css";
 import "./account.css";
 
@@ -60,6 +61,7 @@ function Welcome({ me, signOut }: { me: Person; signOut: SignOut }) {
           Não deu para sair agora. Você continua conectado neste navegador. Tente de novo.
         </p>
       )}
+      {me.role === "owner" && <TwoFactor active={me.twoFactor} />}
     </>
   );
 }

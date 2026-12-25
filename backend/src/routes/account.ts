@@ -15,11 +15,11 @@ router.post("/auth/sign-up", signUpLimit, validateBody(signUpBody), async (req, 
   res.status(201).json({ user: data });
 });
 
-// POST /v1/auth/sign-in → entra
+// POST /v1/auth/sign-in → entra, ou avisa que falta o código do celular
 router.post("/auth/sign-in", validateBody(signInBody), ...signInLimits, async (req, res) => {
   const { data, cookies } = await signIn(res.locals.body, fromNodeHeaders(req.headers));
   sendCookies(res, cookies);
-  res.json({ user: data });
+  res.json(data);
 });
 
 // POST /v1/auth/sign-out → sai. Sem login, também responde certo: o resultado é o mesmo
