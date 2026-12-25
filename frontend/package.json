@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "photos": "node scripts/licensed-photos.ts",
+    "predev": "npm run photos",
     "dev": "react-router dev",
+    "prebuild": "npm run photos",
     "build": "react-router build",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",

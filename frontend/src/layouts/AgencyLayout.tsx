@@ -5,6 +5,7 @@
 import { useEffect, useRef } from "react";
 import { Outlet } from "react-router";
 import Header from "../components/agency/Header";
+import Intro from "../components/agency/Intro";
 import "../styles/agency.css";
 
 // O <html> desta parte do site é em português (lido em root.tsx)
@@ -46,6 +47,7 @@ export default function AgencyLayout() {
       >
         Pular para o conteúdo
       </a>
+      <Intro />
       <Header />
       <main id="conteudo" tabIndex={-1} className="outline-none">
         <Outlet />

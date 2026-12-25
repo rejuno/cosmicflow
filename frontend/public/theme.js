@@ -5,3 +5,14 @@ try {
 } catch {
   // Navegador que bloqueia o localStorage: fica no tema claro
 }
+
+// Primeira visita à Trilha Celeste: liga a abertura (components/agency/Intro.tsx) antes de a página
+// aparecer. Nas próximas visitas, ela não aparece mais.
+try {
+  if (location.pathname.startsWith("/trilha-celeste") && !localStorage.getItem("trilha-intro")) {
+    localStorage.setItem("trilha-intro", "seen");
+    document.documentElement.classList.add("first-visit");
+  }
+} catch {
+  // Sem localStorage não dá para saber se é a primeira vez: a página abre direto
+}

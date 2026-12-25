@@ -21,27 +21,31 @@ O visual aprovado no protótipo tem céu e telescópio em 3D, nuvens, vídeos e 
 
 | Opção | A favor | Contra |
 |---|---|---|
-| **Exibir a partir do endereço da demonstração** | Já estão lá. Nada novo para contratar ou publicar | Se a demonstração sair do ar, essas fotos somem |
+| **Copiar para o site na hora de publicar** | O site tem a cópia dele, e o Git não recebe nenhuma | A publicação precisa achar as fotos em algum lugar |
+| Exibir a partir do endereço da demonstração | Nada a copiar | Se a demonstração sair do ar, essas fotos somem |
 | Trocar por fotos livres | Nenhum cuidado com licença | Muda o visual aprovado e os guias |
-| Guardar num serviço de imagens | Não depende da demonstração | Mais uma conta para cuidar |
+| Guardar num serviço de imagens | Um lugar só para as fotos | Mais uma conta para cuidar |
 
 ## A escolha
 
-**Three.js** para o 3D e **o endereço da demonstração** para as fotos do Freepik.
+**Three.js** para o 3D e **uma cópia feita na publicação** para as fotos do Freepik.
 
 - As cenas ficam em `frontend/src/scenes`, fora dos componentes. Cada uma é uma função que liga a cena e devolve outra que a desliga.
 - O texto da página chega primeiro. O Three.js só é baixado depois.
-- Os movimentos simples usam CSS, sem a biblioteca de animação do protótipo.
+- Os movimentos simples usam CSS, sem a biblioteca de animação do protótipo. A abertura também: só aparece na primeira visita e não atrasa a página que está por baixo.
+- `frontend/scripts/licensed-photos.ts` roda antes do `dev` e do `build`. Ele baixa as fotos para `public/agency/licensed`, que o Git ignora.
+- São dois lugares de onde baixar: a demonstração e o próprio site já publicado.
+- Se faltar alguma na Vercel, a publicação para, e a versão anterior continua no ar com todas as fotos.
 
 ## Cuidados
 
 - **Sem placa de vídeo ou com erro no 3D:** a página continua completa, com fundo escuro e textos no lugar.
 - **"Menos movimento" ligado no sistema:** nada anda sozinho e nenhum vídeo toca.
 - **Foto que não carrega:** vira um desenho da serra. Na foto de um guia, fica a constelação dele.
-- **CSP:** só imagens foram liberadas, e só do endereço exato da demonstração.
-- **Foto nova:** antes de colocar em `frontend/public`, confira se a licença deixa distribuir.
+- **CSP:** nenhum endereço novo foi liberado, porque as fotos saem do próprio site.
+- **Foto nova:** antes de colocar em `frontend/public`, confira se a licença deixa distribuir. Se não deixar, publique na demonstração e ponha o nome em `frontend/src/content/licensedPhotos.ts`.
 
 ## O que perdemos
 
-- O site passa a depender da demonstração para parte das fotos.
+- Quem baixa o projeto precisa de internet na primeira vez. Sem ela, essas fotos viram o desenho da serra.
 - As cenas 3D não rodam no navegador simulado dos testes. A conferência delas é visual.

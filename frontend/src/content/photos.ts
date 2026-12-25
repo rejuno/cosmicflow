@@ -1,14 +1,11 @@
 /*
  * FOTOS DO SITE, com o crédito de cada uma.
- * As do Freepik não estão no Git, porque a licença não permite distribuir os arquivos.
- * Elas são exibidas a partir do endereço da demonstração, que está na CSP (vercel.json).
+ * As do Freepik ficam em outra pasta, fora do Git: veja licensedPhotos.ts.
  */
-import { DEMO } from "./links";
-
-const NOT_IN_REPOSITORY = /^(casal-fogueira|glamping|barraca-lua|astronauta|barracas-serra|guia-)/;
+import { LICENSED_PHOTOS } from "./licensedPhotos";
 
 export function photoUrl(file: string, size: "full" | "mini" = "full"): string {
-  const base = NOT_IN_REPOSITORY.test(file) ? `${DEMO}/img` : "/agency/img";
+  const base = LICENSED_PHOTOS.has(file) ? "/agency/licensed" : "/agency/img";
   return size === "mini" ? `${base}/mini/${file}.webp` : `${base}/${file}.webp`;
 }
 

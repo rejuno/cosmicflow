@@ -2,6 +2,33 @@
  * TRILHA CELESTE: cores, fontes e peças que valem para todas as páginas da agência.
  * Tudo começa com .trilha, para não mudar nada no CosmicDay enquanto os dois convivem.
  */
+/* LETRAS PROVISÓRIAS, enquanto as do Google Fonts não chegam. São letras do próprio computador,
+   ajustadas para ocupar a mesma largura das definitivas: sem isso o título muda de 3 linhas para 2 */
+@font-face {
+  font-family: "Trilha Serif Temp";
+  src: local("Times New Roman");
+  font-weight: 400 700;
+  size-adjust: 97%;
+}
+@font-face {
+  font-family: "Trilha Serif Temp";
+  src: local("Times New Roman Italic");
+  font-style: italic;
+  font-weight: 400 700;
+  size-adjust: 87%;
+}
+@font-face {
+  font-family: "Trilha Sans Temp";
+  src: local("Arial");
+  font-weight: 400 500;
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: "Trilha Sans Temp";
+  src: local("Arial Bold"), local("Arial");
+  font-weight: 600 700;
+  size-adjust: 106%;
+}
 .trilha {
   --night: #0e0b1f;
   --indigo: #1b1538;
@@ -15,8 +42,8 @@
   --good: #8fd3b8;
   --fair: #f2c77a;
   --poor: #ef8a8f;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: Manrope, system-ui, sans-serif;
+  --serif: "Cormorant Garamond", "Trilha Serif Temp", Georgia, serif;
+  --sans: Manrope, "Trilha Sans Temp", system-ui, sans-serif;
   --r: 16px;
   --r-sm: 10px;
   --width: 1200px;
@@ -322,6 +349,99 @@ html:has(.trilha) {
 }
 .trilha.has-sky .header {
   background: color-mix(in oklab, var(--night) 70%, transparent);
+}
+/* ABERTURA, só na primeira visita (public/theme.js). É só CSS: termina sozinha mesmo se o JavaScript
+   demorar, e nunca impede de clicar ou rolar */
+.trilha .intro {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .first-visit .trilha .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    color: var(--star);
+    background: radial-gradient(circle at 50% 60%, #241b4a, #0e0b1f 70%);
+    pointer-events: none;
+    animation: intro-open 0.7s 1.5s ease-in forwards;
+  }
+}
+.trilha .intro__mark {
+  width: 104px;
+  height: 104px;
+  animation: intro-mark 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.trilha .intro__name {
+  display: flex;
+  overflow: hidden;
+  font: 600 34px/1 var(--serif);
+  letter-spacing: 0.03em;
+  white-space: pre;
+}
+.trilha .intro__name span {
+  animation: intro-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: 0.35s;
+}
+.trilha .intro__name span:nth-child(2) {
+  animation-delay: 0.38s;
+}
+.trilha .intro__name span:nth-child(3) {
+  animation-delay: 0.41s;
+}
+.trilha .intro__name span:nth-child(4) {
+  animation-delay: 0.44s;
+}
+.trilha .intro__name span:nth-child(5) {
+  animation-delay: 0.47s;
+}
+.trilha .intro__name span:nth-child(6) {
+  animation-delay: 0.5s;
+}
+.trilha .intro__name span:nth-child(7) {
+  animation-delay: 0.53s;
+}
+.trilha .intro__name span:nth-child(8) {
+  animation-delay: 0.56s;
+}
+.trilha .intro__name span:nth-child(9) {
+  animation-delay: 0.59s;
+}
+.trilha .intro__name span:nth-child(10) {
+  animation-delay: 0.62s;
+}
+.trilha .intro__name span:nth-child(11) {
+  animation-delay: 0.65s;
+}
+.trilha .intro__name span:nth-child(12) {
+  animation-delay: 0.68s;
+}
+.trilha .intro__name span:nth-child(13) {
+  animation-delay: 0.71s;
+}
+.trilha .intro__name span:nth-child(14) {
+  animation-delay: 0.74s;
+}
+@keyframes intro-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-40deg);
+  }
+}
+@keyframes intro-letter {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes intro-open {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+    visibility: hidden;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html:has(.trilha) {

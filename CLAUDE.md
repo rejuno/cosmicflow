@@ -51,7 +51,7 @@ No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor 
 
 As páginas públicas são geradas na publicação ([decisão 0007](docs/decisoes/0007-paginas-geradas-na-publicacao.md)). Página nova entra em `src/routes.ts` e na lista `prerender` de `react-router.config.ts`. O que só existe no navegador (`localStorage`, `navigator`, data de hoje) não pode ser lido direto na primeira montagem: veja `useLanguage`. Não use `style={{ }}` em página pronta: a CSP recusa, e o build falha.
 
-A Trilha Celeste está sendo montada em `/trilha-celeste`, com `noindex` e sem link no CosmicDay, até as páginas ficarem prontas. O estilo dela começa sempre com `.trilha` (`src/styles/agency.css`), os textos ficam em `src/content` e as cenas em `src/scenes`: cada cena devolve a função que a desliga ([decisão 0008](docs/decisoes/0008-cenas-3d-e-fotos.md)). Foto do Freepik não entra em `frontend/public`.
+A Trilha Celeste está sendo montada em `/trilha-celeste`, com `noindex` e sem link no CosmicDay, até as páginas ficarem prontas. O estilo dela começa sempre com `.trilha` (`src/styles/agency.css`), os textos ficam em `src/content` e as cenas em `src/scenes`: cada cena devolve a função que a desliga ([decisão 0008](docs/decisoes/0008-cenas-3d-e-fotos.md)). Foto do Freepik não entra no Git: `npm run photos` copia cada uma para `frontend/public/agency/licensed`, que é ignorada, e a lista fica em `src/content/licensedPhotos.ts`.
 
 ## Nunca
 
