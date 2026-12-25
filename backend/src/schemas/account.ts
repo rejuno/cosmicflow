@@ -4,7 +4,7 @@ import { isoDate } from "./common.ts";
 
 const MIN_AGE = 18;
 
-const text = (max: number) =>
+export const text = (max: number) =>
   z.string({ error: "Preencha este campo" }).trim().max(max, `Use no máximo ${max} letras`);
 
 const email = z
@@ -15,7 +15,7 @@ const email = z
   .pipe(z.email({ error: "Escreva um e-mail com @, como nome@exemplo.com" }));
 
 const isPhone = (value: string) => /^\d{10,11}$/.test(value.replace(/\D/g, ""));
-const phone = text(20).refine(isPhone, "Escreva o telefone com DDD");
+export const phone = text(20).refine(isPhone, "Escreva o telefone com DDD");
 
 const birthDate = isoDate.refine((date) => {
   const age = ageOn(date, agencyToday(new Date()));

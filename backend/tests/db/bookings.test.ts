@@ -124,7 +124,7 @@ describe("as regras da reserva", () => {
     expect(both.filter((r) => r.status === "created")).toHaveLength(1);
     expect(both).toContainEqual(expect.objectContaining({ reason: "repeated" }));
 
-    await db.booking.updateMany({ data: { status: "cancelled" } });
+    await db.booking.updateMany({ data: { status: "cancelled", cancelledAt: NOW } });
     expect((await book(id)).status).toBe("created");
   });
 

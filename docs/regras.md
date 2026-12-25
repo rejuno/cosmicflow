@@ -43,7 +43,11 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que faltam 49 horas para o passeio, **quando** o cliente cancela, **então** a reserva é cancelada e as vagas ficam livres.
 - **Dado** que faltam 47 horas e a previsão está boa, **quando** o cliente tenta cancelar, **então** o sistema recusa e orienta a falar com a agência. O prazo é de 48 horas.
 - **Dado** que falta 1 hora e a nota do céu está abaixo de 4, **quando** o cliente cancela por causa do céu, **então** a reserva é cancelada, mesmo fora do prazo.
-- **Dado** que a reserva é de outra pessoa, **quando** um cliente tenta cancelar, **então** o sistema recusa.
+- **Dado** que faltam menos de 48 horas e a previsão está fora do ar, **quando** o cliente tenta cancelar, **então** o sistema recusa e pede para tentar de novo ou falar com a agência. Ele não adivinha a nota.
+- **Dado** que o passeio já começou, **quando** o cliente tenta cancelar, **então** o sistema recusa, mesmo com céu fechado.
+- **Dado** que o pedido diz que o céu está ruim, **quando** o servidor confere e a nota é boa, **então** vale a nota do servidor.
+- **Dado** que a reserva já foi cancelada, **quando** o cliente cancela de novo, **então** nada muda, nem a data do cancelamento.
+- **Dado** que a reserva é de outra pessoa, **quando** um cliente tenta cancelar, **então** o sistema responde que ela não existe.
 
 ## 3. Mudar o preço
 - **Dado** que a Ana reservou por R$ 200 por pessoa, **quando** a dona muda o preço para R$ 250, **então** a Ana continua pagando R$ 200, e só as reservas novas custam R$ 250.
@@ -67,6 +71,9 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 
 ## 7. Quem vai na viagem
 - **Dado** que a reserva é para 3 pessoas, **quando** o cliente informa só 2 nomes, **então** o sistema pede o nome de todas.
+- **Dado** que o cliente já informou quem vai, **quando** envia de novo, **então** a lista nova substitui a antiga.
+- **Dado** que o cliente mudou o contato de emergência, **então** ele muda em todas as viagens dessa pessoa.
+- **Dado** que a reserva foi cancelada ou o passeio já começou, **quando** o cliente tenta mudar quem vai, **então** o sistema recusa.
 
 ## 8. Criar conta
 - **Dado** que há três campos errados, **quando** a pessoa envia o cadastro, **então** os três erros aparecem juntos, cada um no seu campo.

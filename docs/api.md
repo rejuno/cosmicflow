@@ -32,7 +32,9 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/team` | A equipe, com contato. Só para a dona. |
 | `POST /v1/bookings` | Reserva. Só para clientes. |
 | `GET /v1/bookings` | As reservas de quem pede |
-| `GET /v1/bookings/{id}` | Uma reserva de quem pede |
+| `GET /v1/bookings/{id}` | Uma reserva de quem pede, com a nota do céu e se dá para cancelar |
+| `POST /v1/bookings/{id}/cancel` | Cancela, se o prazo ou o céu deixar. Não precisa enviar nada. |
+| `PUT /v1/bookings/{id}/travelers` | Diz quem vai, o recado para o guia e o contato de emergência. Substitui o que havia antes. |
 
 Para reservar, envie `{ "nightId": "...", "people": 2, "idempotencyKey": "..." }`. A chave é um UUID sorteado a cada tentativa. Se a resposta não chegar, repita o pedido com a mesma chave: o servidor devolve a reserva que já fez, com o código 200 em vez de 201.
 
@@ -86,7 +88,7 @@ Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
 | 400 | Um filtro ou campo está errado. `details` diz qual. |
 | 401 | Falta entrar na conta, ou o e-mail, a senha ou o código não conferem |
 | 403 | Sua conta não pode fazer isso, ou o pedido veio de outro site |
-| 409 | O e-mail já tem conta, o código do celular já está ativo, ou a noite não aceita a reserva: lotou, já começou, foi cancelada ou a pessoa já reservou |
+| 409 | O e-mail já tem conta, o código do celular já está ativo, ou a noite não aceita a reserva: lotou, já começou, foi cancelada ou a pessoa já reservou. Também quando não dá mais para cancelar ou mudar a reserva |
 | 404 | O passeio, a noite, a reserva ou o endereço não existe |
 | 429 | Pedidos demais em um minuto, ou senhas e códigos errados demais |
 | 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |

@@ -16,7 +16,13 @@ import {
   team,
   twoFactorSetup,
 } from "./schemas/account.ts";
-import { bookingBody, bookingList, bookingSchema } from "./schemas/bookings.ts";
+import {
+  bookingBody,
+  bookingDetail,
+  bookingList,
+  bookingSchema,
+  travelersBody,
+} from "./schemas/bookings.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
 
@@ -57,6 +63,9 @@ const body = (schema: z.ZodType) => ({
   content: { "application/json": { schema: toSchema(schema, "input") } },
 });
 
+const BOOKING_ID = [
+  { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+];
 const NEEDS_LOGIN = { security: [{ session: [] }] };
 const NO_LOGIN = { 401: error("Falta entrar na conta") };
 const TOO_MANY = { 429: error("Muitos pedidos: o limite é de 60 por minuto") };
@@ -323,14 +332,51 @@ export const openapi = {
         operationId: "getBooking",
         summary: "Uma reserva de quem pede",
         ...NEEDS_LOGIN,
-        parameters: [
-          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
-        ],
+        parameters: BOOKING_ID,
         responses: {
-          200: ok("A reserva", bookingSchema),
+          200: ok("A reserva, com a nota do céu e se dá para cancelar", bookingDetail),
           ...NO_LOGIN,
           403: error("Só clientes têm reservas"),
           404: error("Não existe, ou é de outra pessoa"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/bookings/{id}/cancel": {
+      post: {
+        operationId: "cancelBooking",
+        summary: "Cancela uma reserva",
+        description:
+          "Até 48 horas antes, ou até a hora do passeio se a nota do céu estiver abaixo de 4. Quem confere o prazo e a nota é o servidor. Cancelar de novo devolve a mesma resposta.",
+        ...NEEDS_LOGIN,
+        parameters: BOOKING_ID,
+        responses: {
+          200: ok("Cancelada", bookingDetail),
+          ...NO_LOGIN,
+          403: error("Só clientes têm reservas"),
+          404: error("Não existe, ou é de outra pessoa"),
+          409: error("O prazo acabou, o passeio já começou ou a previsão não respondeu"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/bookings/{id}/travelers": {
+      put: {
+        operationId: "setTravelers",
+        summary: "Diz quem vai, com um nome para cada vaga",
+        description: "Substitui tudo o que foi enviado antes. O que não vier é apagado.",
+        ...NEEDS_LOGIN,
+        parameters: BOOKING_ID,
+        requestBody: body(travelersBody),
+        responses: {
+          200: ok("Guardado", bookingDetail),
+          400: error("Falta um nome, ou algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só clientes têm reservas"),
+          404: error("Não existe, ou é de outra pessoa"),
+          409: error("A reserva foi cancelada, ou o passeio já começou"),
           ...TOO_MANY,
           ...INTERNAL,
         },

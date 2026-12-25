@@ -3,8 +3,19 @@
  * A última vaga: contar e gravar acontecem com a noite trancada. Sem a trava, 20 pedidos juntos
  * contam antes de alguém gravar, e a mesma vaga é vendida várias vezes (decisão 0013).
  */
-import { freeSeats, HOLDS_SEAT, refusalFor, type Refusal } from "../domain/bookings.ts";
+import {
+  canCancel,
+  cancelAnswer,
+  freeSeats,
+  HOLDS_SEAT,
+  refusalFor,
+  type CancelAnswer,
+  type Refusal,
+} from "../domain/bookings.ts";
 import { Prisma } from "../generated/prisma/client.ts";
+import type { SkyLevel } from "../domain/skyScore.ts";
+import type { TravelersBody } from "../schemas/bookings.ts";
+import { HttpError } from "./errors.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
 export interface NewBooking {
@@ -100,6 +111,94 @@ const COLUMNS = {
     },
   },
 } as const;
+
+const DETAIL_COLUMNS = {
+  ...COLUMNS,
+  nightId: true,
+  guideNote: true,
+  cancelledAt: true,
+  cancelReason: true,
+  travelers: { select: { name: true }, orderBy: { position: "asc" } },
+  customer: { select: { emergencyContactName: true, emergencyContactPhone: true } },
+  night: {
+    select: {
+      ...COLUMNS.night.select,
+      tour: {
+        select: {
+          slug: true,
+          name: true,
+          place: { select: { name: true, city: true, latitude: true, longitude: true } },
+        },
+      },
+    },
+  },
+} as const;
+
+// De quem é a reserva. Toda consulta usa os três juntos
+export interface OwnBooking {
+  workspaceId: string;
+  customerId: string;
+  id: string;
+}
+
+export function findBookingDetail({ workspaceId, customerId, id }: OwnBooking) {
+  return workspaceDb(workspaceId).booking.findFirst({
+    where: { id, customerId },
+    select: DETAIL_COLUMNS,
+  });
+}
+
+// A nota chega pronta: esperar a previsão com a noite trancada seguraria quem quer reservar.
+// Aqui a regra é conferida de novo, com a reserva como ela está agora
+export function cancelBooking(
+  { workspaceId, customerId, id }: OwnBooking,
+  nightId: string,
+  sky: SkyLevel | null,
+  now: Date,
+): Promise<CancelAnswer> {
+  return inTransaction(workspaceId, async ({ db, lockNight }) => {
+    await lockNight(nightId);
+    const booking = await db.booking.findFirst({
+      where: { id, customerId, nightId },
+      select: { status: true, night: { select: { startsAt: true } } },
+    });
+    if (!booking) throw new HttpError(409, "Sua reserva mudou agora há pouco. Confira de novo.");
+
+    const { status, night } = booking;
+    const answer = cancelAnswer({ now, startsAt: night.startsAt, status, sky });
+    if (canCancel(answer)) {
+      const cancelReason = answer === "bad_sky" ? "sky" : "customer";
+      await db.booking.update({
+        where: { id },
+        data: { status: "cancelled", cancelledAt: now, cancelReason },
+      });
+    }
+    return answer;
+  });
+}
+
+// O contato de emergência é da pessoa, e vale para todas as viagens dela
+export function saveTravelers(
+  { workspaceId, customerId, id }: OwnBooking,
+  body: TravelersBody,
+): Promise<void> {
+  const { travelers, guideNote, emergencyContactName, emergencyContactPhone } = body;
+  return inTransaction(workspaceId, async ({ db }) => {
+    // Escrever na reserva primeiro faz dois envios juntos esperarem a vez
+    await db.booking.update({ where: { id, customerId }, data: { guideNote: guideNote || null } });
+    await db.traveler.deleteMany({ where: { bookingId: id } });
+    await db.traveler.createMany({
+      data: travelers.map((name, position) => ({ bookingId: id, position, name })),
+    });
+    await db.user.update({
+      where: { id: customerId },
+      data: {
+        emergencyContactName: emergencyContactName ?? null,
+        emergencyContactPhone: emergencyContactPhone ?? null,
+      },
+    });
+  });
+}
 
 // As duas consultas pedem o cliente: sem ele, daria para abrir a reserva de outra pessoa pelo id
 export function findBooking(workspaceId: string, customerId: string, id: string) {

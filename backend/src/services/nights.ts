@@ -4,34 +4,9 @@
  */
 import { freeSeats } from "../domain/bookings.ts";
 import { findNights } from "../lib/catalog.ts";
-import { errorMessage } from "../lib/errors.ts";
-import { forecastNights } from "../lib/night.ts";
-import type { NightList, NightSky, NightsQuery } from "../schemas/catalog.ts";
+import type { NightList, NightsQuery } from "../schemas/catalog.ts";
+import { getNightSky } from "./nightSky.ts";
 import { renewSampleNights } from "./sampleNights.ts";
-import { getSkyScore } from "./skyScore.ts";
-
-// Quanto a lista espera pela previsão. A busca continua e fica guardada para o próximo pedido
-const SKY_WAIT_MS = 3000;
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
-  let timer: NodeJS.Timeout;
-  const timeout = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-}
-
-async function getNightSky(lat: number, lon: number, date: string): Promise<NightSky> {
-  if (date > forecastNights(lat, lon, Date.now()).last) return { status: "too_early" };
-  try {
-    const sky = await withTimeout(getSkyScore(lat, lon, date), SKY_WAIT_MS);
-    if (!sky || sky.score === null) return { status: "unavailable" };
-    return { status: "available", score: sky.score, level: sky.level };
-  } catch (err) {
-    console.error(`Falha ao calcular a nota do céu: ${errorMessage(err)}`);
-    return { status: "unavailable" };
-  }
-}
 
 // Sem workspaceId, vale a cópia principal: a do site público
 export async function listNights(query: NightsQuery, workspaceId?: string): Promise<NightList> {
