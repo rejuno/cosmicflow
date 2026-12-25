@@ -14,4 +14,22 @@ export default defineConfig([
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },
   },
+  {
+    // O filtro por cópia dos dados fica em um lugar só: quem esquece dele não passa no lint
+    files: ["src/routes/**", "src/services/**", "src/lib/catalog.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/lib/db.ts", "./db.ts"],
+              importNames: ["getDb"],
+              message: "Use workspaceDb(workspaceId), de lib/workspaces.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

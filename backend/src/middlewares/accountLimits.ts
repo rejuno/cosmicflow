@@ -66,6 +66,13 @@ export const twoFactorLimit = limiter(
 // Na entrada, a conta só é conhecida pelo cookie: quem conta os erros dela é o Better Auth
 export const codeLimit = limiter(15 * MINUTE, 20, visitorIp, TOO_MANY_TRIES);
 
+// Cada demonstração cria umas 35 linhas no banco
+const TOO_MANY_DEMOS = { error: "Muitas demonstrações abertas. Tente de novo em uma hora." };
+export const demoLimits = [
+  limiter(60 * MINUTE, 100, (req) => ipKeyGenerator(req.ip ?? ""), TOO_MANY_DEMOS),
+  limiter(60 * MINUTE, 30, visitorIp, TOO_MANY_DEMOS),
+];
+
 export const signUpLimit = limiter(60 * MINUTE, 10, visitorIp, {
   error: "Muitos cadastros deste endereço. Tente de novo em uma hora.",
 });

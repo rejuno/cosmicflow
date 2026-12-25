@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMinutes, formatDuration, formatHour } from "./format";
+import { addMinutes, formatDuration, formatHour, formatDemoEnd } from "./format";
 import { moonHint } from "./moon";
 
 describe("horários do roteiro", () => {
@@ -21,4 +21,8 @@ describe("dica da Lua", () => {
     expect(moonHint(0.25)).toBe("A Lua atrapalha um pouco");
     expect(moonHint(0.5)).toBe("A Lua clareia muito o céu");
   });
+});
+
+it("diz quando a demonstração se apaga, no horário de Brasília", () => {
+  expect(formatDemoEnd("2026-12-26T02:45:00.000Z")).toBe("em 25/12, às 23h45");
 });

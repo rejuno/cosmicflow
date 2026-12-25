@@ -6,6 +6,7 @@ import { z } from "zod";
 import { nightList, nightsQuery, tourList, tourSchema } from "./schemas/catalog.ts";
 import {
   codeBody,
+  demoBody,
   me,
   passwordBody,
   removeTwoFactorBody,
@@ -142,6 +143,22 @@ export const openapi = {
           401: error("E-mail ou senha não conferem"),
           403: error("O acesso desta conta foi retirado"),
           429: error("Muitas tentativas com erro"),
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/demo": {
+      post: {
+        operationId: "enterDemo",
+        summary: "Entra em uma demonstração, sem cadastro",
+        description:
+          "Cada navegador recebe uma cópia particular dos dados de exemplo, que se apaga em 24 horas. Pedir de novo com outro papel continua na mesma cópia.",
+        requestBody: body(demoBody),
+        responses: {
+          200: ok("Entrou", me),
+          400: error("O papel não existe"),
+          403: error("O acesso desta pessoa foi retirado dentro da cópia"),
+          429: error("Muitas demonstrações do mesmo endereço, ou abertas ao mesmo tempo"),
           ...INTERNAL,
         },
       },

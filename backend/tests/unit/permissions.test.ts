@@ -3,9 +3,9 @@ import { ageOn } from "../../src/domain/agencyDay.ts";
 import { can } from "../../src/domain/permissions.ts";
 import { visitorIp } from "../../src/middlewares/accountLimits.ts";
 
-const customer = { id: "ana", role: "customer", twoFactor: false };
-const guide = { id: "caio", role: "guide", twoFactor: false };
-const owner = { id: "marina", role: "owner", twoFactor: true };
+const customer = { id: "ana", role: "customer", twoFactor: false, demoUntil: null };
+const guide = { id: "caio", role: "guide", twoFactor: false, demoUntil: null };
+const owner = { id: "marina", role: "owner", twoFactor: true, demoUntil: null };
 const own = { guideId: "caio" };
 const other = { guideId: "bia" };
 
@@ -30,6 +30,11 @@ describe("quem pode o quê", () => {
 
   it("sem o código do celular ativo, a dona não pode nada", () => {
     expect(can({ ...owner, twoFactor: false }, "team:manage")).toBe(false);
+  });
+
+  it("na demonstração, a dona não precisa do código", () => {
+    const demo = { ...owner, twoFactor: false, demoUntil: "2026-12-26T12:00:00.000Z" };
+    expect(can(demo, "team:manage")).toBe(true);
   });
 
   it("sem dizer qual é a noite, o guia não pode", () => {

@@ -81,6 +81,14 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que um código reserva já foi usado, **quando** alguém o usa de novo, **então** o sistema recusa.
 - **Dado** que a dona quer trocar de celular, **quando** faz o pedido, **então** precisa da senha e de um código.
 
+### A demonstração
+- **Dado** que alguém escolhe entrar como cliente, guia ou dona, **quando** clica, **então** entra sem cadastro em uma cópia só dele.
+- **Dado** que dois visitantes estão na demonstração, **quando** um muda algo, **então** o outro não vê a mudança.
+- **Dado** que alguém sabe o id de algo de outra cópia, **quando** tenta ler, mudar ou apagar, **então** o sistema age como se aquilo não existisse.
+- **Dado** que a pessoa troca de papel, **quando** entra de novo, **então** continua na mesma cópia.
+- **Dado** que passaram 24 horas, **quando** alguém usa a cópia antiga, **então** o sistema recusa, e ela é apagada na próxima vez que alguém abrir uma nova.
+- **Dado** que há 500 cópias abertas, **quando** chega mais um visitante, **então** o sistema pede para tentar mais tarde.
+
 ## 9. Avisar se o céu melhorar
 - **Dado** que o cliente pediu o aviso, **quando** a nota chega a 4 ou mais e ainda há vaga, **então** ele recebe um e-mail, uma vez só.
 - **Dado** que a noite está lotada e ele não tem reserva nela, **quando** o céu melhora, **então** nada é enviado até abrir uma vaga.

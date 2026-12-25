@@ -82,6 +82,7 @@ export type Person = {
   email: string;
   role: "customer" | "guide" | "owner";
   twoFactor: boolean; // o código do celular está ativo
+  demoUntil: string | null; // quando a demonstração se apaga; null em uma conta de verdade
 };
 
 // POST /v1/auth/two-factor/setup

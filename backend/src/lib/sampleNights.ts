@@ -1,14 +1,50 @@
 /*
- * CRIA NO BANCO AS NOITES DE EXEMPLO QUE FALTAM. Rodar de novo não duplica nada.
+ * ENCHE UMA CÓPIA COM OS DADOS DE EXEMPLO, e cria as noites que faltam. Rodar de novo não duplica nada.
  * Uma noite cancelada continua cancelada: basta ela existir, em qualquer situação, para o dia contar
  * como preenchido.
  */
 import { agencyToday } from "../domain/agencyDay.ts";
+import { sampleEmail, TOURS } from "../domain/sampleData.ts";
 import { planNights } from "../domain/sampleNights.ts";
 import type { Db } from "./db.ts";
+import { forWorkspace, MAIN_WORKSPACE } from "./workspaces.ts";
+
+const emailIn = (workspaceId: string, email: string) =>
+  sampleEmail(email, workspaceId === MAIN_WORKSPACE ? null : workspaceId);
+
+type Person = { name: string; email: string; phone: string; role: "customer" | "guide" | "owner" };
+
+// Os lugares são de todos, e já precisam existir
+export async function fillWorkspace(
+  allDb: Db,
+  workspaceId: string,
+  people: Person[],
+  now: Date,
+): Promise<void> {
+  const db = forWorkspace(allDb, workspaceId);
+  const places = await allDb.place.findMany({ select: { id: true, slug: true } });
+  await db.user.createMany({
+    data: people.map((p) => ({ ...p, email: emailIn(workspaceId, p.email) })),
+    skipDuplicates: true,
+  });
+  await db.tour.createMany({
+    data: TOURS.map(({ place: slug, ...tour }) => {
+      const place = places.find((p) => p.slug === slug);
+      if (!place) throw new Error(`Dados de exemplo: não encontrei "${slug}" no banco`);
+      return { ...tour, placeId: place.id };
+    }),
+    skipDuplicates: true,
+  });
+  await addMissingNights(allDb, now, workspaceId);
+}
 
 // Diz quantas noites criou
-export async function addMissingNights(db: Db, now: Date): Promise<number> {
+export async function addMissingNights(
+  allDb: Db,
+  now: Date,
+  workspaceId = MAIN_WORKSPACE,
+): Promise<number> {
+  const db = forWorkspace(allDb, workspaceId);
   const planned = planNights(agencyToday(now));
   const [tours, guides, existing] = await Promise.all([
     db.tour.findMany({ select: { id: true, slug: true, defaultSeats: true } }),
@@ -26,7 +62,7 @@ export async function addMissingNights(db: Db, now: Date): Promise<number> {
 
   const missing = planned.flatMap(({ tour: slug, guide: email, date, startsAt }) => {
     const tour = tours.find((t) => t.slug === slug);
-    const guide = guides.find((g) => g.email === email);
+    const guide = guides.find((g) => g.email === emailIn(workspaceId, email));
     if (!tour || !guide || filled.has(key(slug, date))) return [];
     return [
       {

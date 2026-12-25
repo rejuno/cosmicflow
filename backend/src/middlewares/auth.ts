@@ -10,18 +10,26 @@ import type { Me } from "../schemas/account.ts";
 import { findCurrentUser } from "../services/account.ts";
 import { isAllowedOrigin } from "./cors.ts";
 
-type WithUser = RequestHandler<Record<string, string>, unknown, unknown, unknown, { user: Me }>;
+type WithUser = RequestHandler<
+  Record<string, string>,
+  unknown,
+  unknown,
+  unknown,
+  { user: Me; workspaceId: string }
+>;
 
 export function sendCookies(res: Response, cookies: string[]): void {
   if (cookies.length > 0) res.append("Set-Cookie", cookies);
 }
 
-// Sem login, responde 401. Com login, a pessoa fica em res.locals.user
+// Sem login, responde 401. Com login, a pessoa fica em res.locals.user, e a cópia dos dados dela
+// em res.locals.workspaceId
 export const requireUser: WithUser = async (req, res, next) => {
-  const { data: user, cookies } = await findCurrentUser(fromNodeHeaders(req.headers));
+  const { data, cookies } = await findCurrentUser(fromNodeHeaders(req.headers));
   sendCookies(res, cookies);
-  if (!user) throw new HttpError(401, "Entre na sua conta para continuar");
-  res.locals.user = user;
+  if (!data) throw new HttpError(401, "Entre na sua conta para continuar");
+  res.locals.user = data.user;
+  res.locals.workspaceId = data.workspaceId;
   next();
 };
 

@@ -12,4 +12,5 @@ export const db: Db = createDb(TEST_DATABASE_URL);
 
 export async function clearDb(): Promise<void> {
   await db.$executeRaw`TRUNCATE "nights", "tours", "places", "users" CASCADE`;
+  await db.workspace.deleteMany({ where: { expiresAt: { not: null } } }); // a principal fica
 }

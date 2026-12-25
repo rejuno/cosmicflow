@@ -62,7 +62,7 @@ export async function verifySignIn(code: string, headers: Headers): Promise<With
   // A resposta da biblioteca não traz o papel: lê a sessão que acabou de nascer
   const { data } = await findCurrentUser(asRequest(cookies));
   if (!data) throw accessRemoved();
-  return { data, cookies };
+  return { data: data.user, cookies };
 }
 
 // Mostra o segredo novo. O código só passa a valer depois de activate

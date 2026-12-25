@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import {
   activateTwoFactor,
+  enterDemo,
   getMe,
   removeTwoFactor,
   signIn,
@@ -75,6 +76,7 @@ function useEnter<T, R extends Person | null>(enter: (data: T) => Promise<R>) {
 
 export const useSignIn = () => useEnter(signIn);
 export const useVerifyCode = () => useEnter(verifyCode);
+export const useEnterDemo = () => useEnter(enterDemo);
 export const useSignUp = () => useEnter(signUp);
 export const useActivateTwoFactor = () => useEnter(activateTwoFactor);
 export const useRemoveTwoFactor = () => useEnter(removeTwoFactor);

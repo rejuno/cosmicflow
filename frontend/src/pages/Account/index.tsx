@@ -4,10 +4,12 @@
  * o nome aparece depois que o servidor responde.
  */
 import { Navigate } from "react-router";
+import DemoButtons from "../../components/agency/DemoButtons";
 import Footer from "../../components/agency/Footer";
 import SiteLink from "../../components/agency/SiteLink";
 import { LINKS } from "../../content/links";
 import { useMe, useSignOut } from "../../hooks/session";
+import { formatDemoEnd } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
 import type { Person } from "../../services/types";
 import TwoFactor from "./TwoFactor";
@@ -34,6 +36,15 @@ function Welcome({ me, signOut }: { me: Person; signOut: SignOut }) {
 
   return (
     <>
+      {me.demoUntil && (
+        <aside className="demo account__demo" aria-label="Demonstração">
+          <p>
+            <strong>Você está em uma demonstração.</strong> Pode mexer à vontade: só você vê esta
+            cópia, e ela se apaga {formatDemoEnd(me.demoUntil)}.
+          </p>
+          <DemoButtons current={me.role} />
+        </aside>
+      )}
       <h1 className="section-title">
         Olá, <em>{me.name.split(" ")[0]}</em>
       </h1>
@@ -61,7 +72,7 @@ function Welcome({ me, signOut }: { me: Person; signOut: SignOut }) {
           Não deu para sair agora. Você continua conectado neste navegador. Tente de novo.
         </p>
       )}
-      {me.role === "owner" && <TwoFactor active={me.twoFactor} />}
+      {me.role === "owner" && !me.demoUntil && <TwoFactor active={me.twoFactor} />}
     </>
   );
 }

@@ -1,0 +1,80 @@
+/*
+ * AS CÓPIAS DOS DADOS: a principal e uma por visitante da demonstração.
+ * O filtro por cópia fica só aqui. Quem consulta passeio, noite ou pessoa usa workspaceDb().
+ */
+import { randomUUID } from "node:crypto";
+import { getDb, type Db } from "./db.ts";
+
+// Criada pela migração. É também o padrão da coluna workspace_id
+export const MAIN_WORKSPACE = "00000000-0000-4000-8000-000000000001";
+
+const DEMO_HOURS = 24;
+
+// Só as tabelas que têm a etiqueta. As outras, e o SQL escrito à mão, ficam de fora de propósito
+export type WorkspaceDb = Pick<Db, "user" | "tour" | "night">;
+
+const FILTERED = new Set([
+  "findFirst",
+  "findFirstOrThrow",
+  "findMany",
+  "findUnique",
+  "findUniqueOrThrow",
+  "count",
+  "update",
+  "updateMany",
+  "delete",
+  "deleteMany",
+]);
+
+export function forWorkspace(db: Db, workspaceId: string): WorkspaceDb {
+  return db.$extends({
+    query: {
+      $allModels: {
+        $allOperations({ model, operation, args, query }) {
+          const input = args as { where?: object; data?: object | object[] };
+          // A etiqueta vem por último: ninguém consegue trocar a cópia pelos argumentos
+          if (FILTERED.has(operation)) {
+            return query({ ...input, where: { ...input.where, workspaceId } } as typeof args);
+          }
+          if (operation === "create" || operation === "createMany") {
+            const label = (row: object) => ({ ...row, workspaceId });
+            const data = Array.isArray(input.data)
+              ? input.data.map(label)
+              : label(input.data ?? {});
+            return query({ ...input, data } as typeof args);
+          }
+          // Negar é melhor do que esquecer o filtro em uma operação nova
+          throw new Error(`${model}.${operation} ainda não sabe separar as cópias`);
+        },
+      },
+    },
+  }) as unknown as WorkspaceDb;
+}
+
+export const workspaceDb = (workspaceId: string) => forWorkspace(getDb(), workspaceId);
+
+export interface Demo {
+  id: string;
+  expiresAt: Date;
+}
+
+// Só uma demonstração que ainda vale. A principal nunca sai daqui
+export async function findDemo(id: string, db = getDb(), now = new Date()): Promise<Demo | null> {
+  const demo = await db.workspace.findFirst({ where: { id, expiresAt: { gt: now } } });
+  return demo?.expiresAt ? { id: demo.id, expiresAt: demo.expiresAt } : null;
+}
+
+// Apaga as vencidas, com tudo o que é delas, e diz quantas continuam abertas
+export async function clearOldDemos(db: Db, now: Date): Promise<number> {
+  await db.workspace.deleteMany({ where: { expiresAt: { lte: now } } });
+  return db.workspace.count({ where: { expiresAt: { not: null } } });
+}
+
+export async function createDemo(db: Db, now: Date): Promise<Demo> {
+  const demo = {
+    id: randomUUID(),
+    expiresAt: new Date(now.getTime() + DEMO_HOURS * 60 * 60 * 1000),
+  };
+  await db.workspace.create({ data: demo });
+  return demo;
+}

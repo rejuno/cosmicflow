@@ -28,6 +28,21 @@ enum NightStatus {
   @@map("night_status")
 }
 
+/// Uma cópia dos dados da agência. A principal é a de verdade e nunca vence.
+/// As outras são demonstrações: cada visitante tem a sua, e apagar a linha apaga tudo dela
+model Workspace {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Vazio só na principal
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+
+  users  User[]
+  tours  Tour[]
+  nights Night[]
+
+  @@index([expiresAt])
+  @@map("workspaces")
+}
+
 /// Cliente, guia ou dona
 model User {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -38,6 +53,9 @@ model User {
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
 
   // Do cadastro do cliente. A equipe não preenche
   birthDate             DateTime? @map("birth_date") @db.Date
@@ -55,11 +73,14 @@ model User {
   /// Ligado só depois que a pessoa digita um código certo. Obrigatório para a dona
   twoFactorEnabled Boolean @default(false) @map("two_factor_enabled")
 
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   nights    Night[]
   sessions  Session[]
   accounts  Account[]
   twoFactor TwoFactor?
 
+  // Para as noites apontarem para alguém da mesma cópia
+  @@unique([workspaceId, id])
   @@map("users")
 }
 
@@ -153,16 +174,22 @@ model Place {
 model Tour {
   id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   placeId         String @map("place_id") @db.Uuid
-  slug            String @unique
+  slug            String
   name            String
   summary         String
   priceCents      Int    @map("price_cents")
   defaultSeats    Int    @map("default_seats")
   durationMinutes Int    @map("duration_minutes")
 
-  place  Place   @relation(fields: [placeId], references: [id], onDelete: Restrict)
-  nights Night[]
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
 
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  place     Place     @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  nights    Night[]
+
+  @@unique([workspaceId, slug])
+  @@unique([workspaceId, id])
   @@index([placeId])
   @@map("tours")
 }
@@ -178,12 +205,18 @@ model Night {
   seats     Int
   status    NightStatus @default(open)
 
-  tour  Tour @relation(fields: [tourId], references: [id], onDelete: Restrict)
-  guide User @relation(fields: [guideId], references: [id], onDelete: Restrict)
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  // Os dois campos juntos: o banco recusa uma noite com passeio ou guia de outra cópia.
+  // NoAction impede apagar um passeio que tem noites, mas deixa apagar a cópia inteira
+  tour      Tour      @relation(fields: [workspaceId, tourId], references: [workspaceId, id], onDelete: NoAction)
+  guide     User      @relation(fields: [workspaceId, guideId], references: [workspaceId, id], onDelete: NoAction)
 
   // Só entre as noites abertas: uma cancelada não impede marcar de novo
   @@unique([guideId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_guide")
   @@unique([tourId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_tour")
-  @@index([nightDate])
+  @@index([workspaceId, nightDate])
   @@map("nights")
 }

@@ -4,6 +4,7 @@
  * com um relógio rodando sem ninguém no site.
  */
 import { agencyToday } from "../domain/agencyDay.ts";
+// eslint-disable-next-line no-restricted-imports -- addMissingNights escolhe a cópia principal
 import { getDb } from "../lib/db.ts";
 import { errorMessage } from "../lib/errors.ts";
 import { addMissingNights } from "../lib/sampleNights.ts";
