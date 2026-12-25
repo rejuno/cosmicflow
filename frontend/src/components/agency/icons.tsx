@@ -19,3 +19,25 @@ export const CheckIcon = () => (
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Icon>
 );
+
+// Um traço só, para os que não precisam de mais nada
+const PATHS = {
+  home: "m4 11 8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6",
+  trips: "M4 8.5h16V19H4zM9 8.5V5.5h6v3M4 13h16",
+  book: "M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17ZM12 8v8M8 12h8",
+  person: "M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM5 20c.4-4 3.2-6 7-6s6.6 2 7 6",
+  site: "M10 6 4 12l6 6M4 12h16",
+  signOut: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
+  date: "M5 6h14v14H5zM5 10.5h14M9 3.5v4M15 3.5v4",
+  place:
+    "M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11ZM12 7.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6Z",
+  people:
+    "M9 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM3.5 19c.3-3.2 2.5-5 5.5-5s5.2 1.8 5.5 5M15.5 6.5a2.7 2.7 0 0 1 0 5.2M17 14.5c2 .5 3.2 2 3.5 4.5",
+};
+export type IconName = keyof typeof PATHS;
+
+export const LineIcon = ({ name }: { name: IconName }) => (
+  <Icon>
+    <path d={PATHS[name]} />
+  </Icon>
+);

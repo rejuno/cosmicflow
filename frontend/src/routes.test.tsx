@@ -37,7 +37,15 @@ describe("Rotas", () => {
           { path: "trilha-celeste/passeios/:slug", file: "pages/TourDetails/index.tsx" },
           { path: "trilha-celeste/reservar", file: "pages/Reserve/index.tsx" },
           { path: "trilha-celeste/comprovante", file: "pages/Receipt/index.tsx" },
+        ],
+      },
+      {
+        file: "layouts/AccountLayout.tsx",
+        children: [
           { path: "trilha-celeste/conta", file: "pages/Account/index.tsx" },
+          { path: "trilha-celeste/conta/viagens", file: "pages/Account/Trips.tsx" },
+          { path: "trilha-celeste/conta/viagem", file: "pages/Account/Trip.tsx" },
+          { path: "trilha-celeste/conta/dados", file: "pages/Account/Details.tsx" },
         ],
       },
       {

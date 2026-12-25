@@ -1,0 +1,63 @@
+/* O roteiro: horário, ponto luminoso e a linha que liga um ao outro */
+.trilha .tour-schedule {
+  display: grid;
+  gap: 30px;
+}
+.trilha .tour-schedule li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  column-gap: 46px;
+}
+.trilha .tour-schedule__time {
+  grid-row: span 2;
+  font: 600 25px/1.2 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--pink);
+  text-align: right;
+  white-space: nowrap;
+}
+.trilha .tour-schedule li::before {
+  content: "";
+  position: absolute;
+  left: 96px;
+  top: 10px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 5px rgba(244, 166, 160, 0.16),
+    0 0 18px 4px rgba(244, 166, 160, 0.4);
+}
+.trilha .tour-schedule li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 101px;
+  top: 30px;
+  bottom: -32px;
+  width: 1px;
+  background: color-mix(in oklab, var(--pink) 40%, transparent);
+}
+.trilha .tour-schedule h3 {
+  font-size: 25px;
+}
+.trilha .tour-schedule p {
+  color: #cfc5de;
+  margin-top: 4px;
+}
+@media (max-width: 639px) {
+  .trilha .tour-schedule li {
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 38px;
+  }
+  .trilha .tour-schedule__time {
+    font-size: 21px;
+  }
+  .trilha .tour-schedule li::before {
+    left: 69px;
+  }
+  .trilha .tour-schedule li:not(:last-child)::after {
+    left: 74px;
+  }
+}

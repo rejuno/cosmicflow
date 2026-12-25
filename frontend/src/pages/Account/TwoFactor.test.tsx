@@ -5,7 +5,8 @@ import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
 import { renderWithProviders } from "../../test/render";
 import { server } from "../../test/server";
-import Account from ".";
+import AccountLayout from "../../layouts/AccountLayout";
+import Details from "./Details";
 
 const URI = "otpauth://totp/Trilha%20Celeste:marina?secret=ABCDEFGHIJ&issuer=Trilha%20Celeste";
 const MARINA = {
@@ -21,7 +22,9 @@ function open(twoFactor: boolean, role = "owner") {
   server.use(
     http.get("*/v1/me", () => HttpResponse.json({ user: { ...MARINA, role, twoFactor } })),
   );
-  const Site = createRoutesStub([{ path: "/", Component: Account }]);
+  const Site = createRoutesStub([
+    { Component: AccountLayout, children: [{ path: "/", Component: Details }] },
+  ]);
   renderWithProviders(<Site />);
   return userEvent.setup();
 }
@@ -69,6 +72,6 @@ it("trocar de celular: mostra o erro no campo certo e volta para o começo da at
 
 it("cliente não vê essa parte", async () => {
   open(false, "customer");
-  await screen.findByRole("heading", { name: "Olá, Marina" });
+  await screen.findByRole("heading", { name: "Meus dados" });
   expect(screen.queryByRole("heading", { name: "Código do celular" })).not.toBeInTheDocument();
 });

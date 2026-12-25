@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
 import type { Booking } from "../services/types";
 import { readChoice, withChoice } from "./bookingChoice";
-import { bookingCode, splitBookings } from "./bookings";
+import { bookingCode, countdown, packingItems, splitBookings } from "./bookings";
+import { calendarFile } from "./calendarFile";
+import { addMonths, monthDays } from "./month";
 
 const booking = (date: string, status: Booking["status"] = "confirmed") =>
   ({ status, night: { date, startsAt: `${date}T23:30:00.000Z` } }) as Booking;
@@ -39,4 +41,44 @@ it.each([
   "passeio=observacao&noite=2026-12-26",
 ])("uma escolha estranha (%s) é ignorada", (query) => {
   expect(readChoice(new URLSearchParams(query))).toBeNull();
+});
+
+it.each([
+  ["2026-12-24", null],
+  ["2026-12-25", "É hoje"],
+  ["2026-12-26", "É amanhã"],
+  ["2027-01-02", "Faltam 8 dias"],
+])("a contagem para %s", (date, text) => {
+  expect(countdown(date, "2026-12-25")).toBe(text);
+});
+
+it("a lista do que levar sai do texto do passeio", () => {
+  expect(packingItems("Casaco, lanterna com luz vermelha e repelente.")).toEqual([
+    "Casaco",
+    "Lanterna com luz vermelha",
+    "Repelente",
+  ]);
+});
+
+it("o arquivo da agenda usa UTC e protege as vírgulas", () => {
+  const file = calendarFile(
+    {
+      id: "r1",
+      title: "Observação",
+      place: "Centro, Alto Paraíso; GO",
+      description: "Levar: casaco, repelente",
+      start: "2027-01-15T23:30:00.000Z",
+      end: "2027-01-16T02:00:00.000Z",
+    },
+    "2026-12-25T12:00:00.000Z",
+  );
+  expect(file).toContain("DTSTART:20270115T233000Z\r\nDTEND:20270116T020000Z\r\n");
+  expect(file).toContain("LOCATION:Centro\\, Alto Paraíso\\; GO\r\n");
+});
+
+it("o calendário sabe onde o mês começa e quantos dias tem", () => {
+  expect(monthDays("2026-12")).toMatchObject({ blanks: 2 }); // terça-feira
+  expect(monthDays("2028-02").days).toHaveLength(29);
+  expect(addMonths("2026-12", 1)).toBe("2027-01");
+  expect(addMonths("2026-01", -1)).toBe("2025-12");
 });

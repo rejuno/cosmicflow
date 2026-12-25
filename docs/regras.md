@@ -48,6 +48,7 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o pedido diz que o céu está ruim, **quando** o servidor confere e a nota é boa, **então** vale a nota do servidor.
 - **Dado** que a reserva já foi cancelada, **quando** o cliente cancela de novo, **então** nada muda, nem a data do cancelamento.
 - **Dado** que a reserva é de outra pessoa, **quando** um cliente tenta cancelar, **então** o sistema responde que ela não existe.
+- **Dado** que o cliente clicou em cancelar, **quando** a tela pede para confirmar, **então** nada é cancelado até ele dizer que sim.
 
 ## 3. Mudar o preço
 - **Dado** que a Ana reservou por R$ 200 por pessoa, **quando** a dona muda o preço para R$ 250, **então** a Ana continua pagando R$ 200, e só as reservas novas custam R$ 250.
@@ -74,6 +75,7 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o cliente já informou quem vai, **quando** envia de novo, **então** a lista nova substitui a antiga.
 - **Dado** que o cliente mudou o contato de emergência, **então** ele muda em todas as viagens dessa pessoa.
 - **Dado** que a reserva foi cancelada ou o passeio já começou, **quando** o cliente tenta mudar quem vai, **então** o sistema recusa.
+- **Dado** que o cliente marcou o que já separou para levar, **quando** volta no mesmo navegador, **então** as marcas continuam lá. Essa lista não vai para o servidor.
 
 ## 8. Criar conta
 - **Dado** que há três campos errados, **quando** a pessoa envia o cadastro, **então** os três erros aparecem juntos, cada um no seu campo.

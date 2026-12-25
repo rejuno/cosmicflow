@@ -8,7 +8,7 @@ import SiteLink from "../../components/agency/SiteLink";
 import TripFacts from "../../components/agency/TripFacts";
 import { LINKS } from "../../content/links";
 import { TOURS } from "../../content/tours";
-import { useBookingQuery } from "../../hooks/bookings";
+import { useBookingQuery, useBookingsQuery } from "../../hooks/bookings";
 import { useMe } from "../../hooks/session";
 import { useUrlParams } from "../../hooks/useUrlParams";
 import { bookingCode } from "../../lib/bookings";
@@ -74,8 +74,8 @@ function Ticket({ booking, isNew }: { booking: Booking; isNew: boolean }) {
             </>
           )}
           <div className="actions">
-            <SiteLink to={LINKS.account} className="btn btn--primary">
-              Ver minhas reservas
+            <SiteLink to={LINKS.trip(booking.id)} className="btn btn--primary">
+              Ver a viagem
             </SiteLink>
             <SiteLink to={LINKS.tours} className="btn">
               Ver outros passeios
@@ -91,7 +91,10 @@ export default function Receipt() {
   const id = useUrlParams()?.get("reserva");
   const { state } = useLocation();
   const { data: me } = useMe({ always: true });
-  const { data: booking, error, isFetching, refetch } = useBookingQuery(me, id ?? "");
+  const { data: bookings } = useBookingsQuery(me);
+  const { data: detail, error, isFetching, refetch } = useBookingQuery(me, id ?? "");
+  // Quem acabou de reservar já tem a reserva na lista
+  const booking = detail ?? bookings?.find((item) => item.id === id);
   if (me === null) return <Navigate to={LINKS.signIn} replace />;
 
   const missing = id === "" || (error instanceof ApiError && error.status === 404);
@@ -103,7 +106,7 @@ export default function Receipt() {
       <>
         <h1 className="section-title">Reserva não encontrada</h1>
         <p>O endereço pode estar errado, ou a reserva é de outra conta.</p>
-        <SiteLink to={LINKS.account} className="btn btn--primary">
+        <SiteLink to={LINKS.trips} className="btn btn--primary">
           Ver minhas reservas
         </SiteLink>
       </>

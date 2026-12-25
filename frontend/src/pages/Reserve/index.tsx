@@ -210,7 +210,7 @@ function Trip({ choice }: { choice: BookingChoice }) {
         </p>
         {error && (
           <div className="form__error" role="alert">
-            {error.message} <SiteLink to={LINKS.account}>Ver minhas reservas</SiteLink>
+            {error.message} <SiteLink to={LINKS.trips}>Ver minhas reservas</SiteLink>
           </div>
         )}
         <SubmitButton pending={booking} label="Confirmar reserva" waiting="Reservando…" />

@@ -6,6 +6,7 @@
 import { useRef } from "react";
 import type { Dispatch, Ref, SetStateAction } from "react";
 import Moon from "../../components/agency/Moon";
+import Score from "../../components/agency/Score";
 import SiteLink from "../../components/agency/SiteLink";
 import { LINKS } from "../../content/links";
 import { TOURS } from "../../content/tours";
@@ -23,34 +24,16 @@ import {
   formatHour,
   formatLongDate,
   formatPrice,
-  formatScore,
   plural,
   todayInBrasilia,
 } from "../../lib/format";
 import { moonName, moonPhase } from "../../lib/moon";
-import { LEVEL_DOTS, LEVEL_NAMES } from "../../lib/sky";
-import type { Night, NightSky } from "../../services/types";
+import type { Night } from "../../services/types";
 
 const ORDERS = [
   { value: "date", label: "Data mais próxima" },
   { value: "sky", label: "Melhor céu" },
 ] as const;
-
-function Score({ sky }: { sky: NightSky }) {
-  if (sky.status !== "available") {
-    return (
-      <span className="departure__no-score">
-        {sky.status === "too_early" ? "Nota do céu 7 dias antes" : "Previsão fora do ar"}
-      </span>
-    );
-  }
-  return (
-    <span className={`score score--${sky.level}`}>
-      <i className={LEVEL_DOTS[sky.level]} aria-hidden="true" />
-      <b>{formatScore(sky.score)}</b> <span>{LEVEL_NAMES[sky.level]}</span>
-    </span>
-  );
-}
 
 type DepartureProps = { night: Night; people: number; place?: string; best: boolean };
 

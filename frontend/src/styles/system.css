@@ -1,0 +1,379 @@
+/* O SISTEMA DE QUEM ENTROU: menu ao lado e a tela toda para o conteúdo */
+.trilha.system {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  min-height: 100svh;
+  background: var(--indigo);
+}
+.trilha .system__rail {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 22px 10px;
+  background: var(--night);
+  border-right: 1px solid var(--line);
+}
+.trilha .system__brand {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.trilha .system__brand svg {
+  width: 38px;
+  height: 38px;
+}
+.trilha .system__brand span {
+  display: none;
+}
+.trilha .system__menu,
+.trilha .system__foot {
+  display: grid;
+  gap: 4px;
+}
+.trilha .system__foot {
+  margin-top: auto;
+}
+.trilha .system__menu a,
+.trilha .system__foot :is(a, button) {
+  width: 76px;
+  min-height: 58px;
+  border-radius: 16px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  color: #cbc1da;
+  font: 600 12px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+.trilha .system__menu a:hover,
+.trilha .system__foot :is(a, button):hover {
+  color: var(--star);
+  background: color-mix(in oklab, var(--star) 8%, transparent);
+}
+.trilha .system__menu a[aria-current] {
+  color: var(--pink);
+  background: color-mix(in oklab, var(--pink) 18%, transparent);
+}
+.trilha .system__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.trilha .system__main > main {
+  flex: 1;
+  display: grid;
+  outline: none;
+}
+.trilha .system__demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 10px 40px;
+  font-size: 14px;
+  background: var(--plum);
+}
+.trilha .system__demo .demo__roles {
+  margin: 0;
+}
+.trilha .system__demo .btn {
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 14px;
+  border-color: color-mix(in oklab, var(--star) 30%, transparent);
+}
+.trilha .system__demo [aria-pressed="true"] {
+  background: var(--night);
+}
+.trilha .system__error {
+  padding: 14px 40px;
+}
+.trilha .system__wait {
+  grid-column: 1 / -1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+.trilha .system__wait svg {
+  width: 64px;
+  height: 64px;
+}
+.trilha .system__wait .btn {
+  margin-top: 16px;
+}
+
+/* ---------- uma tela ---------- */
+.trilha .screen {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  overflow: clip;
+  align-content: stretch;
+}
+.trilha .screen__side {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 26px;
+  padding: 36px 40px;
+}
+.trilha .screen dl,
+.trilha .screen h2 {
+  font-variant-numeric: lining-nums;
+}
+.trilha .screen--banner .screen__side {
+  padding: 48px;
+}
+/* a foto só de capa, que some para dar lugar à lista */
+.trilha .screen__banner {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  object-position: 50% 40%;
+  opacity: 0.55;
+  mask-image: linear-gradient(#000 35%, transparent);
+}
+.trilha .screen__title {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.trilha .screen__title h1 {
+  font-size: 48px;
+}
+.trilha .screen__title p {
+  color: #e1d8ea;
+}
+.trilha .screen__title .btn {
+  margin-top: 14px;
+}
+.trilha .system .btn,
+.trilha.system .btn {
+  min-height: 46px;
+}
+.trilha.system .btn:not(.btn--primary) {
+  border-color: color-mix(in oklab, var(--star) 32%, transparent);
+}
+.trilha .btn--danger {
+  color: var(--poor);
+}
+.trilha.system .btn--danger:not(.btn--primary) {
+  border-color: var(--poor);
+}
+.trilha .btn .icon {
+  width: 19px;
+  height: 19px;
+}
+.trilha .card {
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--star) 6%, transparent);
+}
+.trilha .card h2,
+.trilha .card__head h2,
+.trilha .panel h2,
+.trilha .panel legend {
+  font: 600 25px/1.1 var(--serif);
+}
+.trilha .card h2 em {
+  font-weight: 500;
+  color: var(--pink);
+}
+.trilha .card > h2 + p {
+  margin-top: 6px;
+}
+.trilha .card > .btn {
+  margin-top: 14px;
+}
+.trilha .card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 44px;
+}
+.trilha .rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.trilha .rows > div:first-child {
+  border-top: 0;
+}
+.trilha .rows dt {
+  color: var(--lilac);
+}
+.trilha .rows dd {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.trilha .tabs {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.trilha .tabs button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: #cbc1da;
+  font: 600 14px/1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.trilha .tabs button:hover {
+  color: var(--star);
+}
+.trilha .tabs button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+.trilha .tabs [aria-pressed="true"] {
+  color: var(--star);
+  background: color-mix(in oklab, var(--star) 14%, transparent);
+}
+.trilha .arrows {
+  display: flex;
+  gap: 4px;
+}
+.trilha .arrows button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in oklab, var(--star) 30%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.trilha .arrows button:hover:not(:disabled) {
+  border-color: var(--pink);
+}
+.trilha .arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.trilha .status {
+  justify-self: start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: 600 14px/1.3 var(--sans);
+  color: var(--fair);
+  background: color-mix(in oklab, currentColor 14%, transparent);
+  white-space: nowrap;
+}
+.trilha .status--confirmed {
+  color: var(--good);
+}
+.trilha .status--cancelled {
+  color: var(--poor);
+}
+.trilha .empty {
+  max-width: 44ch;
+  font-size: 15px;
+  color: var(--lilac);
+}
+
+@media (max-width: 899px) {
+  .trilha.system {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-bottom: 72px;
+  }
+  .trilha .system__rail {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    padding: 14px 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .trilha .system__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 24px/1 var(--serif);
+  }
+  .trilha .system__brand svg {
+    width: 28px;
+    height: 28px;
+  }
+  .trilha .system__brand span {
+    display: inline;
+  }
+  /* o menu desce para perto do dedo; sair e voltar ao site ficam em Conta */
+  .trilha .system__menu {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--night);
+    border-top: 1px solid var(--line);
+  }
+  .trilha .system__menu a {
+    width: auto;
+    min-height: 56px;
+    font-size: 13px;
+  }
+  .trilha .system__menu a[aria-current] {
+    background: none;
+  }
+  .trilha .system__foot {
+    display: none;
+  }
+  .trilha .system__demo,
+  .trilha .system__error {
+    padding-inline: 24px;
+  }
+  .trilha .system__demo .demo__roles {
+    flex: 1 1 260px;
+  }
+  .trilha .screen__side,
+  .trilha .screen--banner .screen__side {
+    padding: 28px 24px;
+  }
+  .trilha .screen__banner {
+    height: 220px;
+  }
+  .trilha .screen__title h1 {
+    font-size: 40px;
+  }
+}
+@media (max-width: 639px) {
+  .trilha .screen__side,
+  .trilha .screen--banner .screen__side {
+    padding: 26px 20px;
+  }
+  .trilha .system__rail,
+  .trilha .system__demo,
+  .trilha .system__error {
+    padding-inline: 20px;
+  }
+}

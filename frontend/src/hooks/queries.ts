@@ -57,8 +57,8 @@ const skyScoreQuery = ({ latitude, longitude }: Place, date?: string) => ({
   staleTime: 30 * 60 * 1000, // a previsão muda poucas vezes por dia
 });
 
-export function useSkyScoreQuery(place: Place) {
-  return useQuery(skyScoreQuery(place));
+export function useSkyScoreQuery(place: Place, date?: string) {
+  return useQuery(skyScoreQuery(place, date));
 }
 
 // As noites depois de hoje. Só busca quando a pessoa abre o painel (today chega preenchido)

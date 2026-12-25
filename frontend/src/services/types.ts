@@ -76,7 +76,7 @@ export type Night = {
   sky: NightSky;
 };
 
-// GET /v1/bookings e /v1/bookings/{id}, e a resposta de reservar
+// GET /v1/bookings, e a resposta de reservar
 export type Booking = {
   id: string;
   status: "confirmed" | "awaiting_customer" | "choose_date" | "cancelled";
@@ -92,6 +92,30 @@ export type Booking = {
     place: { name: string; city: string };
     guide: { name: string };
   };
+};
+
+// GET /v1/bookings/{id}, e a resposta de cancelar e de dizer quem vai
+export type BookingDetail = Booking & {
+  travelers: string[]; // vazio até a pessoa informar
+  guideNote: string | null;
+  emergencyContact: { name: string; phone: string } | null;
+  sky: NightSky;
+  // Quem decide é o servidor: a tela só mostra a resposta
+  cancellation: {
+    allowed: boolean;
+    answer: "in_time" | "bad_sky" | "too_late" | "sky_unknown" | "started" | "already_cancelled";
+    freeUntil: string;
+  };
+  cancelledAt: string | null;
+  cancelReason: "customer" | "sky" | null;
+};
+
+// PUT /v1/bookings/{id}/travelers. O que não for enviado é apagado
+export type TravelersData = {
+  travelers: string[];
+  guideNote?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
 };
 
 // POST /v1/bookings. A chave é a mesma ao repetir uma tentativa sem resposta
