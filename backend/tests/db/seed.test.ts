@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
 import { seed, seedIfEmpty } from "../../prisma/seed.ts";
+import { addMissingNights } from "../../src/lib/sampleNights.ts";
 import { clearDb, db } from "./testDb.ts";
 
 const NOW = new Date("2026-12-24T01:00:00Z"); // ainda dia 23 na Chapada
@@ -44,4 +45,62 @@ it("uma publicação nova não traz de volta a noite que foi cancelada", async (
   expect(await seedIfEmpty(db, NOW)).toBe(false);
 
   expect(await db.night.count()).toBe(nights);
+});
+
+const DAY = 24 * 60 * 60 * 1000;
+const inDays = (days: number) => new Date(NOW.getTime() + days * DAY);
+const lastNight = async () =>
+  (await db.night.findFirstOrThrow({ orderBy: { nightDate: "desc" } })).nightDate;
+
+it("dias depois, cria só as noites que faltam até completar 30 dias", async () => {
+  await seed(db, NOW);
+  const before = await db.night.count();
+
+  const added = await addMissingNights(db, inDays(7));
+
+  expect(added).toBe(6); // uma semana inteira da agenda
+  expect(await db.night.count()).toBe(before + 6);
+  expect((await lastNight()) > inDays(33)).toBe(true);
+  expect(await addMissingNights(db, inDays(7))).toBe(0);
+});
+
+it("volta a ter noites mesmo depois de meses sem visita", async () => {
+  await seed(db, NOW);
+  await addMissingNights(db, inDays(120));
+  expect(await db.night.count({ where: { startsAt: { gt: inDays(120) } } })).toBeGreaterThan(20);
+});
+
+it("renovar não traz de volta a noite cancelada, e usa as vagas que a dona definiu", async () => {
+  await seed(db, NOW);
+  const night = await db.night.findFirstOrThrow({ orderBy: { startsAt: "asc" } });
+  await db.night.update({ where: { id: night.id }, data: { status: "cancelled" } });
+  await db.tour.update({ where: { slug: "astrofoto" }, data: { defaultSeats: 4 } });
+
+  await addMissingNights(db, inDays(7));
+
+  const sameDay = { tourId: night.tourId, nightDate: night.nightDate };
+  expect(await db.night.findMany({ where: sameDay })).toHaveLength(1);
+  const newest = await db.night.findFirstOrThrow({
+    where: { tour: { slug: "astrofoto" } },
+    orderBy: { nightDate: "desc" },
+  });
+  expect(newest.seats).toBe(4);
+});
+
+it("guia que saiu da equipe não recebe noite nova", async () => {
+  await seed(db, NOW);
+  const bia = await db.user.update({
+    where: { email: "bia@trilhaceleste.example" },
+    data: { active: false },
+  });
+  const before = await db.night.count({ where: { guideId: bia.id } });
+  await addMissingNights(db, inDays(14));
+  expect(await db.night.count({ where: { guideId: bia.id } })).toBe(before);
+});
+
+it("dois servidores renovando ao mesmo tempo não duplicam noites", async () => {
+  await seed(db, NOW);
+  const before = await db.night.count();
+  await Promise.all([addMissingNights(db, inDays(7)), addMissingNights(db, inDays(7))]);
+  expect(await db.night.count()).toBe(before + 6);
 });

@@ -6,6 +6,7 @@ import { findNights } from "../lib/catalog.ts";
 import { errorMessage } from "../lib/errors.ts";
 import { forecastNights } from "../lib/night.ts";
 import type { NightList, NightSky, NightsQuery } from "../schemas/catalog.ts";
+import { renewSampleNights } from "./sampleNights.ts";
 import { getSkyScore } from "./skyScore.ts";
 
 // Quanto a lista espera pela previsão. A busca continua e fica guardada para o próximo pedido
@@ -33,6 +34,7 @@ async function getNightSky(lat: number, lon: number, date: string): Promise<Nigh
 
 export async function listNights(query: NightsQuery): Promise<NightList> {
   const { tour, from, to, page, pageSize } = query;
+  await renewSampleNights();
   const { nights, total } = await findNights({
     tour,
     from,

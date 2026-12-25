@@ -9,6 +9,7 @@ vi.mock("../../src/lib/catalog.js", () => ({
   findTour: vi.fn(),
   findTours: vi.fn(),
 }));
+vi.mock("../../src/services/sampleNights.js", () => ({ renewSampleNights: vi.fn() }));
 vi.mock("../../src/services/skyScore.js", () => ({ getSkyScore: mocks.getSkyScore }));
 
 const { default: app } = await import("../../src/app.js");

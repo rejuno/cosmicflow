@@ -1,0 +1,29 @@
+/*
+ * RENOVA AS NOITES DE EXEMPLO, uma vez por dia, no primeiro pedido da lista.
+ * Nesse momento o banco já está acordado por outro motivo: não gastamos o limite grátis dele
+ * com um relógio rodando sem ninguém no site.
+ */
+import { agencyToday } from "../domain/sampleNights.ts";
+import { getDb } from "../lib/db.ts";
+import { errorMessage } from "../lib/errors.ts";
+import { addMissingNights } from "../lib/sampleNights.ts";
+
+let current: { day: string; work: Promise<void> } | undefined;
+
+// Nunca falha: se der erro, a lista sai com as noites que existem, e o próximo pedido tenta de novo
+export function renewSampleNights(now = new Date()): Promise<void> {
+  const day = agencyToday(now);
+  if (current?.day === day) return current.work; // já feito, ou outro pedido está fazendo
+
+  const work = (async () => {
+    try {
+      const added = await addMissingNights(getDb(), now);
+      if (added > 0) console.log(`Noites de exemplo criadas: ${added}`);
+    } catch (err) {
+      console.error(`Falha ao renovar as noites de exemplo: ${errorMessage(err)}`);
+      current = undefined;
+    }
+  })();
+  current = { day, work };
+  return work;
+}
