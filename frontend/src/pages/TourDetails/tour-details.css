@@ -1,0 +1,454 @@
+/* Página de um passeio, no layout aprovado no protótipo. */
+.trilha .tour-head {
+  padding-top: 40px;
+}
+.trilha .tour-head h1 {
+  text-wrap: balance;
+  font-size: clamp(42px, 5.6vw, 80px);
+  line-height: 1;
+  margin-top: 18px;
+}
+.trilha .tour-head .link {
+  font-size: 14px;
+}
+.trilha .tour-head__text {
+  font-size: 20px;
+  margin-top: 14px;
+  color: #e3d8ea;
+}
+.trilha .tour-gallery {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 14px;
+}
+.trilha .tour-gallery figure img {
+  width: 100%;
+  height: min(66svh, 600px);
+  object-fit: cover;
+  border-radius: var(--r);
+}
+.trilha .tour-gallery figcaption {
+  font-size: 13px;
+  color: var(--lilac);
+  margin-top: 10px;
+}
+.trilha .tour-gallery__enter {
+  animation: photo-enter 0.45s ease-out;
+}
+@keyframes photo-enter {
+  from {
+    opacity: 0.2;
+  }
+}
+.trilha .tour-gallery > div {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  height: min(66svh, 600px);
+}
+.trilha .tour-gallery button {
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--indigo);
+  opacity: 0.62;
+  transition: opacity 0.3s ease;
+}
+.trilha .tour-gallery button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.trilha .tour-gallery button:hover {
+  opacity: 1;
+}
+.trilha .tour-gallery button[aria-pressed="true"] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--pink);
+}
+
+.trilha .tour-body {
+  padding-block: 48px 90px;
+}
+.trilha .tour-body__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 72px;
+  align-items: start;
+}
+.trilha .tour-text {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  gap: 60px;
+}
+.trilha .tour-text h2 {
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+.trilha .tour-text > div > p:not([class]) {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #ddd3e8;
+  max-width: 62ch;
+}
+.trilha .tour-text > div > p + p {
+  margin-top: 14px;
+}
+.trilha .tour-facts {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 22px;
+  border-block: 1px solid var(--line);
+}
+.trilha .tour-facts dt {
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .tour-facts dd {
+  font: 600 26px/1.2 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .tour-schedule {
+  display: grid;
+  gap: 30px;
+}
+.trilha .tour-schedule li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  column-gap: 46px;
+}
+.trilha .tour-schedule__time {
+  grid-row: span 2;
+  font: 600 25px/1.2 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--pink);
+  text-align: right;
+  white-space: nowrap;
+}
+.trilha .tour-schedule li::before {
+  content: "";
+  position: absolute;
+  left: 96px;
+  top: 10px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 5px rgba(244, 166, 160, 0.16),
+    0 0 18px 4px rgba(244, 166, 160, 0.4);
+}
+.trilha .tour-schedule li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 101px;
+  top: 30px;
+  bottom: -32px;
+  width: 1px;
+  background: color-mix(in oklab, var(--pink) 40%, transparent);
+}
+.trilha .tour-schedule h3 {
+  font-size: 25px;
+}
+.trilha .tour-schedule p {
+  color: #cfc5de;
+  margin-top: 4px;
+}
+.trilha .tour-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+.trilha .tour-pair p {
+  color: #ddd3e8;
+}
+.trilha .tour-pair b {
+  color: var(--star);
+}
+.trilha .tour-guide {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+}
+.trilha .tour-guide img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--plum);
+  flex: none;
+}
+.trilha .tour-guide h2 {
+  margin-bottom: 8px;
+}
+.trilha .tour-guide .btn {
+  margin-top: 14px;
+}
+.trilha .tour-bar {
+  display: none;
+}
+.trilha .tour-unknown {
+  min-height: 70svh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 22px;
+}
+
+/* ---------- caixa de reserva ---------- */
+.trilha .booking {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 88px;
+  scroll-margin-top: 90px;
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: color-mix(in oklab, var(--indigo) 84%, transparent);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.32);
+}
+.trilha .booking__people {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  font-weight: 600;
+}
+.trilha .booking__people > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.trilha .booking__people button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font: 500 20px/1 var(--sans);
+}
+.trilha .booking__people button:hover:not(:disabled) {
+  border-color: var(--pink);
+}
+.trilha .booking__people button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.trilha .booking__people output {
+  min-width: 34px;
+  text-align: center;
+  font: 700 26px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .booking__nights {
+  min-width: 0;
+}
+.trilha .booking__nights legend {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.trilha .booking__nights > div,
+.trilha .booking__waiting > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.trilha .booking__more {
+  margin-top: 6px;
+  padding-block: 10px;
+  font: 600 14px/1 var(--sans);
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.trilha .night-option {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.trilha .night-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.trilha .night-option span,
+.trilha .night-option small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--lilac);
+}
+.trilha .night-option b {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.trilha .night-option i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.trilha .night-option:hover {
+  border-color: var(--lilac);
+}
+.trilha .night-option:has(:checked) {
+  border-color: var(--pink);
+  background: color-mix(in oklab, var(--pink) 14%, transparent);
+}
+.trilha .night-option:has(:focus-visible) {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.trilha .night-option:has(:disabled) {
+  opacity: 0.5;
+  border-style: dashed;
+}
+.trilha .night-option input:disabled {
+  cursor: not-allowed;
+}
+.trilha .booking__choice {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .booking__choice b {
+  display: block;
+  color: var(--star);
+}
+.trilha .booking__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.trilha .booking__total b {
+  font: 700 32px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .booking .btn--primary {
+  min-height: 50px;
+}
+.trilha .booking__note {
+  font-size: 14px;
+  color: var(--lilac);
+  text-align: center;
+}
+.trilha .booking__empty {
+  display: grid;
+  gap: 14px;
+}
+/* o lugar das noites e do botão, enquanto o servidor não responde */
+.trilha .booking__waiting {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-height: 480px;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .booking__waiting i {
+  height: 78px;
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--star) 9%, transparent);
+  animation: booking-waiting 1.6s ease-in-out infinite alternate;
+}
+@keyframes booking-waiting {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 1099px) {
+  .trilha .tour-body__grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 40px;
+  }
+  .trilha .tour-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trilha .tour-pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 899px) {
+  .trilha .tour-body__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+  .trilha .booking,
+  .trilha .tour-text {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+  .trilha .tour-bar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 12px 18px;
+    border-radius: var(--r);
+    border: 1px solid var(--line);
+    background: var(--indigo);
+    font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .trilha .tour-bar .price {
+    font-size: 28px;
+  }
+}
+@media (max-width: 639px) {
+  .trilha .tour-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .tour-gallery figure img {
+    height: 64vw;
+  }
+  .trilha .tour-gallery > div {
+    grid-template: 64px / repeat(4, minmax(0, 1fr));
+    height: auto;
+    gap: 10px;
+  }
+  .trilha .tour-schedule li {
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 38px;
+  }
+  .trilha .tour-schedule__time {
+    font-size: 21px;
+  }
+  .trilha .tour-schedule li::before {
+    left: 69px;
+  }
+  .trilha .tour-schedule li:not(:last-child)::after {
+    left: 74px;
+  }
+  .trilha .tour-guide {
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .trilha .tour-guide img {
+    width: 76px;
+    height: 76px;
+  }
+}

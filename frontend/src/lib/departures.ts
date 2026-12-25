@@ -34,6 +34,10 @@ const scoreOf = ({ sky }: Night) => (sky.status === "available" ? sky.score : -1
 export const sortBySky = (nights: Night[]) =>
   [...nights].sort((a, b) => scoreOf(b) - scoreOf(a) || a.startsAt.localeCompare(b.startsAt));
 
+// Na página do passeio, já vem marcada a noite de melhor nota em que o grupo cabe
+export const suggestNight = (nights: Night[], people: number): Night | undefined =>
+  sortBySky(nights.filter(({ seats }) => seats >= people))[0];
+
 // A noite que ganha o selo "Melhor céu". Com o céu fechado em todas, ninguém ganha
 export function bestNight(nights: Night[]): Night | undefined {
   const [best] = sortBySky(nights);

@@ -37,7 +37,7 @@ function PlaceText({ place }: { place: PlaceContent }) {
         </div>
       </dl>
       <div className="actions">
-        <SiteLink to={LINKS.tour(place.tour)} className="btn btn--primary">
+        <SiteLink to={LINKS.chooseNight(place.tour)} className="btn btn--primary">
           Marcar uma data
         </SiteLink>
         <SiteLink to={LINKS.forecast} className="btn">

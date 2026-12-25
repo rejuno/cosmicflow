@@ -5,8 +5,11 @@
  */
 export const DEMO = "https://trilha-celeste.vercel.app";
 
+const tourPage = (slug: string) => `/trilha-celeste/passeios/${slug}`;
+
 export const LINKS = {
   home: "/trilha-celeste",
+  guides: "/trilha-celeste#guias",
   explore: "/",
   tours: "/trilha-celeste/passeios",
   about: `${DEMO}/#/sobre`,
@@ -17,6 +20,14 @@ export const LINKS = {
   backstage: `${DEMO}/#/bastidores`,
   forecast: `${DEMO}/#/explorar/local`,
   planets: `${DEMO}/#/explorar#planetas`,
-  tour: (slug: string) => `${DEMO}/#/passeio/${slug}`,
+  tour: tourPage,
+  // Abre a página do passeio já na caixa de reserva, com a noite e o grupo escolhidos
+  chooseNight: (slug: string, date?: string, people?: number) => {
+    const choice = new URLSearchParams();
+    if (date) choice.set("noite", date);
+    if (people) choice.set("pessoas", String(people));
+    return `${tourPage(slug)}${choice.size ? `?${choice}` : ""}#reservar`;
+  },
+  booking: (slug: string) => `${DEMO}/#/passeio/${slug}`,
   code: "https://github.com/rejuno/cosmicflow",
 };

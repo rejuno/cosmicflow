@@ -17,5 +17,6 @@ export default [
   layout("layouts/AgencyLayout.tsx", [
     route("trilha-celeste", "pages/Home/index.tsx"),
     route("trilha-celeste/passeios", "pages/Tours/index.tsx"),
+    route("trilha-celeste/passeios/:slug", "pages/TourDetails/index.tsx"),
   ]),
 ] satisfies RouteConfig;

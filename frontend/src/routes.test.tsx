@@ -34,6 +34,7 @@ describe("Rotas", () => {
         children: [
           { path: "trilha-celeste", file: "pages/Home/index.tsx" },
           { path: "trilha-celeste/passeios", file: "pages/Tours/index.tsx" },
+          { path: "trilha-celeste/passeios/:slug", file: "pages/TourDetails/index.tsx" },
         ],
       },
     ]);

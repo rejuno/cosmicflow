@@ -53,7 +53,7 @@ function useCards(guide: Guide): Card[] {
     cards.push({
       label: "Próxima saída",
       text: `${formatDay(next.date)}, às ${formatTime(next.startsAt)}`,
-      to: LINKS.tour(next.tour.slug),
+      to: LINKS.chooseNight(next.tour.slug, next.date),
       action: "Reservar",
     });
   }
@@ -152,6 +152,7 @@ export default function Guides() {
 
   return (
     <section
+      id="guias"
       className={`guides ${openId ? "has-open" : ""}`}
       aria-label="Guias"
       onPointerLeave={(event) => event.pointerType === "mouse" && setOpenId(null)}

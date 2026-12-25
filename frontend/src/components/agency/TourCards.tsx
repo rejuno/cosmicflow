@@ -1,20 +1,16 @@
-/* Os três passeios. Preço e próxima data vêm do servidor. */
-import Photo from "../../components/agency/Photo";
-import SiteLink from "../../components/agency/SiteLink";
+/* Cartões dos passeios. Preço e próxima data vêm do servidor. */
+import type { ReactNode } from "react";
 import { LINKS } from "../../content/links";
 import { findPhoto, photoUrl } from "../../content/photos";
 import { TOURS, type TourContent } from "../../content/tours";
 import { useNextNightsQuery, useToursQuery } from "../../hooks/queries";
 import { formatDatePart, formatHour, formatPrice } from "../../lib/format";
 import type { Night } from "../../services/types";
+import Photo from "./Photo";
+import SiteLink from "./SiteLink";
+import "./tour-cards.css";
 
 const pending = <span aria-label="carregando">…</span>;
-
-const CREDITS = [
-  ...new Set(
-    TOURS.flatMap(({ cover, hover }) => [cover, hover]).map((file) => findPhoto(file).credit),
-  ),
-].join("; ");
 
 const nextDate = ({ date, startsAt }: Night) =>
   `${formatDatePart(date, { weekday: "short" })}, ${Number(date.slice(8))} ` +
@@ -92,19 +88,29 @@ function TourCard({ tour }: { tour: TourContent }) {
   );
 }
 
-export default function TourCards() {
+const creditsOf = (tours: TourContent[]) =>
+  [
+    ...new Set(
+      tours.flatMap(({ cover, hover }) => [cover, hover]).map((file) => findPhoto(file).credit),
+    ),
+  ].join("; ");
+
+type Props = { title: ReactNode; tours?: TourContent[] };
+
+export default function TourCards({ title, tours = TOURS }: Props) {
   return (
     <section className="tour-cards">
       <div className="wrap">
-        <h2 className="section-title">
-          Três jeitos de <em>ver o céu</em>
-        </h2>
-        <ul className="tour-cards__list" data-reveal-group>
-          {TOURS.map((tour) => (
+        <h2 className="section-title">{title}</h2>
+        <ul
+          className={`tour-cards__list ${tours.length === 2 ? "tour-cards__list--two" : ""}`}
+          data-reveal-group
+        >
+          {tours.map((tour) => (
             <TourCard key={tour.slug} tour={tour} />
           ))}
         </ul>
-        <p className="tour-cards__credit">Fotos: {CREDITS}</p>
+        <p className="tour-cards__credit">Fotos: {creditsOf(tours)}</p>
       </div>
     </section>
   );

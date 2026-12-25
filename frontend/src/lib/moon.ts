@@ -13,6 +13,14 @@ export function moonPhase(date: string): number {
   return cycles - Math.floor(cycles);
 }
 
+// Quanto da Lua está iluminado (de 0 a 1) decide o quanto ela apaga as estrelas
+export function moonHint(phase: number): string {
+  const lit = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  if (lit < 0.25) return "Ótima para ver a Via Láctea";
+  if (lit < 0.6) return "A Lua atrapalha um pouco";
+  return "A Lua clareia muito o céu";
+}
+
 export function moonName(phase: number): string {
   if (phase < 0.03 || phase > 0.97) return "Lua nova";
   if (phase < 0.22) return "Lua crescente";

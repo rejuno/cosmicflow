@@ -21,6 +21,8 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que a busca é por fim de semana, **então** aparecem só as noites de sexta, sábado e domingo.
 - **Dado** que a ordem é "melhor céu", **então** a maior nota vem primeiro, e as noites sem nota ficam no fim.
 - **Dado** que todas as noites têm céu fechado, **então** nenhuma ganha o selo "Melhor céu".
+- **Dado** que a pessoa abre um passeio, **então** já vem marcada a noite de maior nota em que o grupo cabe. Se ela veio de um link com a data, vale a data do link.
+- **Dado** que o grupo aumentou e não cabe mais na noite marcada, **então** a página marca outra em que ele cabe.
 
 ## 1. Reservar
 - **Dado** que resta 1 vaga, **quando** duas pessoas reservam ao mesmo tempo, **então** só uma consegue, e a outra recebe um aviso.
