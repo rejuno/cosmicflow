@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
 import { LINKS } from "../../content/links";
+import { useMe } from "../../hooks/session";
 import { LogoMark } from "./Logo";
 import SiteLink from "./SiteLink";
 
@@ -9,11 +10,17 @@ const MENU = [
   { to: LINKS.tours, label: "Passeios" },
   { to: LINKS.explore, label: "Explorar o céu" },
   { to: LINKS.about, label: "Sobre" },
-  { to: LINKS.account, label: "Área do cliente" },
 ];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const { data: me } = useMe();
+  const menu = [
+    ...MENU,
+    me
+      ? { to: LINKS.account, label: `Olá, ${me.name.split(" ")[0]}` }
+      : { to: LINKS.signIn, label: "Entrar" },
+  ];
   // Ao gerar a página pronta, o endereço vem com uma barra no fim
   const pathname = useLocation().pathname.replace(/(.)\/$/, "$1");
 
@@ -38,7 +45,7 @@ export default function Header() {
           Menu
         </button>
         <nav className="menu" id="menu" aria-label="Principal">
-          {MENU.map(({ to, label }) => (
+          {menu.map(({ to, label }) => (
             <SiteLink
               key={to}
               to={to}

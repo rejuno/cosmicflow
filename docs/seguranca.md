@@ -2,7 +2,7 @@
 
 A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa o impossível. Se uma falha, a outra segura.
 
-> **Situação em dezembro de 2026:** o servidor já tem contas e login, mas o site ainda não tem as telas.
+> **Situação em dezembro de 2026:** a Trilha Celeste já tem contas, login e as telas de entrar e criar conta.
 > As proteções marcadas como "Planejado" entram junto com a parte da Trilha Celeste que precisa delas.
 
 ## Riscos e proteções
@@ -23,6 +23,7 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Alguém descobrir uma senha | A senha é guardada como *hash*, e as tentativas são limitadas por conta e por visitante | ✅ Existe |
 | Alguém roubar a sessão | Cookie `HttpOnly`, `Secure` e `SameSite`. Sair apaga a sessão no banco. | ✅ Existe |
 | Outro site agir em nome de quem entrou | O servidor recusa um envio que não veio do nosso site | ✅ Existe |
+| A senha parar no endereço da página, se o JavaScript não carregar | Os formulários usam `method="post"` | ✅ Existe |
 | Uma resposta com dados de alguém ficar guardada no caminho | Cabeçalho `no-store` em todas as rotas de conta | ✅ Existe |
 | Alguém escolher o próprio papel | O cadastro só cria cliente. O papel enviado é ignorado. | ✅ Existe |
 | Alguém entrar na conta da dona | Código extra no celular, além da senha | Planejado |

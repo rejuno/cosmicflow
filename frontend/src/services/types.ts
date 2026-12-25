@@ -74,3 +74,26 @@ export type Night = {
   tour: { slug: string; name: string; priceCents: number };
   sky: NightSky;
 };
+
+// GET /v1/me, e a resposta de criar conta e de entrar
+export type Person = {
+  id: string;
+  name: string;
+  email: string;
+  role: "customer" | "guide" | "owner";
+};
+
+// POST /v1/auth/sign-up
+export type SignUpData = {
+  name: string;
+  birthDate: string;
+  phone: string;
+  city?: string;
+  email: string;
+  password: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  notifyByEmail: boolean;
+  notifyByWhatsapp: boolean;
+  acceptedTerms: boolean;
+};
