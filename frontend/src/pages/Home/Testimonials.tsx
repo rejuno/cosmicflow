@@ -1,6 +1,6 @@
 /* Duas fileiras andando em sentidos opostos. Cada uma aparece duas vezes, para a volta não ter emenda. */
 import { TESTIMONIALS } from "../../content/testimonials";
-import RisingWords from "./RisingWords";
+import RisingWords from "../../components/agency/RisingWords";
 
 function Row({ items, side }: { items: typeof TESTIMONIALS; side: "left" | "right" }) {
   return (

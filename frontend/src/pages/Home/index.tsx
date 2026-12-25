@@ -3,6 +3,7 @@
  * O texto vai pronto no HTML. A nota do céu, os preços e as próximas noites são buscados no navegador.
  */
 import { useEffect, useRef } from "react";
+import { agencyMeta } from "../../lib/meta";
 import { startClouds } from "../../scenes/clouds";
 import { startPassages } from "../../scenes/passages";
 import FinalCall from "./FinalCall";
@@ -13,22 +14,13 @@ import Stage from "./Stage";
 import Testimonials from "./Testimonials";
 import "./home.css";
 
-const TITLE = "Trilha Celeste: passeios para ver estrelas na Chapada dos Veadeiros";
-const DESCRIPTION =
-  "Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu.";
-
-export const meta = () => [
-  { title: TITLE },
-  { name: "description", content: DESCRIPTION },
-  { name: "theme-color", content: "#0e0b1f" },
-  { property: "og:type", content: "website" },
-  { property: "og:locale", content: "pt_BR" },
-  { property: "og:title", content: TITLE },
-  { property: "og:description", content: DESCRIPTION },
-  { property: "og:image", content: "https://cosmicflow-eta.vercel.app/agency/img/via-lactea.webp" },
-  // Enquanto o CosmicDay é a página inicial, esta não aparece no Google
-  { name: "robots", content: "noindex" },
-];
+export const meta = () =>
+  agencyMeta({
+    title: "Trilha Celeste: passeios para ver estrelas na Chapada dos Veadeiros",
+    description:
+      "Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu.",
+    image: "via-lactea",
+  });
 
 export default function Home() {
   const anchor = useRef<HTMLSpanElement>(null);

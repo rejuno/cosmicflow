@@ -18,6 +18,12 @@ export type GalleryPhoto = {
   height: number;
 };
 
+export function findPhoto(file: string): GalleryPhoto {
+  const photo = GALLERY.find((item) => item.file === file);
+  if (!photo) throw new Error(`Foto fora da lista: ${file}`);
+  return photo;
+}
+
 // Ordem de propósito: uma paisagem, duas com pessoas, e assim por diante
 export const GALLERY: GalleryPhoto[] = [
   {

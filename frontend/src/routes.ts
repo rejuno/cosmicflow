@@ -14,5 +14,8 @@ export default [
     route("*", "pages/NotFound/index.tsx"),
   ]),
   // A Trilha Celeste mora neste endereço até as páginas ficarem prontas. Depois, passa para o "/"
-  layout("layouts/AgencyLayout.tsx", [route("trilha-celeste", "pages/Home/index.tsx")]),
+  layout("layouts/AgencyLayout.tsx", [
+    route("trilha-celeste", "pages/Home/index.tsx"),
+    route("trilha-celeste/passeios", "pages/Tours/index.tsx"),
+  ]),
 ] satisfies RouteConfig;

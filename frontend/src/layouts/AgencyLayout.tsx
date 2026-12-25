@@ -3,7 +3,7 @@
  * O CosmicDay continua com a dele (RootLayout) até virar a página "Explorar o céu".
  */
 import { useEffect, useRef } from "react";
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration } from "react-router";
 import Header from "../components/agency/Header";
 import Intro from "../components/agency/Intro";
 import "../styles/agency.css";
@@ -52,6 +52,8 @@ export default function AgencyLayout() {
       <main id="conteudo" tabIndex={-1} className="outline-none">
         <Outlet />
       </main>
+      {/* Página nova começa do alto; voltar devolve a pessoa ao ponto em que estava */}
+      <ScrollRestoration />
     </div>
   );
 }

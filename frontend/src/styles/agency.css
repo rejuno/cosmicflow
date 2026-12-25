@@ -55,7 +55,6 @@
 html:has(.trilha) {
   background: #0e0b1f;
   color-scheme: dark;
-  scroll-behavior: smooth;
 }
 .trilha a {
   color: inherit;
@@ -138,6 +137,7 @@ html:has(.trilha) {
 .trilha .menu {
   display: flex;
   gap: 4px;
+  justify-content: flex-end;
   flex: 1;
 }
 .trilha .menu a {
@@ -173,6 +173,7 @@ html:has(.trilha) {
   }
   .trilha .menu {
     order: 3;
+    justify-content: flex-start;
     flex-basis: 100%;
     flex-direction: column;
     display: none;
@@ -250,6 +251,110 @@ html:has(.trilha) {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* títulos */
+.trilha .giant-title {
+  font-size: clamp(48px, 7vw, 108px);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+}
+.trilha .giant-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--pink);
+}
+.trilha .giant-title .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.trilha .giant-title .word > span {
+  display: inline-block;
+}
+.trilha .section-title {
+  font-size: clamp(34px, 4.6vw, 60px);
+}
+.trilha .section-title em {
+  font-weight: 500;
+  color: var(--pink);
+}
+/* cada palavra do título sobe de dentro da sua janela, uma depois da outra */
+.trilha .word > span {
+  animation: word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.15s + var(--i) * 70ms);
+}
+@keyframes word-up {
+  from {
+    transform: translateY(110%);
+  }
+}
+.trilha .step-0 {
+  --i: 0;
+}
+.trilha .step-1 {
+  --i: 1;
+}
+.trilha .step-2 {
+  --i: 2;
+}
+.trilha .step-3 {
+  --i: 3;
+}
+.trilha .step-4 {
+  --i: 4;
+}
+.trilha .step-5 {
+  --i: 5;
+}
+.trilha .step-6 {
+  --i: 6;
+}
+.trilha .step-7 {
+  --i: 7;
+}
+.trilha .step-8 {
+  --i: 8;
+}
+.trilha .step-9 {
+  --i: 9;
+}
+.trilha .step-10 {
+  --i: 10;
+}
+.trilha .step-11 {
+  --i: 11;
+}
+.trilha .step-12 {
+  --i: 12;
+}
+.trilha .step-13 {
+  --i: 13;
+}
+.trilha .step-14 {
+  --i: 14;
+}
+
+/* campos de escolha */
+.trilha .field {
+  display: grid;
+  gap: 6px;
+}
+.trilha .field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.trilha .field select {
+  font: inherit;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  color: var(--star);
+  background: var(--night);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
 }
 
 /* widget da nota */
@@ -350,6 +455,55 @@ html:has(.trilha) {
 .trilha.has-sky .header {
   background: color-mix(in oklab, var(--night) 70%, transparent);
 }
+/* ENTRADA AO ROLAR (scenes/reveal.ts marca cada bloco) */
+.trilha [data-reveal="waiting"] {
+  opacity: 0;
+}
+.trilha [data-reveal="in"] {
+  animation: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* rodapé */
+.trilha .footer {
+  border-top: 1px solid var(--line);
+  padding-block: 48px 32px;
+  color: var(--lilac);
+  font-size: 14px;
+}
+.trilha .footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 24px;
+}
+.trilha .footer h2 {
+  font: 600 14px/1.4 var(--sans);
+  color: var(--star);
+  margin-bottom: 8px;
+}
+.trilha .footer ul {
+  display: grid;
+  gap: 6px;
+}
+.trilha .footer a {
+  text-decoration: none;
+}
+.trilha .footer a:hover {
+  color: var(--pink);
+}
+.trilha .footer__end {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 /* ABERTURA, só na primeira visita (public/theme.js). É só CSS: termina sozinha mesmo se o JavaScript
    demorar, e nunca impede de clicar ou rolar */
 .trilha .intro {
@@ -444,9 +598,6 @@ html:has(.trilha) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:has(.trilha) {
-    scroll-behavior: auto;
-  }
   .trilha *,
   .trilha *::before,
   .trilha *::after {

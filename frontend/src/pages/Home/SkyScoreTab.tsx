@@ -4,10 +4,12 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "../../components/agency/Logo";
+import Moon from "../../components/agency/Moon";
 import { SAO_JORGE } from "../../content/tours";
 import { useNextSkyScores, useSkyScoreQuery } from "../../hooks/queries";
 import { formatDay, formatScore, formatTime, formatWeekday } from "../../lib/format";
 import { moonName, moonPhase } from "../../lib/moon";
+import { LEVEL_DOTS } from "../../lib/sky";
 import type { SkyLevel, SkyScore } from "../../services/types";
 
 const PHRASES: Record<SkyLevel, string> = {
@@ -15,21 +17,6 @@ const PHRASES: Record<SkyLevel, string> = {
   fair: "Dá para ver as estrelas mais fortes",
   poor: "Céu fechado. Melhor outra noite",
 };
-const DOTS: Record<SkyLevel, string> = { good: "dot-good", fair: "dot-fair", poor: "dot-poor" };
-
-// A parte clara muda com a fase. Espelhada: no hemisfério sul, a Lua crescente acende do lado esquerdo
-function Moon({ phase }: { phase: number }) {
-  const bulge = Math.cos(2 * Math.PI * phase);
-  const [outer, thin] = phase < 0.5 ? [1, bulge > 0 ? 0 : 1] : [0, bulge > 0 ? 1 : 0];
-  const lit = `M22 2 A20 20 0 0 ${outer} 22 42 A${Math.abs(bulge) * 20} 20 0 0 ${thin} 22 2Z`;
-  return (
-    <svg viewBox="0 0 44 44" width="22" height="22" className="flex-none" aria-hidden="true">
-      <circle cx="22" cy="22" r="20" fill="#2a2150" />
-      <path d={lit} fill="var(--star)" transform="matrix(-1 0 0 1 44 0)" />
-    </svg>
-  );
-}
-
 function SkyPanel({ today }: { today: SkyScore }) {
   const next = useNextSkyScores(SAO_JORGE, today.date, 6);
   const [selected, setSelected] = useState(0);
@@ -53,7 +40,7 @@ function SkyPanel({ today }: { today: SkyScore }) {
             night.reason
           ) : (
             <>
-              <i className={DOTS[night.level]} aria-hidden="true" />
+              <i className={LEVEL_DOTS[night.level]} aria-hidden="true" />
               {PHRASES[night.level]}
             </>
           )}
@@ -87,7 +74,7 @@ function SkyPanel({ today }: { today: SkyScore }) {
               <span className="night__track">
                 {item && item.score !== null && (
                   <i
-                    className={`night__bar ${DOTS[item.level]}`}
+                    className={`night__bar ${LEVEL_DOTS[item.level]}`}
                     style={{ height: `${Math.max(8, item.score * 10)}%` }}
                   />
                 )}

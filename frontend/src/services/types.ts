@@ -57,13 +57,20 @@ export type Tour = {
   name: string;
   summary: string;
   priceCents: number;
+  place: { name: string };
 };
+
+// A nota só existe para os próximos 7 dias, e a previsão pode falhar sem derrubar a lista
+export type NightSky =
+  { status: "available"; score: number; level: SkyLevel } | { status: "too_early" | "unavailable" };
 
 // GET /v1/nights
 export type Night = {
   id: string;
   date: string;
   startsAt: string;
+  seats: number;
   guide: { name: string };
-  tour: { slug: string; name: string };
+  tour: { slug: string; name: string; priceCents: number };
+  sky: NightSky;
 };

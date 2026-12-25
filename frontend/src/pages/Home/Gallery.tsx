@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Photo from "../../components/agency/Photo";
 import { GALLERY, photoUrl } from "../../content/photos";
 import { prefersReducedMotion } from "../../scenes/motion";
-import RisingWords from "./RisingWords";
+import RisingWords from "../../components/agency/RisingWords";
 
 export default function Gallery() {
   const [chosen, setChosen] = useState(0); // a que a pessoa pediu
