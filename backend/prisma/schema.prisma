@@ -37,10 +37,81 @@ model User {
   role      Role     @default(customer)
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  nights Night[]
+  // Do cadastro do cliente. A equipe não preenche
+  birthDate             DateTime? @map("birth_date") @db.Date
+  city                  String?
+  emergencyContactName  String?   @map("emergency_contact_name")
+  emergencyContactPhone String?   @map("emergency_contact_phone")
+  notifyByEmail         Boolean   @default(true) @map("notify_by_email")
+  notifyByWhatsapp      Boolean   @default(false) @map("notify_by_whatsapp")
+  termsAcceptedAt       DateTime? @map("terms_accepted_at") @db.Timestamptz(3)
+
+  // O Better Auth exige estes dois. A confirmação do e-mail entra na melhoria 21
+  emailVerified Boolean @default(false) @map("email_verified")
+  image         String?
+
+  nights   Night[]
+  sessions Session[]
+  accounts Account[]
 
   @@map("users")
+}
+
+/// Uma entrada no sistema, em um navegador. Apagar a linha desconecta a pessoa na hora
+model Session {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  /// Fica vazio, de propósito: não guardamos o IP de ninguém
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Como a pessoa entra. Aqui fica o hash da senha, nunca a senha.
+/// As colunas de token só servem para entrar com Google e parecidos, que não usamos
+model Account {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  password              String?
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+/// Códigos com prazo, como o de criar outra senha
+model Verification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("verifications")
 }
 
 /// Lugar de onde se vê o céu

@@ -9,6 +9,9 @@ export default defineConfig({
   // O Vite prepara as bibliotecas ao ligar. Sem esta lista, ele só as descobre com o site já aberto,
   // e a primeira abertura do npm run dev falha
   optimizeDeps: { entries: ["src/**/*.tsx", "!src/**/*.test.tsx", "!src/test/**"] },
+  // No ar, a Vercel repassa /v1 para o servidor (vercel.json). Aqui, quem repassa é o Vite.
+  // Assim o cookie do login é do próprio site
+  server: { proxy: { "/v1": "http://localhost:3000" } },
   // Configuração dos testes (Vitest usa o mesmo arquivo do Vite)
   test: {
     // jsdom: um "navegador simulado", com document, window e cliques, sem abrir janela

@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { ageOn } from "../../src/domain/agencyDay.ts";
+import { can } from "../../src/domain/permissions.ts";
+import { visitorIp } from "../../src/middlewares/accountLimits.ts";
+
+const customer = { id: "ana", role: "customer" };
+const guide = { id: "caio", role: "guide" };
+const owner = { id: "marina", role: "owner" };
+const own = { guideId: "caio" };
+const other = { guideId: "bia" };
+
+// [ação, cliente, guia na noite dele, guia na noite de outro, dona]: a tabela de docs/produto.md
+describe("quem pode o quê", () => {
+  it.each([
+    ["bookings:own", true, false, false, false],
+    ["travelers:read", false, true, false, true],
+    ["nights:change", false, true, false, true],
+    ["attendance:record", false, true, false, true],
+    ["prices:change", false, false, false, true],
+    ["team:manage", false, false, false, true],
+    ["finance:read", false, false, false, true],
+  ])("%s", (action, asCustomer, asGuide, asOtherGuide, asOwner) => {
+    expect([
+      can(customer, action, own),
+      can(guide, action, own),
+      can(guide, action, other),
+      can(owner, action, own),
+    ]).toEqual([asCustomer, asGuide, asOtherGuide, asOwner]);
+  });
+
+  it("sem dizer qual é a noite, o guia não pode", () => {
+    expect(can(guide, "nights:change")).toBe(false);
+  });
+});
+
+it.each([
+  ["2008-12-25", 18],
+  ["2008-12-26", 17],
+])("quem nasceu em %s tem %i anos em 25/12/2026", (birthDate, age) => {
+  expect(ageOn(birthDate, "2026-12-25")).toBe(age);
+});
+
+it("reconhece o visitante que chega pela Vercel, e ignora um endereço inválido", () => {
+  const ip = "10.0.0.1";
+  expect(visitorIp({ headers: { "x-forwarded-for": "203.0.113.7, 10.0.0.1" }, ip })).toBe(
+    "203.0.113.7",
+  );
+  expect(visitorIp({ headers: { "x-forwarded-for": "qualquer coisa" }, ip })).toBe(ip);
+  expect(visitorIp({ headers: {}, ip })).toBe(ip);
+});

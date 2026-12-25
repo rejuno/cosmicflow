@@ -3,6 +3,9 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/client",
+  "rewrites": [
+    { "source": "/v1/:path*", "destination": "https://cosmicflow.onrender.com/v1/:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

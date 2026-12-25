@@ -13,6 +13,9 @@ import skyScoreRouter from "./routes/skyScore.ts";
 import toursRouter from "./routes/tours.ts";
 import nightsRouter from "./routes/nights.ts";
 import openapiRouter from "./routes/openapi.ts";
+import accountRouter from "./routes/account.ts";
+import { accountLimits } from "./middlewares/accountLimits.ts";
+import { neverStore, onlyFromOurSite } from "./middlewares/auth.ts";
 import { notFound, errorHandler } from "./middlewares/errors.ts";
 import { corsMiddleware } from "./middlewares/cors.ts";
 import { createApiLimiter } from "./middlewares/rateLimit.ts";
@@ -27,7 +30,12 @@ app.use(corsMiddleware);
 app.use(express.json());
 
 app.use("/health", healthRouter);
-app.use(["/api", "/v1"], createApiLimiter());
+// As rotas de conta têm limites próprios: elas chegam pelo endereço do site (decisão 0010)
+app.use(["/v1/auth", "/v1/me", "/v1/team"], ...accountLimits, onlyFromOurSite, neverStore);
+app.use(
+  ["/api", "/v1/sky-score", "/v1/tours", "/v1/nights", "/v1/openapi.json"],
+  createApiLimiter(),
+);
 app.use("/api/apod", apodRouter);
 app.use("/api/moon", moonRouter);
 app.use("/api/astronaut", astronautRouter);
@@ -36,6 +44,7 @@ app.use("/v1/sky-score", skyScoreRouter);
 app.use("/v1/tours", toursRouter);
 app.use("/v1/nights", nightsRouter);
 app.use("/v1/openapi.json", openapiRouter);
+app.use("/v1", accountRouter);
 app.use(notFound);
 app.use(errorHandler);
 

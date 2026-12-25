@@ -3,7 +3,7 @@
  * Nesse momento o banco já está acordado por outro motivo: não gastamos o limite grátis dele
  * com um relógio rodando sem ninguém no site.
  */
-import { agencyToday } from "../domain/sampleNights.ts";
+import { agencyToday } from "../domain/agencyDay.ts";
 import { getDb } from "../lib/db.ts";
 import { errorMessage } from "../lib/errors.ts";
 import { addMissingNights } from "../lib/sampleNights.ts";

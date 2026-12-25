@@ -5,7 +5,7 @@
  */
 
 import type { ErrorRequestHandler, RequestHandler } from "express";
-import { errorMessage } from "../lib/errors.ts";
+import { errorMessage, HttpError } from "../lib/errors.ts";
 
 // Endereço que não bateu com nenhuma rota → 404 em JSON (no lugar da página HTML do Express)
 export const notFound: RequestHandler = (req, res) => {
@@ -26,5 +26,6 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next
   if (status === 500) console.error(err);
   res.status(status).json({
     error: status === 500 ? "Erro interno no servidor" : errorMessage(err),
+    ...(err instanceof HttpError && err.details && { details: err.details }),
   });
 };

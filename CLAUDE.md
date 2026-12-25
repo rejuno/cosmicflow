@@ -47,6 +47,8 @@ O Node 24 roda o TypeScript direto, sem build: os imports terminam em `.ts` e n�
 
 Banco: `npm run db:up` liga o PostgreSQL (Docker) e `npm run db:setup` cria as tabelas e os dados de exemplo. Mudou regra do banco, rode `npm run test:db`. Regra `CHECK` é escrita à mão na migração. Migração que já foi para a `main` não se edita: crie outra. No Render, `npm run build:render` aplica as migrações enquanto a versão antiga ainda atende: não apague nem renomeie, de uma vez, algo que ela usa. O `/health` não consulta o banco, de propósito. As noites de exemplo se renovam sozinhas no primeiro pedido do dia ([decisão 0009](docs/decisoes/0009-noites-que-se-renovam.md)). `npm run check` confere a configuração.
 
+Login ([decisão 0010](docs/decisoes/0010-login.md)): as rotas prontas do Better Auth não são ligadas; função nova dele ganha uma rota nossa. Rota com dado de alguém usa `requireUser` ou `requirePermission` (`src/middlewares/auth.ts`), entra na lista das rotas de conta em `src/app.ts` e tem teste com 401 e 403. As permissões ficam só em `src/domain/permissions.ts`. No site, chame essas rotas pelo próprio endereço (`/v1/...`), nunca pelo do Render: senão o cookie não vai.
+
 No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
 
 As páginas públicas são geradas na publicação ([decisão 0007](docs/decisoes/0007-paginas-geradas-na-publicacao.md)). Página nova entra em `src/routes.ts` e na lista `prerender` de `react-router.config.ts`. O que só existe no navegador (`localStorage`, `navigator`, data de hoje) não pode ser lido direto na primeira montagem: veja `useLanguage`. Não use `style={{ }}` em página pronta: a CSP recusa, e o build falha.
