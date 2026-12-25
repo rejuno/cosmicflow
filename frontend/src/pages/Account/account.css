@@ -1,0 +1,24 @@
+.trilha .account {
+  min-height: 70svh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
+  padding-block: 72px;
+}
+.trilha .account__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 56px;
+}
+.trilha .account__facts dt {
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .account__facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.trilha .account .btn {
+  margin-top: 8px;
+}

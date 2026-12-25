@@ -13,6 +13,9 @@ export default {
     "/",
     "/trilha-celeste",
     "/trilha-celeste/passeios",
+    "/trilha-celeste/entrar",
+    "/trilha-celeste/criar-conta",
+    "/trilha-celeste/conta",
     ...TOURS.map(({ slug }) => `/trilha-celeste/passeios/${slug}`),
   ],
   async buildEnd({ reactRouterConfig }) {

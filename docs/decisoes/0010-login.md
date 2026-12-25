@@ -27,6 +27,8 @@ O sistema precisa saber **quem é** a pessoa e **o que ela pode**. Um erro aqui 
 
 O site está na Vercel e o servidor no Render. Navegadores bloqueiam cookie entre sites diferentes. Por isso, a Vercel repassa `/v1` para o Render, e o cookie passa a ser do próprio site. No computador, o Vite faz o mesmo.
 
+O cookie não pode ser lido por JavaScript, então o site não sabe se há alguém conectado. Para não perguntar em toda visita, o navegador guarda um lembrete de que alguém entrou ali. O lembrete não dá acesso a nada: quem decide é o servidor.
+
 As consultas públicas continuam indo direto ao Render.
 
 Com isso, o servidor vê os pedidos chegando da Vercel, e não do visitante. O IP do visitante vem em um cabeçalho que alguém pode inventar ao chamar o Render direto. Então cada limite tem um par que não depende dele: o IP da conexão ou a conta que a pessoa tenta abrir.

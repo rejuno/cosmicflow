@@ -1,0 +1,451 @@
+/* ENTRAR E CRIAR CONTA, e as peças de formulário que as próximas telas do sistema vão usar */
+.trilha .icon {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- a tela ---------- */
+.trilha.access {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(480px, 1fr);
+  min-height: 100svh;
+  background: var(--indigo);
+}
+.trilha .access__photo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 48px 52px;
+  overflow: hidden;
+}
+.trilha .access__photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.trilha .access__photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    rgba(58, 29, 85, 0.55),
+    rgba(34, 18, 58, 0.1) 40%,
+    rgba(27, 15, 48, 0.92)
+  );
+}
+.trilha .access__phrase {
+  font: 600 clamp(40px, 4.6vw, 68px) / 1 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+.trilha .access__phrase em {
+  font-weight: 500;
+  color: var(--pink);
+}
+.trilha .access__phrase + p {
+  font-size: 17px;
+  max-width: 44ch;
+  color: #e6dcee;
+}
+.trilha .access__side {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 48px;
+  min-width: 0;
+}
+.trilha .access__back {
+  align-self: flex-end;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.trilha .access__panel {
+  width: min(420px, 100%);
+  margin: auto;
+  display: grid;
+  gap: 22px;
+  padding-block: 24px;
+}
+.trilha .access__panel--wide {
+  width: min(600px, 100%);
+}
+.trilha .access__panel h1 {
+  font-size: 46px;
+}
+.trilha .access__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--night);
+  border: 1px solid var(--line);
+}
+.trilha .access__tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 999px;
+  color: var(--lilac);
+  font: 600 15px/1 var(--sans);
+  text-decoration: none;
+}
+.trilha .access__tabs a:hover {
+  color: var(--star);
+}
+.trilha .access__tabs [aria-current] {
+  background: var(--plum);
+  color: var(--star);
+}
+.trilha .access__link,
+.trilha .access__switch a {
+  justify-self: start;
+  padding: 12px 0;
+  margin-block: -8px;
+  font: 600 14px/1 var(--sans);
+  color: var(--pink);
+  text-decoration: none;
+}
+.trilha .access__link:hover,
+.trilha .access__switch a:hover {
+  text-decoration: underline;
+}
+.trilha .access__switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.trilha .access__switch a {
+  margin: 0;
+  font-size: 15px;
+}
+.trilha .access__note {
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .access__switch + .access__note {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- formulário ---------- */
+.trilha .form {
+  display: grid;
+  gap: 20px;
+}
+.trilha .form [hidden] {
+  display: none;
+}
+.trilha .form section:not([hidden]) {
+  display: grid;
+  gap: 18px;
+}
+.trilha .form h2 {
+  font-size: 30px;
+  outline: none;
+}
+.trilha .form h2 + p {
+  margin-top: -14px;
+  color: var(--lilac);
+}
+.trilha .form__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+  align-items: start;
+}
+.trilha .field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.trilha .field--wide {
+  grid-column: 1 / -1;
+}
+.trilha .field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.trilha .field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--star);
+  background: var(--night);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.trilha .field input::placeholder {
+  color: var(--lilac);
+  opacity: 0.75;
+}
+.trilha .field input:focus-visible {
+  outline-offset: 0;
+}
+.trilha .field [aria-invalid="true"] {
+  border-color: var(--poor);
+}
+.trilha .field__error,
+.trilha .form__error {
+  color: var(--poor);
+  font-size: 14px;
+  font-weight: 600;
+}
+.trilha .field__password {
+  position: relative;
+  display: block;
+}
+.trilha .field__password input {
+  padding-right: 52px;
+}
+.trilha .field__password button {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--lilac);
+}
+.trilha .field__password button:hover,
+.trilha .field__password [aria-pressed="true"] {
+  color: var(--pink);
+}
+.trilha .form .btn {
+  min-height: 50px;
+}
+.trilha .form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.trilha .form__buttons .btn--primary {
+  flex: 1;
+}
+.trilha .form__slow {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .form__slow:empty {
+  position: absolute;
+}
+
+/* as etapas do cadastro */
+.trilha .steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+}
+.trilha .steps::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 18px;
+  height: 1px;
+  background: color-mix(in oklab, var(--star) 24%, transparent);
+}
+.trilha .steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 14px;
+  background: var(--indigo);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lilac);
+}
+.trilha .steps li + li {
+  padding-left: 14px;
+}
+.trilha .steps li:last-child {
+  padding-right: 0;
+}
+.trilha .steps i {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 15px/1 var(--sans);
+  border: 1px solid color-mix(in oklab, var(--star) 32%, transparent);
+}
+.trilha .steps [aria-current] {
+  color: var(--star);
+}
+.trilha .steps [aria-current] i {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--pink-ink);
+}
+.trilha .steps__done i {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+.trilha .password-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.trilha .password-rules .icon {
+  width: 17px;
+  height: 17px;
+  opacity: 0.45;
+}
+.trilha .password-rules__ok {
+  color: var(--good);
+}
+.trilha .password-rules__ok .icon {
+  opacity: 1;
+}
+
+.trilha .switches legend {
+  padding-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.trilha .switches label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.trilha .switches label + label {
+  border-top: 1px solid var(--line);
+}
+.trilha .switches input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--night);
+  border: 1px solid var(--lilac);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.trilha .switches input::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lilac);
+  transition: translate 0.2s ease;
+}
+.trilha .switches input:checked {
+  background: var(--pink);
+  border-color: var(--pink);
+}
+.trilha .switches input:checked::after {
+  translate: 20px 0;
+  background: var(--pink-ink);
+}
+.trilha .form__terms {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.trilha .form__terms input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--pink);
+}
+.trilha .form__rules {
+  font-size: 15px;
+}
+.trilha .form__rules summary {
+  padding-block: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pink);
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .trilha .access__photo {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+}
+@media (max-width: 899px) {
+  .trilha.access {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .trilha .access__photo {
+    min-height: 230px;
+    padding: 22px 24px 24px;
+    gap: 40px;
+  }
+  .trilha .access__phrase {
+    font-size: 38px;
+    margin: 0;
+  }
+  .trilha .access__phrase + p {
+    display: none;
+  }
+  .trilha .access__side {
+    padding: 16px 24px 40px;
+  }
+  .trilha .access__panel h1 {
+    font-size: 38px;
+  }
+}
+@media (max-width: 519px) {
+  .trilha .form__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* no celular só cabe o nome da etapa atual */
+  .trilha .steps li:not([aria-current]) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trilha .switches input,
+  .trilha .switches input::after {
+    transition: none;
+  }
+}
