@@ -67,10 +67,37 @@ export const signInBody = z.object({
     .max(128, "A senha é longa demais"),
 });
 
+const currentPassword = signInBody.shape.password;
+
+// 6 números do aplicativo, ou um código reserva: abcde-FGHIJ
+const code = z
+  .string({ error: "Escreva o código" })
+  .transform((value) => value.replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^(\d{6}|[A-Za-z0-9]{10})$/, "O código tem 6 números"))
+  .transform((value) => (value.length === 10 ? `${value.slice(0, 5)}-${value.slice(5)}` : value));
+
+export const passwordBody = z.object({ password: currentPassword });
+export const codeBody = z.object({ code });
+export const removeTwoFactorBody = z.object({ password: currentPassword, code });
+
 export const role = z.enum(["customer", "guide", "owner"]);
 
 export const me = z.object({
-  user: z.object({ id: z.uuid(), name: z.string(), email: z.string(), role }),
+  user: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    email: z.string(),
+    role,
+    twoFactor: z.boolean().describe("O código do celular está ativo"),
+  }),
+});
+
+// Senha certa em uma conta com o código ativo: ainda não entrou
+export const signInResult = z.union([me, z.object({ needsCode: z.literal(true) })]);
+
+export const twoFactorSetup = z.object({
+  uri: z.string().describe("O que vai dentro do QR Code"),
+  backupCodes: z.array(z.string()).describe("Cada um vale uma vez, para quem ficar sem o celular"),
 });
 
 export const team = z.object({
@@ -88,4 +115,7 @@ export const team = z.object({
 
 export type SignUpBody = z.infer<typeof signUpBody>;
 export type SignInBody = z.infer<typeof signInBody>;
+export type RemoveTwoFactorBody = z.infer<typeof removeTwoFactorBody>;
+export type SignInResult = z.infer<typeof signInResult>;
+export type TwoFactorSetup = z.infer<typeof twoFactorSetup>;
 export type Me = z.infer<typeof me>["user"];

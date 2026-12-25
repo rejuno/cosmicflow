@@ -1,5 +1,5 @@
 /*
- * ENTRAR
+ * ENTRAR, em um passo ou dois: a conta da dona pede também o código do celular.
  * method="post": se a pessoa enviar antes de o JavaScript carregar, a senha não vai para o endereço.
  */
 import { useState } from "react";
@@ -8,8 +8,9 @@ import Field from "../../components/agency/Field";
 import SiteLink from "../../components/agency/SiteLink";
 import SubmitButton from "../../components/agency/SubmitButton";
 import { LINKS } from "../../content/links";
-import { useSignIn } from "../../hooks/session";
+import { useSignIn, useVerifyCode } from "../../hooks/session";
 import { agencyMeta } from "../../lib/meta";
+import { FormError } from "../../services/account";
 
 export const meta = () =>
   agencyMeta({
@@ -18,15 +19,83 @@ export const meta = () =>
     image: "ceu-parque",
   });
 
+// startAgain: o tempo acabou ou houve erros demais, e a senha precisa ser digitada de novo
+function CodeForm({ startAgain }: { startAgain: (message?: string) => void }) {
+  const { mutate, isPending, error } = useVerifyCode();
+  const [backup, setBackup] = useState(false);
+  const codeError = error instanceof FormError ? error.fields.code : undefined;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = String(new FormData(event.currentTarget).get("code"));
+    mutate(code, {
+      onError: (err) => {
+        const over = err instanceof FormError && err.status === 401 && !err.fields.code;
+        if (over) startAgain(err.message);
+      },
+    });
+  }
+
+  return (
+    <div className="access__panel">
+      <h1>Falta o código</h1>
+      <p>
+        {backup
+          ? "Digite um dos códigos reserva que você guardou. Cada um vale uma vez."
+          : "Abra o aplicativo autenticador no celular e digite os 6 números."}
+      </p>
+      <form className="form" method="post" onSubmit={submit}>
+        <Field
+          key={String(backup)}
+          label={backup ? "Código reserva" : "Código do celular"}
+          name="code"
+          inputMode={backup ? "text" : "numeric"}
+          autoComplete={backup ? "off" : "one-time-code"}
+          placeholder={backup ? "abcde-12345" : "000000"}
+          maxLength={backup ? 14 : 7}
+          error={codeError}
+          autoFocus
+          required
+        />
+        <button type="button" className="access__link" onClick={() => setBackup(!backup)}>
+          {backup ? "Usar o código do celular" : "Estou sem o celular"}
+        </button>
+        {error && !codeError && (
+          <p className="form__error" role="alert">
+            {error.message}
+          </p>
+        )}
+        <SubmitButton pending={isPending} label="Entrar" waiting="Conferindo…" />
+      </form>
+      <button type="button" className="access__link" onClick={() => startAgain()}>
+        Voltar
+      </button>
+    </div>
+  );
+}
+
 export default function SignIn() {
   const { mutate, isPending, error } = useSignIn();
+  const [needsCode, setNeedsCode] = useState(false);
+  const [notice, setNotice] = useState("");
   const [forgot, setForgot] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    mutate({ email: String(form.get("email")), password: String(form.get("password")) });
+    setNotice("");
+    mutate(
+      { email: String(form.get("email")), password: String(form.get("password")) },
+      { onSuccess: (person) => setNeedsCode(!person) },
+    );
   }
+
+  function startAgain(message = "") {
+    setNotice(message);
+    setNeedsCode(false);
+  }
+
+  if (needsCode) return <CodeForm startAgain={startAgain} />;
 
   return (
     <div className="access__panel">
@@ -67,9 +136,9 @@ export default function SignIn() {
             do site.
           </p>
         )}
-        {error && (
+        {(error || notice) && (
           <p className="form__error" role="alert">
-            {error.message}
+            {error?.message ?? notice}
           </p>
         )}
         <SubmitButton pending={isPending} label="Entrar" waiting="Entrando…" />

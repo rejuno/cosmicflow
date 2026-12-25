@@ -6,7 +6,15 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import { getMe, signIn, signOut, signUp } from "../services/account";
+import {
+  activateTwoFactor,
+  getMe,
+  removeTwoFactor,
+  signIn,
+  signOut,
+  signUp,
+  verifyCode,
+} from "../services/account";
 import type { Person } from "../services/types";
 
 const REMINDER = "trilha:entrou";
@@ -52,11 +60,13 @@ export function useMe({ always = false } = {}) {
   });
 }
 
-function useEnter<T>(enter: (data: T) => Promise<Person>) {
+// Para tudo que devolve a pessoa atualizada. null: ainda falta o código do celular
+function useEnter<T, R extends Person | null>(enter: (data: T) => Promise<R>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: enter,
     onSuccess: (person) => {
+      if (!person) return;
       queryClient.setQueryData(ME, person);
       remember(true);
     },
@@ -64,7 +74,10 @@ function useEnter<T>(enter: (data: T) => Promise<Person>) {
 }
 
 export const useSignIn = () => useEnter(signIn);
+export const useVerifyCode = () => useEnter(verifyCode);
 export const useSignUp = () => useEnter(signUp);
+export const useActivateTwoFactor = () => useEnter(activateTwoFactor);
+export const useRemoveTwoFactor = () => useEnter(removeTwoFactor);
 
 export function useSignOut() {
   const queryClient = useQueryClient();

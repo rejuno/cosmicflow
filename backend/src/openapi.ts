@@ -4,7 +4,17 @@
  */
 import { z } from "zod";
 import { nightList, nightsQuery, tourList, tourSchema } from "./schemas/catalog.ts";
-import { me, signInBody, signUpBody, team } from "./schemas/account.ts";
+import {
+  codeBody,
+  me,
+  passwordBody,
+  removeTwoFactorBody,
+  signInBody,
+  signInResult,
+  signUpBody,
+  team,
+  twoFactorSetup,
+} from "./schemas/account.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
 
@@ -127,7 +137,7 @@ export const openapi = {
         summary: "Entra na conta",
         requestBody: body(signInBody),
         responses: {
-          200: ok("Entrou", me),
+          200: ok("Entrou, ou falta o código do celular", signInResult),
           400: error("Algum campo está errado"),
           401: error("E-mail ou senha não conferem"),
           403: error("O acesso desta conta foi retirado"),
@@ -141,6 +151,72 @@ export const openapi = {
         operationId: "signOut",
         summary: "Sai da conta",
         responses: { 204: { description: "Saiu" }, ...TOO_MANY, ...INTERNAL },
+      },
+    },
+    "/v1/auth/two-factor/verify": {
+      post: {
+        operationId: "verifySignInCode",
+        summary: "Termina de entrar, com o código do celular ou um código reserva",
+        requestBody: body(codeBody),
+        responses: {
+          200: ok("Entrou", me),
+          400: error("O código não tem o formato certo"),
+          401: error("O código não confere, ou o tempo para digitar acabou"),
+          403: error("O acesso desta conta foi retirado"),
+          429: error("Muitas tentativas com erro"),
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/two-factor/setup": {
+      post: {
+        operationId: "setUpTwoFactor",
+        summary: "Começa a ativar o código do celular. Só para a dona",
+        ...NEEDS_LOGIN,
+        requestBody: body(passwordBody),
+        responses: {
+          200: ok("O QR Code e os códigos reserva", twoFactorSetup),
+          400: error("A senha não confere"),
+          ...NO_LOGIN,
+          403: error("Esta conta não usa o código"),
+          409: error("O código já está ativo"),
+          429: error("Muitas tentativas com erro"),
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/two-factor/activate": {
+      post: {
+        operationId: "activateTwoFactor",
+        summary: "Ativa o código e desconecta os outros aparelhos. Só para a dona",
+        ...NEEDS_LOGIN,
+        requestBody: body(codeBody),
+        responses: {
+          200: ok("Ativado", me),
+          400: error("O código não confere"),
+          ...NO_LOGIN,
+          403: error("Esta conta não usa o código"),
+          409: error("Falta começar a ativação, ou o código já está ativo"),
+          429: error("Muitas tentativas com erro"),
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/two-factor/remove": {
+      post: {
+        operationId: "removeTwoFactor",
+        summary: "Desliga o código, para trocar de celular. Só para a dona",
+        ...NEEDS_LOGIN,
+        requestBody: body(removeTwoFactorBody),
+        responses: {
+          200: ok("Desligado", me),
+          400: error("A senha ou o código não confere"),
+          ...NO_LOGIN,
+          403: error("Esta conta não usa o código"),
+          409: error("O código não está ativo"),
+          429: error("Muitas tentativas com erro"),
+          ...INTERNAL,
+        },
       },
     },
     "/v1/me": {

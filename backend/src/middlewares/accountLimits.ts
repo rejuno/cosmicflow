@@ -55,6 +55,17 @@ export const signInLimits = [
   limiter(15 * MINUTE, 10, (req) => String(req.res?.locals.body.email), TOO_MANY_TRIES),
 ];
 
+// Para quem já entrou e mexe no código do celular. Roda depois de requireUser
+export const twoFactorLimit = limiter(
+  15 * MINUTE,
+  10,
+  (req) => String(req.res?.locals.user.id),
+  TOO_MANY_TRIES,
+);
+
+// Na entrada, a conta só é conhecida pelo cookie: quem conta os erros dela é o Better Auth
+export const codeLimit = limiter(15 * MINUTE, 20, visitorIp, TOO_MANY_TRIES);
+
 export const signUpLimit = limiter(60 * MINUTE, 10, visitorIp, {
   error: "Muitos cadastros deste endereço. Tente de novo em uma hora.",
 });

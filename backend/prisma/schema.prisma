@@ -52,9 +52,13 @@ model User {
   emailVerified Boolean @default(false) @map("email_verified")
   image         String?
 
-  nights   Night[]
-  sessions Session[]
-  accounts Account[]
+  /// Ligado só depois que a pessoa digita um código certo. Obrigatório para a dona
+  twoFactorEnabled Boolean @default(false) @map("two_factor_enabled")
+
+  nights    Night[]
+  sessions  Session[]
+  accounts  Account[]
+  twoFactor TwoFactor?
 
   @@map("users")
 }
@@ -112,6 +116,23 @@ model Verification {
 
   @@index([identifier])
   @@map("verifications")
+}
+
+/// O código do celular. O segredo e os códigos reserva ficam criptografados:
+/// a chave é BETTER_AUTH_SECRET, que não está no banco
+model TwoFactor {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                  String    @unique @map("user_id") @db.Uuid
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  /// false: o QR Code foi mostrado, mas nenhum código foi digitado ainda
+  verified                Boolean   @default(false)
+  failedVerificationCount Int       @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factors")
 }
 
 /// Lugar de onde se vê o céu

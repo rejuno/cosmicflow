@@ -10,7 +10,13 @@ import Account from "../Account";
 import SignIn from "../SignIn";
 import SignUp from ".";
 
-const ANA = { id: "1", name: "Ana Lima", email: "ana@exemplo.com", role: "customer" };
+const ANA = {
+  id: "1",
+  name: "Ana Lima",
+  email: "ana@exemplo.com",
+  role: "customer",
+  twoFactor: false,
+};
 const URL = "*/v1/auth/sign-up";
 
 beforeEach(() => localStorage.clear());
@@ -179,5 +185,42 @@ describe("Entrar e sair", () => {
     );
     open("/trilha-celeste/entrar");
     expect(asked).toBe(false);
+  });
+
+  describe("com o código do celular", () => {
+    const askForCode = async () => {
+      server.use(http.post("*/v1/auth/sign-in", () => HttpResponse.json({ needsCode: true })));
+      const user = open("/trilha-celeste/entrar");
+      await signIn(user);
+      return { user, field: await screen.findByLabelText("Código do celular") };
+    };
+    const answer = (status: number, body: object) =>
+      server.use(
+        http.post("*/v1/auth/two-factor/verify", () => HttpResponse.json(body, { status })),
+      );
+
+    it("pede o código depois da senha, e só então abre a conta", async () => {
+      const { user, field } = await askForCode();
+      expect(field).toHaveFocus();
+      expect(localStorage.getItem("trilha:entrou")).toBeNull();
+
+      answer(401, { error: "Não confere", details: { code: "Não confere" } });
+      await user.type(field, "000000{Enter}");
+      await waitFor(() => expect(field).toHaveAccessibleDescription("Não confere"));
+
+      answer(200, { user: ANA });
+      server.use(http.get("*/v1/me", () => HttpResponse.json({ user: ANA })));
+      await user.clear(field);
+      await user.type(field, "123456{Enter}");
+      expect(await screen.findByRole("heading", { name: "Olá, Ana" })).toBeInTheDocument();
+    });
+
+    it("quando o tempo acaba, volta para a senha e explica", async () => {
+      const { user, field } = await askForCode();
+      answer(401, { error: "O tempo acabou" });
+      await user.type(field, "123456{Enter}");
+      expect(await screen.findByRole("alert")).toHaveTextContent("O tempo acabou");
+      expect(screen.getByLabelText("Senha")).toBeInTheDocument();
+    });
   });
 });

@@ -14,6 +14,7 @@ import toursRouter from "./routes/tours.ts";
 import nightsRouter from "./routes/nights.ts";
 import openapiRouter from "./routes/openapi.ts";
 import accountRouter from "./routes/account.ts";
+import twoFactorRouter from "./routes/twoFactor.ts";
 import { accountLimits } from "./middlewares/accountLimits.ts";
 import { neverStore, onlyFromOurSite } from "./middlewares/auth.ts";
 import { notFound, errorHandler } from "./middlewares/errors.ts";
@@ -45,6 +46,7 @@ app.use("/v1/tours", toursRouter);
 app.use("/v1/nights", nightsRouter);
 app.use("/v1/openapi.json", openapiRouter);
 app.use("/v1", accountRouter);
+app.use("/v1/auth/two-factor", twoFactorRouter);
 app.use(notFound);
 app.use(errorHandler);
 

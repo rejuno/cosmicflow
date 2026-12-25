@@ -5,6 +5,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
+import { twoFactor } from "better-auth/plugins";
 import { getDb, type Db } from "./db.ts";
 
 const DAY_S = 24 * 60 * 60;
@@ -23,6 +24,9 @@ function createAuth(db: Db, secret: string) {
     emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
     // Sem cache no cookie: apagar a sessão no banco desconecta a pessoa na hora
     session: { expiresIn: 7 * DAY_S, updateAge: DAY_S },
+    // Depois da senha certa, pede o código do celular. 5 tentativas por entrada, e 10 erros seguidos
+    // travam o código da conta por 15 minutos
+    plugins: [twoFactor({ issuer: "Trilha Celeste" })],
     user: {
       additionalFields: {
         // input: false → ninguém escolhe o próprio papel nem reativa o próprio acesso

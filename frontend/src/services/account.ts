@@ -4,7 +4,7 @@
  * o Render, o navegador não mandaria o cookie do login.
  */
 import { ApiError } from "./api";
-import type { Person, SignUpData } from "./types";
+import type { Person, SignUpData, TwoFactorSetup } from "./types";
 
 // O servidor diz o que está errado em cada campo
 export class FormError extends ApiError {
@@ -44,8 +44,24 @@ const readPerson = async (response: Response) => ((await response.json()) as { u
 
 export const signUp = async (data: SignUpData) => readPerson(await send("/v1/auth/sign-up", data));
 
-export const signIn = async (data: { email: string; password: string }) =>
-  readPerson(await send("/v1/auth/sign-in", data));
+// null: a senha está certa, mas falta o código do celular
+export async function signIn(data: { email: string; password: string }): Promise<Person | null> {
+  const response = await send("/v1/auth/sign-in", data);
+  return ((await response.json()) as { user?: Person }).user ?? null;
+}
+
+// Depois de signIn: 6 números do aplicativo ou um código reserva
+export const verifyCode = async (code: string) =>
+  readPerson(await send("/v1/auth/two-factor/verify", { code }));
+
+export const setUpTwoFactor = async (password: string): Promise<TwoFactorSetup> =>
+  (await send("/v1/auth/two-factor/setup", { password })).json();
+
+export const activateTwoFactor = async (code: string) =>
+  readPerson(await send("/v1/auth/two-factor/activate", { code }));
+
+export const removeTwoFactor = async (data: { password: string; code: string }) =>
+  readPerson(await send("/v1/auth/two-factor/remove", data));
 
 export const signOut = async () => void (await send("/v1/auth/sign-out"));
 

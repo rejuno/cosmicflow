@@ -72,6 +72,15 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que ninguém entrou, **quando** chega um pedido com dado de alguém, **então** o servidor responde 401.
 - **Dado** que quem pede é cliente ou guia, **quando** tenta ver a equipe, **então** o servidor responde 403.
 
+### O código do celular
+- **Dado** que a dona ainda não ativou o código, **quando** tenta usar o sistema, **então** o servidor responde 403.
+- **Dado** que o código está ativo, **quando** a dona acerta só a senha, **então** ela ainda não entrou.
+- **Dado** que outro aparelho entrou antes só com a senha, **quando** a dona ativa o código, **então** ele é desconectado.
+- **Dado** que houve 5 códigos errados na mesma entrada, **quando** há mais uma tentativa, **então** é preciso digitar a senha de novo.
+- **Dado** que houve 10 códigos errados seguidos na conta, **quando** há mais uma tentativa, **então** o sistema pede para esperar 15 minutos.
+- **Dado** que um código reserva já foi usado, **quando** alguém o usa de novo, **então** o sistema recusa.
+- **Dado** que a dona quer trocar de celular, **quando** faz o pedido, **então** precisa da senha e de um código.
+
 ## 9. Avisar se o céu melhorar
 - **Dado** que o cliente pediu o aviso, **quando** a nota chega a 4 ou mais e ainda há vaga, **então** ele recebe um e-mail, uma vez só.
 - **Dado** que a noite está lotada e ele não tem reserva nela, **quando** o céu melhora, **então** nada é enviado até abrir uma vaga.

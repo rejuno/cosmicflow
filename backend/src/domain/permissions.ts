@@ -1,6 +1,7 @@
 /*
  * QUEM PODE O QUÊ: a tabela de docs/produto.md, em um lugar só.
  * O que não está escrito aqui é negado.
+ * A dona pode tudo, então a senha dela não basta: sem o código do celular ativo, ela não pode nada.
  */
 export type Role = "customer" | "guide" | "owner";
 
@@ -19,11 +20,14 @@ const RULES = {
 
 export type Action = keyof typeof RULES;
 
+export const needsTwoFactor = (person: { role: Role }) => person.role === "owner";
+
 export function can(
-  person: { id: string; role: Role },
+  person: { id: string; role: Role; twoFactor: boolean },
   action: Action,
   night?: { guideId: string },
 ): boolean {
+  if (needsTwoFactor(person) && !person.twoFactor) return false;
   const rules: Partial<Record<Role, Rule>> = RULES[action];
   switch (rules[person.role]) {
     case "always":

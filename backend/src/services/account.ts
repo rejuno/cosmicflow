@@ -6,7 +6,7 @@ import { isAPIError } from "better-auth/api";
 import { getAuth } from "../lib/auth.ts";
 import { getDb } from "../lib/db.ts";
 import { HttpError } from "../lib/errors.ts";
-import type { Me, SignInBody, SignUpBody } from "../schemas/account.ts";
+import type { Me, SignInBody, SignInResult, SignUpBody } from "../schemas/account.ts";
 
 export interface WithCookies<T> {
   data: T;
@@ -15,9 +15,25 @@ export interface WithCookies<T> {
 
 const EMAIL_TAKEN = "Esse e-mail já tem conta. Use Entrar";
 
-function toMe(user: { id: string; name: string; email: string; role?: string | null }): Me {
-  return { id: user.id, name: user.name, email: user.email, role: user.role as Me["role"] };
+interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role?: string | null;
+  twoFactorEnabled?: boolean | null;
 }
+
+function toMe(user: AuthUser): Me {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role as Me["role"],
+    twoFactor: user.twoFactorEnabled === true,
+  };
+}
+
+export const accessRemoved = () => new HttpError(403, "O acesso desta conta foi retirado");
 
 const emailTaken = () => new HttpError(409, EMAIL_TAKEN, { email: EMAIL_TAKEN });
 
@@ -44,18 +60,23 @@ export async function signUp(body: SignUpBody, headers: Headers): Promise<WithCo
   }
 }
 
-export async function signIn(body: SignInBody, headers: Headers): Promise<WithCookies<Me>> {
+export async function signIn(
+  body: SignInBody,
+  headers: Headers,
+): Promise<WithCookies<SignInResult>> {
   try {
     const { response, headers: out } = await getAuth().api.signInEmail({
       body,
       headers,
       returnHeaders: true,
     });
-    return { data: toMe(response.user), cookies: out.getSetCookie() };
+    const cookies = out.getSetCookie();
+    // A biblioteca troca a resposta quando falta o código, mas o tipo dela não conta isso
+    if ("twoFactorRedirect" in response) return { data: { needsCode: true }, cookies };
+    return { data: { user: toMe(response.user) }, cookies };
   } catch (err) {
     if (!isAPIError(err)) throw err;
-    if (err.body?.code === "ACCESS_REMOVED")
-      throw new HttpError(403, "O acesso desta conta foi retirado");
+    if (err.body?.code === "ACCESS_REMOVED") throw accessRemoved();
     // A mesma mensagem para e-mail que não existe e senha errada: não contamos quem é cliente
     if (err.statusCode === 401) throw new HttpError(401, "E-mail ou senha não conferem");
     throw err;
