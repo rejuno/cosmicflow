@@ -17,6 +17,8 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que a previsão do tempo está fora do ar, **quando** alguém vê a lista, **então** todas as noites aparecem, sem a nota.
 - **Dado** que falta mais de 7 dias para a noite, **então** ela aparece com o aviso de que ainda não há previsão.
 - **Dado** que qualquer pessoa pode ver a lista, **então** ela mostra só o nome do guia, nunca o e-mail ou o telefone.
+- **Dado** que faltam noites de exemplo nos próximos 30 dias, **quando** chega o primeiro pedido do dia, **então** o servidor cria só as que faltam.
+- **Dado** que uma noite de exemplo foi cancelada, **quando** as noites são renovadas, **então** ela não volta.
 - **Dado** que a busca é para 5 pessoas, **quando** a noite tem 4 vagas, **então** ela não aparece.
 - **Dado** que a busca é por fim de semana, **então** aparecem só as noites de sexta, sábado e domingo.
 - **Dado** que a ordem é "melhor céu", **então** a maior nota vem primeiro, e as noites sem nota ficam no fim.

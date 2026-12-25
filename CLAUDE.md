@@ -45,7 +45,7 @@ No Windows, o `format:check` pode reclamar só do fim de linha (CRLF). Para conf
 
 O Node 24 roda o TypeScript direto, sem build: os imports terminam em `.ts` e não dá para usar `enum`. O tipo do que chega numa rota sai do esquema do Zod. O servidor pega o banco com `getDb()`, que só conecta no primeiro uso.
 
-Banco: `npm run db:up` liga o PostgreSQL (Docker) e `npm run db:setup` cria as tabelas e os dados de exemplo. Mudou regra do banco, rode `npm run test:db`. Regra `CHECK` é escrita à mão na migração. Migração que já foi para a `main` não se edita: crie outra. No Render, `npm run build:render` aplica as migrações enquanto a versão antiga ainda atende: não apague nem renomeie, de uma vez, algo que ela usa. O `/health` não consulta o banco, de propósito. `npm run check` confere a configuração.
+Banco: `npm run db:up` liga o PostgreSQL (Docker) e `npm run db:setup` cria as tabelas e os dados de exemplo. Mudou regra do banco, rode `npm run test:db`. Regra `CHECK` é escrita à mão na migração. Migração que já foi para a `main` não se edita: crie outra. No Render, `npm run build:render` aplica as migrações enquanto a versão antiga ainda atende: não apague nem renomeie, de uma vez, algo que ela usa. O `/health` não consulta o banco, de propósito. As noites de exemplo se renovam sozinhas no primeiro pedido do dia ([decisão 0009](docs/decisoes/0009-noites-que-se-renovam.md)). `npm run check` confere a configuração.
 
 No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
 

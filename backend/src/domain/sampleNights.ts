@@ -1,0 +1,46 @@
+/*
+ * A AGENDA DE EXEMPLO: a agência é fictícia, então as noites dela seguem uma semana fixa.
+ * Regra pura: recebe o dia de hoje e diz quais noites deveriam existir.
+ */
+const MARINA = "marina@trilhaceleste.example";
+const CAIO = "caio@trilhaceleste.example";
+const BIA = "bia@trilhaceleste.example";
+
+// Dias da semana: 0 = domingo, 6 = sábado
+const WEEK: { tour: string; startTime: string; guides: Partial<Record<number, string>> }[] = [
+  { tour: "observacao", startTime: "20:30", guides: { 4: CAIO, 5: CAIO, 6: CAIO } },
+  { tour: "astrofoto", startTime: "21:00", guides: { 6: BIA } },
+  // Na sexta o Caio já guia a observação, e o banco não aceita duas saídas dele na mesma noite
+  { tour: "familia", startTime: "19:30", guides: { 0: CAIO, 5: MARINA } },
+];
+
+const NIGHTS_AHEAD = 30;
+const ONE_DAY = 24 * 60 * 60 * 1000;
+
+export interface PlannedNight {
+  tour: string;
+  guide: string; // e-mail
+  date: string; // AAAA-MM-DD
+  startsAt: Date;
+}
+
+// "Hoje" na Chapada, em AAAA-MM-DD
+export function agencyToday(now: Date): string {
+  return now.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+}
+
+// As noites dos próximos 30 dias, contando hoje
+export function planNights(today: string): PlannedNight[] {
+  const first = Date.parse(`${today}T00:00:00Z`);
+  return Array.from({ length: NIGHTS_AHEAD }, (_, i) => new Date(first + i * ONE_DAY)).flatMap(
+    (day) => {
+      const date = day.toISOString().slice(0, 10);
+      return WEEK.flatMap(({ tour, startTime, guides }) => {
+        const guide = guides[day.getUTCDay()];
+        // O Brasil não tem mais horário de verão: Brasília é sempre UTC-3
+        const startsAt = new Date(`${date}T${startTime}:00-03:00`);
+        return guide ? [{ tour, guide, date, startsAt }] : [];
+      });
+    },
+  );
+}
