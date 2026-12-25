@@ -21,6 +21,7 @@ function night(date) {
     nightDate: new Date(date),
     startsAt: new Date(`${date}T20:30:00-03:00`),
     seats: 10,
+    bookings: [{ people: 3 }],
     guide: { name: "Caio Reis" },
     tour: {
       slug: "observacao",

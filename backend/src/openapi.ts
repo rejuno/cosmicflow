@@ -16,6 +16,7 @@ import {
   team,
   twoFactorSetup,
 } from "./schemas/account.ts";
+import { bookingBody, bookingList, bookingSchema } from "./schemas/bookings.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
 
@@ -253,6 +254,57 @@ export const openapi = {
           200: ok("Guias e dona", team),
           ...NO_LOGIN,
           403: error("Só a dona vê a equipe"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/bookings": {
+      post: {
+        operationId: "createBooking",
+        summary: "Reserva vagas em uma noite. Só para clientes",
+        description:
+          "Sorteie uma idempotencyKey para cada tentativa e repita a mesma se a resposta não chegar: o servidor devolve a reserva que já fez, com 200.",
+        ...NEEDS_LOGIN,
+        requestBody: body(bookingBody),
+        responses: {
+          201: ok("Reservado", bookingSchema),
+          200: ok("Este pedido já tinha virado uma reserva", bookingSchema),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só clientes reservam"),
+          404: error("Noite não encontrada"),
+          409: error("Lotou, já começou, foi cancelada ou a pessoa já reservou esta noite"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+      get: {
+        operationId: "listBookings",
+        summary: "As reservas de quem pede",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("As reservas, da noite mais distante para a mais antiga", bookingList),
+          ...NO_LOGIN,
+          403: error("Só clientes têm reservas"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/bookings/{id}": {
+      get: {
+        operationId: "getBooking",
+        summary: "Uma reserva de quem pede",
+        ...NEEDS_LOGIN,
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          200: ok("A reserva", bookingSchema),
+          ...NO_LOGIN,
+          403: error("Só clientes têm reservas"),
+          404: error("Não existe, ou é de outra pessoa"),
           ...TOO_MANY,
           ...INTERNAL,
         },

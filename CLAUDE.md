@@ -7,7 +7,7 @@ Antes de mudar uma regra, leia:
 
 - `docs/produto.md`: quem usa e o que não vamos fazer
 - `docs/regras.md`: as regras, em frases testáveis
-- `docs/modelo-de-dados.md`: o desenho do banco (4 tabelas já existem, em `backend/prisma`)
+- `docs/modelo-de-dados.md`: o desenho do banco (as tabelas que já existem estão em `backend/prisma`)
 - `docs/seguranca.md`: riscos, proteções e o que ainda falta
 - `docs/decisoes/`: o que já foi decidido e por quê
 
@@ -48,6 +48,8 @@ O Node 24 roda o TypeScript direto, sem build: os imports terminam em `.ts` e n�
 Banco: `npm run db:up` liga o PostgreSQL (Docker) e `npm run db:setup` cria as tabelas e os dados de exemplo. Mudou regra do banco, rode `npm run test:db`. Regra `CHECK` é escrita à mão na migração. Migração que já foi para a `main` não se edita: crie outra. No Render, `npm run build:render` aplica as migrações enquanto a versão antiga ainda atende: não apague nem renomeie, de uma vez, algo que ela usa. O `/health` não consulta o banco, de propósito. As noites de exemplo se renovam sozinhas no primeiro pedido do dia ([decisão 0009](docs/decisoes/0009-noites-que-se-renovam.md)). `npm run check` confere a configuração.
 
 Demonstração ([decisão 0012](docs/decisoes/0012-demonstracao-com-copia-particular.md)): passeio, noite e pessoa pertencem a uma cópia (`workspace_id`). Rotas e serviços consultam com `workspaceDb(res.locals.workspaceId)`, de `src/lib/workspaces.ts`, nunca com `getDb()`. Tabela nova da agência ganha a coluna, a chave estrangeira junto com a cópia, um lugar em `WorkspaceDb` e um teste em `tests/db/demo.test.ts`. Pessoa de exemplo entra em `src/domain/sampleData.ts`, com e-mail `.example`.
+
+Vagas ([decisão 0013](docs/decisoes/0013-a-ultima-vaga.md)): o que ocupa ou libera vaga, ou muda o total de vagas, usa `inTransaction` e chama `lockNight` antes de qualquer leitura. Vagas livres são sempre calculadas, nunca guardadas.
 
 Login ([decisão 0010](docs/decisoes/0010-login.md)): as rotas prontas do Better Auth não são ligadas; função nova dele ganha uma rota nossa. Rota com dado de alguém usa `requireUser` ou `requirePermission` (`src/middlewares/auth.ts`), entra na lista das rotas de conta em `src/app.ts` e tem teste com 401 e 403. As permissões ficam só em `src/domain/permissions.ts`. A dona sem o código do celular ativo não pode nada ([decisão 0011](docs/decisoes/0011-codigo-do-celular.md)): no teste, crie-a com `twoFactorEnabled: true`. No site, chame essas rotas pelo próprio endereço (`/v1/...`), nunca pelo do Render: senão o cookie não vai. Quem entrou sai de `useMe` (`src/hooks/session.ts`). Campo de formulário usa `components/agency/Field.tsx`, e todo formulário tem `method="post"`.
 

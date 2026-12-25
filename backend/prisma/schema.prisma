@@ -28,6 +28,16 @@ enum NightStatus {
   @@map("night_status")
 }
 
+/// Os quatro estados de docs/modelo-de-dados.md. Os dois do meio entram com a remarcação
+enum BookingStatus {
+  confirmed
+  awaiting_customer
+  choose_date
+  cancelled
+
+  @@map("booking_status")
+}
+
 /// Uma cópia dos dados da agência. A principal é a de verdade e nunca vence.
 /// As outras são demonstrações: cada visitante tem a sua, e apagar a linha apaga tudo dela
 model Workspace {
@@ -35,9 +45,10 @@ model Workspace {
   /// Vazio só na principal
   expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
 
-  users  User[]
-  tours  Tour[]
-  nights Night[]
+  users    User[]
+  tours    Tour[]
+  nights   Night[]
+  bookings Booking[]
 
   @@index([expiresAt])
   @@map("workspaces")
@@ -78,6 +89,7 @@ model User {
   sessions  Session[]
   accounts  Account[]
   twoFactor TwoFactor?
+  bookings  Booking[]
 
   // Para as noites apontarem para alguém da mesma cópia
   @@unique([workspaceId, id])
@@ -213,10 +225,38 @@ model Night {
   // NoAction impede apagar um passeio que tem noites, mas deixa apagar a cópia inteira
   tour      Tour      @relation(fields: [workspaceId, tourId], references: [workspaceId, id], onDelete: NoAction)
   guide     User      @relation(fields: [workspaceId, guideId], references: [workspaceId, id], onDelete: NoAction)
+  bookings  Booking[]
 
   // Só entre as noites abertas: uma cancelada não impede marcar de novo
   @@unique([guideId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_guide")
   @@unique([tourId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_tour")
+  @@unique([workspaceId, id])
   @@index([workspaceId, nightDate])
   @@map("nights")
+}
+
+/// Reserva: um cliente, em uma noite, com o preço combinado naquele dia
+model Booking {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nightId        String        @map("night_id") @db.Uuid
+  customerId     String        @map("customer_id") @db.Uuid
+  people         Int
+  /// O preço por pessoa na hora da reserva. Mudar a tabela não muda o que foi combinado
+  unitPriceCents Int           @map("unit_price_cents")
+  status         BookingStatus @default(confirmed)
+  /// O navegador sorteia uma por tentativa: repetir o pedido não cria outra reserva
+  idempotencyKey String        @map("idempotency_key") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId    String        @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  night     Night     @relation(fields: [workspaceId, nightId], references: [workspaceId, id], onDelete: NoAction)
+  customer  User      @relation(fields: [workspaceId, customerId], references: [workspaceId, id], onDelete: NoAction)
+
+  @@unique([customerId, idempotencyKey])
+  // Só entre as que ocupam vaga: quem cancelou pode reservar de novo
+  @@unique([customerId, nightId], where: raw("(status = ANY (ARRAY['confirmed'::booking_status, 'awaiting_customer'::booking_status]))"), map: "bookings_one_per_customer")
+  @@index([workspaceId, nightId])
+  @@map("bookings")
 }

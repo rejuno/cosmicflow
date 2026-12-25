@@ -22,6 +22,8 @@ describe("GET /v1/openapi.json", () => {
       "/v1/auth/two-factor/remove",
       "/v1/me",
       "/v1/team",
+      "/v1/bookings",
+      "/v1/bookings/{id}",
       "/v1/sky-score",
     ]);
   });

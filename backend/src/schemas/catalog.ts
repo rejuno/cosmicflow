@@ -68,6 +68,7 @@ export const nightSchema = z.object({
   date: z.iso.date().describe("Data em que a noite começa, no horário de Brasília"),
   startsAt: z.iso.datetime().describe("Horário de início (UTC)"),
   seats: z.int().positive().describe("Total de vagas"),
+  freeSeats: z.int().min(0).describe("Vagas livres agora"),
   tour: tourSchema.pick({ slug: true, name: true, priceCents: true }),
   guide: z.object({ name: z.string() }),
   sky: nightSky,

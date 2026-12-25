@@ -2,6 +2,7 @@
  * SERVIÇO DAS NOITES: junta o banco com a nota do céu. Não conhece o Express.
  * A previsão é um extra: se ela falhar ou demorar, a lista sai do mesmo jeito, sem a nota.
  */
+import { freeSeats } from "../domain/bookings.ts";
 import { findNights } from "../lib/catalog.ts";
 import { errorMessage } from "../lib/errors.ts";
 import { forecastNights } from "../lib/night.ts";
@@ -46,16 +47,19 @@ export async function listNights(query: NightsQuery): Promise<NightList> {
 
   // As notas saem juntas, e noites do mesmo lugar dividem uma busca só (ver skyScore.ts)
   const data = await Promise.all(
-    nights.map(async ({ nightDate, startsAt, tour: { place, ...tourInfo }, ...night }) => {
-      const date = nightDate.toISOString().slice(0, 10);
-      return {
-        ...night,
-        date,
-        startsAt: startsAt.toISOString(),
-        tour: tourInfo,
-        sky: await getNightSky(Number(place.latitude), Number(place.longitude), date),
-      };
-    }),
+    nights.map(
+      async ({ nightDate, startsAt, bookings, tour: { place, ...tourInfo }, ...night }) => {
+        const date = nightDate.toISOString().slice(0, 10);
+        return {
+          ...night,
+          freeSeats: freeSeats(night.seats, bookings),
+          date,
+          startsAt: startsAt.toISOString(),
+          tour: tourInfo,
+          sky: await getNightSky(Number(place.latitude), Number(place.longitude), date),
+        };
+      },
+    ),
   );
   return { data, page, pageSize, total };
 }

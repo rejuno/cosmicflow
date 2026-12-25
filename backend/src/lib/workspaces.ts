@@ -11,7 +11,7 @@ export const MAIN_WORKSPACE = "00000000-0000-4000-8000-000000000001";
 const DEMO_HOURS = 24;
 
 // Só as tabelas que têm a etiqueta. As outras, e o SQL escrito à mão, ficam de fora de propósito
-export type WorkspaceDb = Pick<Db, "user" | "tour" | "night">;
+export type WorkspaceDb = Pick<Db, "user" | "tour" | "night" | "booking">;
 
 const FILTERED = new Set([
   "findFirst",
@@ -49,6 +49,30 @@ export function forWorkspace(db: Db, workspaceId: string): WorkspaceDb {
       },
     },
   }) as unknown as WorkspaceDb;
+}
+
+export interface WorkspaceTransaction {
+  db: WorkspaceDb;
+  lockNight: (id: string) => Promise<void>;
+}
+
+// Tudo ou nada: se algo falhar no meio, nenhuma linha fica gravada
+export function inTransaction<T>(
+  workspaceId: string,
+  run: (tx: WorkspaceTransaction) => Promise<T>,
+): Promise<T> {
+  const scoped = workspaceDb(workspaceId) as Db;
+  return scoped.$transaction(
+    (db) => {
+      // Quem tranca a noite primeiro passa. Os outros esperam aqui até a transação dele terminar.
+      // SQL escrito à mão não passa pelo filtro: a cópia vai no WHERE
+      const lockNight = async (id: string) => {
+        await db.$queryRaw`SELECT id FROM nights WHERE id = ${id}::uuid AND workspace_id = ${workspaceId}::uuid FOR UPDATE`;
+      };
+      return run({ db, lockNight });
+    },
+    { maxWait: 10_000, timeout: 10_000 },
+  );
 }
 
 export const workspaceDb = (workspaceId: string) => forWorkspace(getDb(), workspaceId);

@@ -29,6 +29,11 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `POST /v1/auth/two-factor/remove` | Desliga, para trocar de celular |
 | `GET /v1/me` | Diz quem entrou |
 | `GET /v1/team` | A equipe, com contato. Só para a dona. |
+| `POST /v1/bookings` | Reserva. Só para clientes. |
+| `GET /v1/bookings` | As reservas de quem pede |
+| `GET /v1/bookings/{id}` | Uma reserva de quem pede |
+
+Para reservar, envie `{ "nightId": "...", "people": 2, "idempotencyKey": "..." }`. A chave é um UUID sorteado a cada tentativa. Se a resposta não chegar, repita o pedido com a mesma chave: o servidor devolve a reserva que já fez, com o código 200 em vez de 201.
 
 ## As noites
 
@@ -46,6 +51,7 @@ Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
   "date": "2026-12-24",
   "startsAt": "2026-12-24T23:30:00.000Z",
   "seats": 10,
+  "freeSeats": 8,
   "guide": { "name": "Caio Reis" },
   "tour": {
     "slug": "observacao",
@@ -58,7 +64,7 @@ Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
 
 - O preço vem em centavos: `18000` é R$ 180,00.
 - O horário vem em UTC: `23:30` é 20h30 em Brasília.
-- `seats` é o total de vagas. As vagas livres entram junto com as reservas.
+- `seats` é o total de vagas, e `freeSeats`, quantas estão livres agora.
 
 ### A nota do céu
 
@@ -79,8 +85,8 @@ Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
 | 400 | Um filtro ou campo está errado. `details` diz qual. |
 | 401 | Falta entrar na conta, ou o e-mail, a senha ou o código não conferem |
 | 403 | Sua conta não pode fazer isso, ou o pedido veio de outro site |
-| 409 | O e-mail já tem conta, ou o código do celular já está ativo |
-| 404 | O passeio ou o endereço não existe |
+| 409 | O e-mail já tem conta, o código do celular já está ativo, ou a noite não aceita a reserva: lotou, já começou, foi cancelada ou a pessoa já reservou |
+| 404 | O passeio, a noite, a reserva ou o endereço não existe |
 | 429 | Pedidos demais em um minuto, ou senhas e códigos errados demais |
 | 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |
 | 502 | Só em `/v1/sky-score`: a previsão não respondeu |
