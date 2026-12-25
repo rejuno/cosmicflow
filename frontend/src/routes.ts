@@ -18,6 +18,8 @@ export default [
     route("trilha-celeste", "pages/Home/index.tsx"),
     route("trilha-celeste/passeios", "pages/Tours/index.tsx"),
     route("trilha-celeste/passeios/:slug", "pages/TourDetails/index.tsx"),
+    route("trilha-celeste/reservar", "pages/Reserve/index.tsx"),
+    route("trilha-celeste/comprovante", "pages/Receipt/index.tsx"),
     route("trilha-celeste/conta", "pages/Account/index.tsx"),
   ]),
   // Entrar e criar conta ocupam a tela toda, sem o menu do site

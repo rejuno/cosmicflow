@@ -92,13 +92,17 @@ describe("validação do /v1/nights", () => {
 
     expect(mocks.findNights).toHaveBeenCalledWith(
       expect.objectContaining({ skip: 0, take: 20, startsAfter: new Date() }),
+      undefined, // sem cópia: vale a principal
     );
   });
 
   it("a página 3 de 10 em 10 pula as 20 primeiras", async () => {
     await request(app).get("/v1/nights?page=3&pageSize=10");
 
-    expect(mocks.findNights).toHaveBeenCalledWith(expect.objectContaining({ skip: 20, take: 10 }));
+    expect(mocks.findNights).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: 20, take: 10 }),
+      undefined,
+    );
   });
 
   it.each([

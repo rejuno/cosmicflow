@@ -286,13 +286,21 @@ describe("as rotas", () => {
       };
     };
     const [a, b] = [await enter(), await enter()];
-    const mine = await forWorkspace(db, a.copy).night.findFirstOrThrow({
-      where: { startsAt: { gt: new Date() } },
-    });
+    // A noite vem da lista da própria pessoa, como no site
+    const listOf = async (cookie: string[]) =>
+      (await send("get", "/v1/me/nights?pageSize=50", cookie)).body.data;
+    const [mine] = await listOf(a.cookie);
 
     expect((await reserve(a.cookie, mainNight)).status).toBe(404);
     expect((await reserve(b.cookie, mine.id)).status).toBe(404);
     expect((await reserve(a.cookie, mine.id)).status).toBe(201);
+    const freeSeats = mine.seats - 2;
+    expect((await listOf(a.cookie))[0]).toMatchObject({ id: mine.id, freeSeats });
+    expect((await listOf(b.cookie))[0].freeSeats).toBe(mine.seats);
+    expect((await send("get", "/v1/me/tours", a.cookie)).body.data).toHaveLength(3);
+    for (const path of ["/v1/me/nights", "/v1/me/tours"]) {
+      expect((await send("get", path)).status).toBe(401);
+    }
     expect(await forWorkspace(db, MAIN_WORKSPACE).booking.count()).toBe(0);
     expect(await forWorkspace(db, a.copy).booking.count()).toBe(1);
 

@@ -75,7 +75,7 @@ export const TOURS: TourContent[] = [
     bring: "Casaco, lanterna com luz vermelha e repelente.",
     meeting: {
       place: "Centro de Alto Paraíso de Goiás",
-      text: "O endereço exato vai no e-mail da reserva. Chegue 10 minutos antes.",
+      text: "Chegue 10 minutos antes.",
     },
   },
   {
@@ -126,7 +126,7 @@ export const TOURS: TourContent[] = [
     bring: "Câmera com modo manual, tripé e casaco.",
     meeting: {
       place: "Entrada do Parque Nacional, em São Jorge",
-      text: "O endereço exato vai no e-mail da reserva. Chegue 15 minutos antes.",
+      text: "Chegue 15 minutos antes.",
     },
   },
   {
@@ -168,7 +168,7 @@ export const TOURS: TourContent[] = [
     bring: "Casaco e uma canga para deitar.",
     meeting: {
       place: "Praça da Vila de São Jorge",
-      text: "O endereço exato vai no e-mail da reserva. Chegue 10 minutos antes.",
+      text: "Chegue 10 minutos antes.",
     },
   },
 ];

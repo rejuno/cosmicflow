@@ -33,17 +33,22 @@ async function getNightSky(lat: number, lon: number, date: string): Promise<Nigh
   }
 }
 
-export async function listNights(query: NightsQuery): Promise<NightList> {
+// Sem workspaceId, vale a cópia principal: a do site público
+export async function listNights(query: NightsQuery, workspaceId?: string): Promise<NightList> {
   const { tour, from, to, page, pageSize } = query;
-  await renewSampleNights();
-  const { nights, total } = await findNights({
-    tour,
-    from,
-    to,
-    startsAfter: new Date(),
-    skip: (page - 1) * pageSize,
-    take: pageSize,
-  });
+  // A cópia de uma demonstração vive 24 horas: ela não chega a precisar de noites novas
+  if (!workspaceId) await renewSampleNights();
+  const { nights, total } = await findNights(
+    {
+      tour,
+      from,
+      to,
+      startsAfter: new Date(),
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    },
+    workspaceId,
+  );
 
   // As notas saem juntas, e noites do mesmo lugar dividem uma busca só (ver skyScore.ts)
   const data = await Promise.all(

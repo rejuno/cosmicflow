@@ -1,22 +1,27 @@
 /*
  * A CAIXA DE RESERVA: quantas pessoas, qual noite e quanto dá.
- * Aqui a pessoa só escolhe. Quem confere a vaga de verdade é o servidor, quando a reserva existir nele.
+ * Aqui a pessoa só escolhe. A confirmação é na página Reservar, e quem confere a vaga é o servidor.
  */
 import { useState } from "react";
 import type { ReactNode, Ref } from "react";
 import Moon from "../../components/agency/Moon";
 import SiteLink from "../../components/agency/SiteLink";
 import { LINKS } from "../../content/links";
+import { withChoice } from "../../lib/bookingChoice";
 import { bestNight } from "../../lib/departures";
-import { formatDatePart, formatHour, formatPrice, formatScore, plural } from "../../lib/format";
+import {
+  formatDatePart,
+  formatHour,
+  formatLongDate,
+  formatPrice,
+  formatScore,
+  plural,
+} from "../../lib/format";
 import { moonHint, moonName, moonPhase } from "../../lib/moon";
 import { LEVEL_DOTS } from "../../lib/sky";
 import type { Night } from "../../services/types";
 
 const FIRST_NIGHTS = 9;
-
-const longDate = (date: string) =>
-  formatDatePart(date, { weekday: "long", day: "numeric", month: "long" });
 
 type Choice = { night?: string; people?: number };
 type Props = {
@@ -46,11 +51,13 @@ function NightOption({
   checked: boolean;
   onChange: () => void;
 }) {
-  const { date, seats, sky } = night;
-  const fits = seats >= people;
+  const { date, freeSeats, sky } = night;
+  const fits = freeSeats >= people;
   const score = sky.status === "available" ? formatScore(sky.score) : null;
   const detail = !fits
-    ? `só ${plural(seats, "vaga", "vagas")}`
+    ? freeSeats === 0
+      ? "lotada"
+      : `só ${plural(freeSeats, "vaga", "vagas")}`
     : (score ?? (sky.status === "too_early" ? "sem nota" : "sem previsão"));
 
   return (
@@ -61,7 +68,7 @@ function NightOption({
         checked={checked}
         disabled={!fits}
         onChange={onChange}
-        aria-label={`${longDate(date)}, ${fits && score ? `nota do céu ${score}` : detail}`}
+        aria-label={`${formatLongDate(date)}, ${fits && score ? `nota do céu ${score}` : detail}`}
       />
       <span>{formatDatePart(date, { weekday: "short" })}</span>
       <b>
@@ -79,7 +86,7 @@ function NightOption({
 }
 
 function Summary({ night, people, slug }: { night: Night; people: number; slug: string }) {
-  const { date, startsAt, seats, sky, tour } = night;
+  const { date, startsAt, freeSeats, sky, tour } = night;
   const phase = moonPhase(date);
   return (
     <>
@@ -87,9 +94,10 @@ function Summary({ night, people, slug }: { night: Night; people: number; slug: 
         <Moon phase={phase} size={34} />
         <p>
           <b>
-            {longDate(date)}, {formatHour(startsAt)}
+            {formatLongDate(date)}, {formatHour(startsAt)}
           </b>
-          {moonName(phase)}. {moonHint(phase)}. {seats === 1 ? "Última vaga" : `${seats} vagas`}.
+          {moonName(phase)}. {moonHint(phase)}.{" "}
+          {freeSeats === 1 ? "Última vaga" : `${freeSeats} vagas`}.
           {sky.status === "too_early" && " A nota do céu sai 7 dias antes."}
         </p>
       </div>
@@ -97,7 +105,10 @@ function Summary({ night, people, slug }: { night: Night; people: number; slug: 
         <span>Total no dia</span>
         <b>{formatPrice(tour.priceCents * people)}</b>
       </p>
-      <SiteLink to={LINKS.booking(slug)} className="btn btn--primary">
+      <SiteLink
+        to={withChoice(LINKS.book, { tour: slug, date, people })}
+        className="btn btn--primary"
+      >
         Reservar esta noite
       </SiteLink>
       <p className="booking__note">Você não paga nada agora. Cancele grátis até 48h antes.</p>
@@ -122,7 +133,18 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
   // A noite do link pode estar além das primeiras: nesse caso, a lista já começa completa
   const farLink = nights.findIndex(({ date }) => date === linked) >= FIRST_NIGHTS;
   const visible = showAll || farLink ? nights : nights.slice(0, FIRST_NIGHTS);
-  const best = bestNight(nights.filter(({ seats }) => seats >= people));
+  const best = bestNight(nights.filter(({ freeSeats }) => freeSeats >= people));
+
+  if (!selected) {
+    return (
+      <>
+        <p className="booking__empty">Todas as noites abertas estão lotadas.</p>
+        <SiteLink to={LINKS.contact} className="btn">
+          Falar com a agência
+        </SiteLink>
+      </>
+    );
+  }
 
   return (
     <>
@@ -168,7 +190,7 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
           </button>
         )}
       </fieldset>
-      {selected && <Summary night={selected} people={people} slug={slug} />}
+      <Summary night={selected} people={people} slug={slug} />
     </>
   );
 }

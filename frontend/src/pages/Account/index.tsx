@@ -1,6 +1,5 @@
 /*
- * MINHA CONTA: por enquanto, só quem entrou, o botão de sair e, para a dona, o código do celular.
- * As reservas chegam aqui na área do cliente. A página pronta não sabe quem é a pessoa:
+ * MINHA CONTA: quem entrou, as reservas do cliente e, para a dona, o código do celular. A página pronta não sabe quem é a pessoa:
  * o nome aparece depois que o servidor responde.
  */
 import { Navigate } from "react-router";
@@ -12,6 +11,7 @@ import { useMe, useSignOut } from "../../hooks/session";
 import { formatDemoEnd } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
 import type { Person } from "../../services/types";
+import Bookings from "./Bookings";
 import TwoFactor from "./TwoFactor";
 import "../../styles/access.css";
 import "./account.css";
@@ -23,8 +23,7 @@ export const meta = () =>
     image: "ceu-parque",
   });
 
-const NEXT: Record<Person["role"], string> = {
-  customer: "Suas reservas vão aparecer aqui assim que a reserva pelo site estiver pronta.",
+const NEXT = {
   guide: "As suas noites e os grupos vão aparecer aqui.",
   owner: "A agenda, as reservas e a equipe vão aparecer aqui.",
 };
@@ -48,7 +47,7 @@ function Welcome({ me, signOut }: { me: Person; signOut: SignOut }) {
       <h1 className="section-title">
         Olá, <em>{me.name.split(" ")[0]}</em>
       </h1>
-      <p>{NEXT[me.role]}</p>
+      {me.role === "customer" ? <Bookings me={me} /> : <p>{NEXT[me.role]}</p>}
       <dl className="account__facts">
         <div>
           <dt>Nome</dt>

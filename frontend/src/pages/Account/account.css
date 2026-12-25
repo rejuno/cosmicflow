@@ -78,3 +78,56 @@
 .trilha .account__demo .demo__roles .btn {
   margin-top: 0;
 }
+.trilha .my-bookings {
+  width: min(720px, 100%);
+  display: grid;
+  gap: 32px;
+}
+.trilha .my-bookings h2 {
+  font-size: 30px;
+}
+.trilha .my-bookings li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  align-items: center;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.trilha .my-bookings__day {
+  display: grid;
+  text-align: center;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .my-bookings__day b {
+  font: 700 30px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--star);
+}
+.trilha .my-bookings h3 {
+  font: 600 17px/1.4 var(--sans);
+}
+.trilha .my-bookings h3 a:hover {
+  color: var(--pink);
+}
+.trilha .my-bookings h3 + p {
+  font-size: 15px;
+  color: var(--lilac);
+}
+.trilha .my-bookings__status {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fair);
+}
+.trilha .my-bookings__status--confirmed {
+  color: var(--good);
+}
+.trilha .my-bookings__status--cancelled {
+  color: var(--lilac);
+}
+@media (max-width: 479px) {
+  .trilha .my-bookings__status {
+    grid-column: 2;
+  }
+}
