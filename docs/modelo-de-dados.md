@@ -2,7 +2,7 @@
 
 Este é o desenho do banco PostgreSQL. Ele nasceu das [regras](regras.md): cada regra importante precisa de um lugar que a garanta.
 
-> **Situação:** `users`, `places`, `tours`, `nights`, `bookings` e as tabelas do login já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) e as páginas da Trilha Celeste já usam essas tabelas.
+> **Situação:** `users`, `places`, `tours`, `nights`, `bookings`, `travelers` e as tabelas do login já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) e as páginas da Trilha Celeste já usam essas tabelas.
 
 ## A ideia principal
 
@@ -58,12 +58,16 @@ erDiagram
         int people
         int unit_price_cents "preço combinado"
         text status
+        timestamptz cancelled_at
+        enum cancel_reason "customer, sky"
+        text guide_note "recado para o guia"
         text attendance "came, missed ou vazio"
         uuid idempotency_key "única por cliente"
     }
     travelers {
         uuid id PK
         uuid booking_id FK
+        int position "a ordem na lista"
         text name
     }
     payments {
@@ -107,7 +111,7 @@ O login usa mais quatro, no formato que o Better Auth pede ([decisão 0010](deci
 | `verifications` | Códigos com prazo, como o de criar outra senha |
 | `two_factors` | O segredo do código do celular e os códigos reserva, criptografados ([decisão 0011](decisoes/0011-codigo-do-celular.md)) |
 
-A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights` e `bookings` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
+A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings` e `travelers` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
 
 ## Os estados de uma reserva
 
@@ -144,6 +148,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | Não existe reserva sem cliente ou sem noite | Chaves estrangeiras |
 | A data da noite combina com o horário | `CHECK`: a noite vai do meio-dia ao meio-dia seguinte, no fuso de Brasília |
 | O contato de emergência tem nome **e** telefone, ou nenhum dos dois | `CHECK` em `users` |
+| Reserva cancelada tem data, e as outras não | `CHECK` em `bookings` |
 | Um e-mail não vira duas contas por causa de maiúscula | `CHECK`: o e-mail é guardado em minúsculas |
 
 ## O que o servidor garante

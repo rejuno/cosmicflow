@@ -19,7 +19,7 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Outro site abrir o nosso escondido | `frame-ancestors 'none'` | ✅ Existe |
 | Biblioteca com falha conhecida | O Dependabot abre PRs de atualização todo mês, e os testes rodam em cada um | ✅ Existe |
 | Alguém ver a senha do banco | O endereço do banco online fica só no painel do Render. No computador, cada pessoa usa o próprio banco | ✅ Existe |
-| Dado impossível no banco | Chaves estrangeiras, índices únicos e restrições `CHECK`, com testes | ✅ Existe nas 4 primeiras tabelas |
+| Dado impossível no banco | Chaves estrangeiras, índices únicos e restrições `CHECK`, com testes | ✅ Existe |
 | Alguém descobrir uma senha | A senha é guardada como *hash*, e as tentativas são limitadas por conta e por visitante | ✅ Existe |
 | Alguém roubar a sessão | Cookie `HttpOnly`, `Secure` e `SameSite`. Sair apaga a sessão no banco. | ✅ Existe |
 | Outro site agir em nome de quem entrou | O servidor recusa um envio que não veio do nosso site | ✅ Existe |
@@ -28,7 +28,8 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Alguém escolher o próprio papel | O cadastro só cria cliente. O papel enviado é ignorado. | ✅ Existe |
 | Alguém entrar na conta da dona | Código do celular, além da senha. Sem ele ativo, o servidor nega tudo ([decisão 0011](decisoes/0011-codigo-do-celular.md)) | ✅ Existe |
 | Um visitante da demonstração ver ou mudar a cópia de outro | O filtro fica em um lugar só, o banco recusa misturar cópias, e testes tentam atravessar ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)) | ✅ Existe |
-| Um cliente ver a reserva de outro | A consulta sempre pede o cliente junto com o id, e a resposta é a mesma de uma reserva que não existe. Há teste | ✅ Existe |
+| Alguém inventar que o céu está ruim para cancelar fora do prazo | O pedido não leva motivo: o servidor busca a previsão, calcula a nota e confere o prazo no relógio dele | ✅ Existe |
+| Um cliente ver, cancelar ou mudar a reserva de outro | A consulta sempre pede o cliente junto com o id, e a resposta é a mesma de uma reserva que não existe. Há teste | ✅ Existe |
 | Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança | Planejado |
 | Perder o banco | Cópia de segurança, com restauração testada | Planejado |
 

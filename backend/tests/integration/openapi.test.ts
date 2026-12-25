@@ -26,6 +26,8 @@ describe("GET /v1/openapi.json", () => {
       "/v1/team",
       "/v1/bookings",
       "/v1/bookings/{id}",
+      "/v1/bookings/{id}/cancel",
+      "/v1/bookings/{id}/travelers",
       "/v1/sky-score",
     ]);
   });

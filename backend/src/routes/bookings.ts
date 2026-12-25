@@ -4,14 +4,28 @@ import { requirePermission } from "../middlewares/auth.ts";
 import { validateBody } from "../middlewares/validate.ts";
 import { HttpError } from "../lib/errors.ts";
 import type { Me } from "../schemas/account.ts";
-import { bookingBody } from "../schemas/bookings.ts";
-import { book, getBooking, listBookings } from "../services/bookings.ts";
+import { bookingBody, travelersBody } from "../schemas/bookings.ts";
+import {
+  book,
+  cancel,
+  getBookingDetail,
+  listBookings,
+  setTravelers,
+} from "../services/bookings.ts";
 
 const router = Router();
 router.use(...requirePermission("bookings:own"));
 
 // Quem pede vem da sessão, nunca do corpo do pedido
 const currentUser = (res: { locals: object }) => res.locals as { user: Me; workspaceId: string };
+
+// Um id impossível nem chega ao banco
+function ownBooking(value: unknown, res: { locals: object }) {
+  const id = z.uuid().safeParse(value);
+  if (!id.success) throw new HttpError(404, "Reserva não encontrada");
+  const { user, workspaceId } = currentUser(res);
+  return { workspaceId, customerId: user.id, id: id.data };
+}
 
 // POST /v1/bookings → reserva
 router.post("/", validateBody(bookingBody), async (_req, res) => {
@@ -28,10 +42,17 @@ router.get("/", async (_req, res) => {
 
 // GET /v1/bookings/:id → uma reserva minha
 router.get("/:id", async (req, res) => {
-  const id = z.uuid().safeParse(req.params.id);
-  if (!id.success) throw new HttpError(404, "Reserva não encontrada");
-  const { user, workspaceId } = currentUser(res);
-  res.json(await getBooking(workspaceId, user.id, id.data));
+  res.json(await getBookingDetail(ownBooking(req.params.id, res)));
+});
+
+// POST /v1/bookings/:id/cancel → cancela, se o prazo ou o céu deixar. Não recebe motivo
+router.post("/:id/cancel", async (req, res) => {
+  res.json(await cancel(ownBooking(req.params.id, res)));
+});
+
+// PUT /v1/bookings/:id/travelers → quem vai, o recado para o guia e o contato de emergência
+router.put("/:id/travelers", validateBody(travelersBody), async (req, res) => {
+  res.json(await setTravelers(ownBooking(req.params.id, res), res.locals.body));
 });
 
 export default router;
