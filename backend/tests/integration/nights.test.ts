@@ -99,7 +99,10 @@ describe("validação do /v1/nights", () => {
   it("a página 3 de 10 em 10 pula as 20 primeiras", async () => {
     await request(app).get("/v1/nights?page=3&pageSize=10");
 
-    expect(mocks.findNights).toHaveBeenCalledWith(expect.objectContaining({ skip: 20, take: 10 }), undefined);
+    expect(mocks.findNights).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: 20, take: 10 }),
+      undefined,
+    );
   });
 
   it.each([
