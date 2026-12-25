@@ -64,6 +64,8 @@ let mine: BookingDetail[];
 beforeEach(() => {
   localStorage.clear();
   mine = [];
+  // O jsdom não rola a página, então a função não existe nele
+  Element.prototype.scrollIntoView = vi.fn();
   vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
   server.use(
     http.get(`${API}/v1/nights`, () => HttpResponse.json({ data: [] })),
@@ -156,6 +158,7 @@ describe("Início", () => {
     expect(day).toHaveAttribute("aria-pressed", "true");
     const strip = screen.getByRole("region", { name: "Reserve outra noite" });
     expect(within(strip).getAllByRole("link")).toHaveLength(1);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
   });
 
   it("quem não entrou vai para o login", async () => {
