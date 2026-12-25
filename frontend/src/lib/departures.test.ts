@@ -14,6 +14,7 @@ const night = (date: string, extra: Partial<Night> = {}): Night => ({
   date,
   startsAt: `${date}T22:30:00.000Z`,
   seats: 8,
+  freeSeats: 8,
   guide: { name: "Caio Reis" },
   tour: { slug: "observacao", name: "Observação guiada", priceCents: 18000 },
   sky: { status: "too_early" },
@@ -41,7 +42,7 @@ describe("busca de saídas", () => {
   });
 
   it("só mostra noite em que o grupo inteiro cabe", () => {
-    const small = night("2026-12-25", { seats: 4 });
+    const small = night("2026-12-25", { freeSeats: 4 });
     expect(findNights([small], { ...EVERYTHING, people: 4 }, TODAY)).toHaveLength(1);
     expect(findNights([small], { ...EVERYTHING, people: 5 }, TODAY)).toHaveLength(0);
   });
@@ -58,7 +59,7 @@ describe("melhor céu", () => {
   });
 
   it("a sugestão é a maior nota em que o grupo cabe", () => {
-    const small = night("2026-12-26", { sky: scored(9, "good"), seats: 2 });
+    const small = night("2026-12-26", { sky: scored(9, "good"), freeSeats: 2 });
     expect(suggestNight([poor, good, small], 2)).toBe(small);
     expect(suggestNight([poor, good, small], 3)).toBe(good);
     expect(suggestNight([poor, good, small], 9)).toBeUndefined();

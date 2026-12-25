@@ -19,7 +19,7 @@ export class FormError extends ApiError {
 
 const NO_ANSWER = "Não conseguimos falar com o servidor. Tente de novo em instantes.";
 
-async function send(path: string, body: object = {}): Promise<Response> {
+export async function send(path: string, body: object = {}): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -68,6 +68,13 @@ export const removeTwoFactor = async (data: { password: string; code: string }) 
   readPerson(await send("/v1/auth/two-factor/remove", data));
 
 export const signOut = async () => void (await send("/v1/auth/sign-out"));
+
+// Para o que é de quem entrou. O endereço também é o do próprio site
+export async function getOwn<T>(path: string): Promise<T> {
+  const response = await fetch(path);
+  if (!response.ok) throw new ApiError(response.status, `Resposta ${response.status} em ${path}`);
+  return (await response.json()) as T;
+}
 
 // null: ninguém entrou neste navegador, ou a entrada venceu
 export async function getMe(): Promise<Person | null> {

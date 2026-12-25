@@ -33,6 +33,10 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que a pessoa clicou duas vezes no botão, **quando** os dois pedidos chegam, **então** existe uma reserva só.
 - **Dado** que a noite foi cancelada ou já começou, **quando** alguém tenta reservar, **então** o sistema recusa.
 - **Dado** que o pedido traz um preço ou o nome de outro cliente, **quando** a reserva é feita, **então** valem o preço do servidor e a pessoa que entrou.
+- **Dado** que a pessoa não entrou, **quando** faz o login no meio da reserva, **então** volta para a mesma noite, com o mesmo grupo.
+- **Dado** que a noite lotou antes de a pessoa confirmar, **então** a página avisa e mostra até 3 outras noites em que o grupo cabe.
+- **Dado** que a resposta do servidor se perdeu, **quando** a pessoa clica de novo, **então** não sai uma segunda reserva.
+- **Dado** que a pessoa volta para uma noite que já reservou, **então** ela vê o comprovante, e não o botão de reservar.
 - **Dado** que a reserva é de outra pessoa, **quando** alguém tenta abrir pelo endereço, **então** o sistema responde que ela não existe.
 
 ## 2. Cancelar a reserva

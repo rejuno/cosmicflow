@@ -37,7 +37,7 @@ Isto **não** muda a [decisão 0001](0001-uma-agencia-so.md): continua sendo uma
 - Toda tabela nova da agência precisa da etiqueta e entra em `WorkspaceDb`.
 - SQL escrito à mão não passa pelo filtro: precisa dizer a cópia.
 - Alguém com paciência consegue encher as 500 cópias e fechar a demonstração por até 24 horas. O site e as contas de verdade continuam funcionando.
-- As páginas públicas mostram os dados principais. Um preço mudado na demonstração só vai aparecer nelas quando a reserva chegar (melhoria 19).
+- As páginas públicas mostram os dados principais. Para quem está na demonstração, o navegador busca os da cópia, em `/v1/me/tours` e `/v1/me/nights`.
 
 ## Quando rever
 

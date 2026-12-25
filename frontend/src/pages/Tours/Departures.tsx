@@ -21,6 +21,7 @@ import {
 import {
   formatDatePart,
   formatHour,
+  formatLongDate,
   formatPrice,
   formatScore,
   plural,
@@ -54,9 +55,8 @@ function Score({ sky }: { sky: NightSky }) {
 type DepartureProps = { night: Night; people: number; place?: string; best: boolean };
 
 function Departure({ night, people, place, best }: DepartureProps) {
-  const { date, startsAt, seats, tour, sky } = night;
+  const { date, startsAt, freeSeats, tour, sky } = night;
   const phase = moonPhase(date);
-  const longDate = formatDatePart(date, { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <li className="departure">
@@ -87,14 +87,14 @@ function Departure({ night, people, place, best }: DepartureProps) {
       </div>
       <p className="departure__price">
         <b>{formatPrice(tour.priceCents * people)}</b>
-        <span className={seats <= 2 ? "departure__few" : undefined}>
-          {seats === 1 ? "Última vaga" : `${seats} vagas`}
+        <span className={freeSeats <= 2 ? "departure__few" : undefined}>
+          {freeSeats === 1 ? "Última vaga" : `${freeSeats} vagas`}
         </span>
       </p>
       <SiteLink
         to={LINKS.chooseNight(tour.slug, date, people)}
         className="btn btn--primary"
-        aria-label={`Reservar ${tour.name}, ${longDate}`}
+        aria-label={`Reservar ${tour.name}, ${formatLongDate(date)}`}
       >
         Reservar
       </SiteLink>

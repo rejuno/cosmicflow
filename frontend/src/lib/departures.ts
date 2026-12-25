@@ -21,7 +21,7 @@ export function findNights(nights: Night[], { when, people, tour }: Search, toda
   const weekEnd = addDays(today, 7);
   return nights.filter(
     (night) =>
-      night.seats >= people &&
+      night.freeSeats >= people &&
       (tour === "all" || night.tour.slug === tour) &&
       (when !== "week" || night.date <= weekEnd) &&
       (when !== "weekend" || isWeekend(night.date)),
@@ -36,7 +36,7 @@ export const sortBySky = (nights: Night[]) =>
 
 // Na página do passeio, já vem marcada a noite de melhor nota em que o grupo cabe
 export const suggestNight = (nights: Night[], people: number): Night | undefined =>
-  sortBySky(nights.filter(({ seats }) => seats >= people))[0];
+  sortBySky(nights.filter(({ freeSeats }) => freeSeats >= people))[0];
 
 // A noite que ganha o selo "Melhor céu". Com o céu fechado em todas, ninguém ganha
 export function bestNight(nights: Night[]): Night | undefined {

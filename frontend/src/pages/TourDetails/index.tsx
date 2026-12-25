@@ -19,6 +19,7 @@ import { addMinutes, formatDuration, formatHour, formatPrice } from "../../lib/f
 import { agencyMeta } from "../../lib/meta";
 import { prefersReducedMotion } from "../../scenes/motion";
 import { startReveal } from "../../scenes/reveal";
+import type { Night } from "../../services/types";
 import Booking from "./Booking";
 import Gallery from "./Gallery";
 import "./tour-details.css";
@@ -53,13 +54,13 @@ function Details({ tour }: { tour: TourContent }) {
   const loading = tours.isPending || nightsQuery.isPending;
 
   // Vale a escolha da pessoa; depois, a do link; depois, a sugestão. Sempre dentro do que cabe
-  const mostSeats = Math.max(1, ...nights.map(({ seats }) => seats));
+  const mostSeats = Math.max(1, ...nights.map(({ freeSeats }) => freeSeats));
   const wanted = choice.people ?? (Math.trunc(Number(link.get("pessoas"))) || 2);
   const people = Math.min(Math.max(1, wanted), MAX_PEOPLE, mostSeats);
-  const fits = (seats: number) => seats >= people;
+  const fits = ({ freeSeats }: Night) => freeSeats >= people;
   const selected =
-    nights.find(({ id, seats }) => id === choice.night && fits(seats)) ??
-    nights.find(({ date, seats }) => date === link.get("noite") && fits(seats)) ??
+    nights.find((night) => night.id === choice.night && fits(night)) ??
+    nights.find((night) => night.date === link.get("noite") && fits(night)) ??
     suggestNight(nights, people);
   const guide = GUIDES.find(({ name }) => name === selected?.guide.name);
 

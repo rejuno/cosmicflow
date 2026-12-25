@@ -14,7 +14,9 @@ import {
   getSkyScore,
   getTours,
 } from "../services/api";
+import { getMyNights, getMyTours } from "../services/bookings";
 import type { Language } from "../services/types";
+import { useMe } from "./session";
 
 // APOD de hoje (sem date) ou de um dia do calendário.
 // Passe date = null para não buscar nada (calendário sem dia escolhido).
@@ -68,10 +70,21 @@ export function useNextSkyScores(place: Place, today: string | undefined, nights
   });
 }
 
+// Na demonstração, a pessoa vê os dados da cópia dela. O prazo identifica a cópia na chave.
+// Se há um lembrete de login, espera saber quem é: assim uma noite não troca de id no meio da escolha
+function useCopy() {
+  const { data: me, isLoading } = useMe();
+  return { copy: me?.demoUntil ?? "main", enabled: !isLoading };
+}
+
 export function useToursQuery() {
-  return useQuery({ queryKey: ["tours"], queryFn: getTours });
+  const { copy, enabled } = useCopy();
+  const queryFn = copy === "main" ? getTours : getMyTours;
+  return useQuery({ queryKey: ["tours", copy], queryFn, enabled });
 }
 
 export function useNextNightsQuery() {
-  return useQuery({ queryKey: ["nights"], queryFn: getNextNights });
+  const { copy, enabled } = useCopy();
+  const queryFn = copy === "main" ? getNextNights : getMyNights;
+  return useQuery({ queryKey: ["nights", copy], queryFn, enabled });
 }

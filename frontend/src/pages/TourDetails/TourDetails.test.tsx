@@ -16,6 +16,7 @@ const night = (date: string, extra: object = {}) => ({
   date,
   startsAt: `${date}T23:30:00.000Z`,
   seats: 10,
+  freeSeats: 10,
   guide: { name: "Caio Reis" },
   tour: { slug: "observacao", name: "Observação guiada", priceCents: 18000 },
   sky: { status: "too_early" },
@@ -25,7 +26,7 @@ const scored = (score: number) => ({ sky: { status: "available", score, level: "
 
 const NIGHTS = [
   night("2026-12-25", scored(5)),
-  night("2026-12-26", { ...scored(6.5), seats: 3, guide: { name: "Bia Santos" } }),
+  night("2026-12-26", { ...scored(6.5), freeSeats: 3, guide: { name: "Bia Santos" } }),
   // De outro passeio, com nota melhor: não pode aparecer aqui
   night("2026-12-27", {
     ...scored(9),
@@ -88,6 +89,22 @@ describe("Página do passeio: escolher a noite", () => {
     ).toBeDisabled();
     expect(checked()).toHaveAccessibleName("sexta-feira, 25 de dezembro, nota do céu 5,0");
     expect(box()).toHaveTextContent(/Total no diaR\$\s720/);
+  });
+
+  it("leva a noite e o grupo para a página de confirmar", async () => {
+    backend();
+    open();
+    await nights();
+    expect(within(box()).getByRole("link", { name: "Reservar esta noite" })).toHaveAttribute(
+      "href",
+      "/trilha-celeste/reservar?passeio=observacao&noite=2026-12-26&pessoas=2",
+    );
+  });
+
+  it("com tudo lotado, diz isso e oferece o contato", async () => {
+    backend([night("2026-12-26", { freeSeats: 0 })]);
+    open();
+    await waitFor(() => expect(box()).toHaveTextContent("estão lotadas"));
   });
 
   it("o guia e a noite acompanham a escolha da pessoa", async () => {

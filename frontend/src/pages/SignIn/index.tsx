@@ -10,6 +10,8 @@ import SiteLink from "../../components/agency/SiteLink";
 import SubmitButton from "../../components/agency/SubmitButton";
 import { LINKS } from "../../content/links";
 import { useSignIn, useVerifyCode } from "../../hooks/session";
+import { useBookingChoice } from "../../hooks/useBookingChoice";
+import { withChoice } from "../../lib/bookingChoice";
 import { agencyMeta } from "../../lib/meta";
 import { FormError } from "../../services/account";
 
@@ -76,6 +78,7 @@ function CodeForm({ startAgain }: { startAgain: (message?: string) => void }) {
 }
 
 export default function SignIn() {
+  const choice = useBookingChoice();
   const { mutate, isPending, error } = useSignIn();
   const [needsCode, setNeedsCode] = useState(false);
   const [notice, setNotice] = useState("");
@@ -102,11 +105,12 @@ export default function SignIn() {
     <div className="access__panel">
       <h1>Entre na sua conta</h1>
       <nav className="access__tabs" aria-label="Entrar ou criar conta">
-        <SiteLink to={LINKS.signIn} aria-current="page">
+        <SiteLink to={withChoice(LINKS.signIn, choice)} aria-current="page">
           Já sou cliente
         </SiteLink>
-        <SiteLink to={LINKS.signUp}>Criar conta</SiteLink>
+        <SiteLink to={withChoice(LINKS.signUp, choice)}>Criar conta</SiteLink>
       </nav>
+      {choice && <p>Depois de entrar, você volta para a noite que escolheu.</p>}
       <form className="form" method="post" onSubmit={submit}>
         <Field
           label="E-mail"

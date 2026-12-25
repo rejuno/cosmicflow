@@ -8,7 +8,9 @@ import SiteLink from "../../components/agency/SiteLink";
 import SubmitButton from "../../components/agency/SubmitButton";
 import { CheckIcon } from "../../components/agency/icons";
 import { LINKS } from "../../content/links";
+import { useBookingChoice } from "../../hooks/useBookingChoice";
 import { useSignUp } from "../../hooks/session";
+import { withChoice } from "../../lib/bookingChoice";
 import { todayInBrasilia } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
 import {
@@ -68,6 +70,7 @@ function toRequest(form: FormData): SignUpData {
 
 export default function SignUp() {
   const form = useRef<HTMLFormElement>(null);
+  const choice = useBookingChoice();
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Fields>({});
   const [password, setPassword] = useState("");
@@ -272,7 +275,7 @@ export default function SignUp() {
         </div>
       </form>
       <p className="access__switch">
-        Já tem conta? <SiteLink to={LINKS.signIn}>Entrar</SiteLink>
+        Já tem conta? <SiteLink to={withChoice(LINKS.signIn, choice)}>Entrar</SiteLink>
       </p>
       <p className="access__note">
         A Trilha Celeste é uma agência fictícia, feita para um portfólio. Se quiser só testar, use

@@ -30,7 +30,8 @@ const NIGHTS = Array.from({ length: 8 }, (_, i) => {
     id: date,
     date,
     startsAt: `${date}T23:30:00.000Z`,
-    seats: i === 0 ? 1 : 6,
+    seats: 6,
+    freeSeats: i === 0 ? 1 : 6,
     guide: { name: "Caio Reis" },
     tour: { slug: "observacao", name: "Observação guiada", priceCents: 19990 },
     sky:

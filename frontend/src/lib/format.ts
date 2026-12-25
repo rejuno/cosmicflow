@@ -44,6 +44,10 @@ export const formatDatePart = (date: string, options: Intl.DateTimeFormatOptions
     .toLocaleDateString("pt-BR", { ...options, timeZone: "UTC" })
     .replace(".", "");
 
+// "2026-12-26" → "sábado, 26 de dezembro"
+export const formatLongDate = (date: string) =>
+  formatDatePart(date, { weekday: "long", day: "numeric", month: "long" });
+
 // A data de hoje na Chapada, no formato da API
 export const todayInBrasilia = () =>
   new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });

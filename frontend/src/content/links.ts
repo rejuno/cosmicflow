@@ -30,6 +30,7 @@ export const LINKS = {
     if (people) choice.set("pessoas", String(people));
     return `${tourPage(slug)}${choice.size ? `?${choice}` : ""}#reservar`;
   },
-  booking: (slug: string) => `${DEMO}/#/passeio/${slug}`,
+  book: "/trilha-celeste/reservar",
+  receipt: (id: string) => `/trilha-celeste/comprovante?reserva=${id}`,
   code: "https://github.com/rejuno/cosmicflow",
 };

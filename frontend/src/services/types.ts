@@ -69,11 +69,33 @@ export type Night = {
   id: string;
   date: string;
   startsAt: string;
-  seats: number;
+  seats: number; // o tamanho do grupo
+  freeSeats: number; // o que ainda dá para reservar
   guide: { name: string };
   tour: { slug: string; name: string; priceCents: number };
   sky: NightSky;
 };
+
+// GET /v1/bookings e /v1/bookings/{id}, e a resposta de reservar
+export type Booking = {
+  id: string;
+  status: "confirmed" | "awaiting_customer" | "choose_date" | "cancelled";
+  people: number;
+  unitPriceCents: number; // o preço combinado, mesmo que a tabela mude depois
+  totalCents: number;
+  createdAt: string;
+  night: {
+    id: string;
+    date: string;
+    startsAt: string;
+    tour: { slug: string; name: string };
+    place: { name: string; city: string };
+    guide: { name: string };
+  };
+};
+
+// POST /v1/bookings. A chave é a mesma ao repetir uma tentativa sem resposta
+export type NewBooking = { nightId: string; people: number; idempotencyKey: string };
 
 // GET /v1/me, e a resposta de criar conta e de entrar
 export type Person = {

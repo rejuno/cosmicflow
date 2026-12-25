@@ -245,6 +245,32 @@ export const openapi = {
         responses: { 200: ok("A pessoa", me), ...NO_LOGIN, ...TOO_MANY, ...INTERNAL },
       },
     },
+    "/v1/me/tours": {
+      get: {
+        operationId: "listMyTours",
+        summary: "Os passeios da cópia de quem pede",
+        description:
+          "Só faz diferença na demonstração, em que cada visitante tem a própria cópia dos dados.",
+        ...NEEDS_LOGIN,
+        responses: { 200: ok("Os passeios", tourList), ...NO_LOGIN, ...TOO_MANY, ...INTERNAL },
+      },
+    },
+    "/v1/me/nights": {
+      get: {
+        operationId: "listMyNights",
+        summary: "As próximas noites da cópia de quem pede",
+        description: "Igual a /v1/nights, com as noites que esta pessoa consegue reservar.",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(nightsQuery),
+        responses: {
+          200: ok("As noites, da mais próxima para a mais distante", nightList),
+          400: error("Algum parâmetro está errado"),
+          ...NO_LOGIN,
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
     "/v1/team": {
       get: {
         operationId: "listTeam",

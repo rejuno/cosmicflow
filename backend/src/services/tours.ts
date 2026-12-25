@@ -14,8 +14,9 @@ function toTour({ place, ...tour }: TourRow): Tour {
   };
 }
 
-export async function listTours(): Promise<Tour[]> {
-  return (await findTours()).map(toTour);
+// Sem workspaceId, vale a cópia principal: a do site público
+export async function listTours(workspaceId?: string): Promise<Tour[]> {
+  return (await findTours(workspaceId)).map(toTour);
 }
 
 export async function getTour(slug: string): Promise<Tour | null> {
