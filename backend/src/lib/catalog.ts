@@ -1,9 +1,9 @@
 /*
  * CONSULTAS DE PASSEIOS E NOITES
- * O site público lê a cópia principal. Quando alguém reservar em uma demonstração (melhoria 19),
- * a cópia da pessoa entra em workspaceId.
+ * O site público lê a cópia principal. A de quem está em uma demonstração entra em workspaceId.
  * Cada consulta escolhe as colunas que saem: e-mail e telefone da equipe nunca são lidos aqui.
  */
+import { HOLDS_SEAT } from "../domain/bookings.ts";
 import { MAIN_WORKSPACE, workspaceDb } from "./workspaces.ts";
 
 const TOUR_COLUMNS = {
@@ -53,6 +53,7 @@ export async function findNights(
         startsAt: true,
         seats: true,
         guide: { select: { name: true } },
+        bookings: { where: { status: { in: HOLDS_SEAT } }, select: { people: true } },
         tour: {
           select: {
             slug: true,

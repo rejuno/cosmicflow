@@ -2,7 +2,7 @@
 
 Este é o desenho do banco PostgreSQL. Ele nasceu das [regras](regras.md): cada regra importante precisa de um lugar que a garanta.
 
-> **Situação:** `users`, `places`, `tours`, `nights` e as tabelas do login já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) já lê essas tabelas, e o site ainda não.
+> **Situação:** `users`, `places`, `tours`, `nights`, `bookings` e as tabelas do login já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) já lê essas tabelas, e o site ainda não.
 
 ## A ideia principal
 
@@ -59,7 +59,7 @@ erDiagram
         int unit_price_cents "preço combinado"
         text status
         text attendance "came, missed ou vazio"
-        text idempotency_key UK
+        uuid idempotency_key "única por cliente"
     }
     travelers {
         uuid id PK
@@ -107,7 +107,7 @@ O login usa mais quatro, no formato que o Better Auth pede ([decisão 0010](deci
 | `verifications` | Códigos com prazo, como o de criar outra senha |
 | `two_factors` | O segredo do código do celular e os códigos reserva, criptografados ([decisão 0011](decisoes/0011-codigo-do-celular.md)) |
 
-A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours` e `nights` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
+A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights` e `bookings` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
 
 ## Os estados de uma reserva
 
@@ -136,7 +136,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | Um guia tem só um passeio por noite | Índice único em `guide_id` e `night_date`, só para noites abertas |
 | O mesmo passeio não se repete na mesma data | Índice único em `tour_id` e `night_date`, só para noites abertas |
 | A pessoa não reserva a mesma noite duas vezes | Índice único em `customer_id` e `night_id`, só para reservas que ocupam vaga |
-| Clique duplo não cria duas reservas | `idempotency_key` única |
+| Clique duplo não cria duas reservas | Índice único em `customer_id` e `idempotency_key` |
 | Cada reserva tem só um pagamento válido | Índice único em `booking_id`, só onde `undone_at` está vazio |
 | O link de remarcação não se repete | `token_hash` único. O código original nunca é guardado. |
 | O mesmo alerta não sai duas vezes | Índice único em `night_id` e na nota do céu |
@@ -150,7 +150,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 
 Estas regras dependem de contas, do horário ou de quem pede. O servidor confere cada uma dentro de uma transação:
 
-- **A última vaga:** soma as vagas ocupadas com a noite travada, para dois pedidos não passarem juntos.
+- **A última vaga:** soma as vagas ocupadas com a noite travada, para dois pedidos não passarem juntos ([decisão 0013](decisoes/0013-a-ultima-vaga.md)).
 - **O prazo de 48 horas** e a exceção por causa do céu.
 - **As permissões:** o guia só mexe nas noites dele.
 - **Quem guia é da equipe:** o banco garante que a pessoa existe, e o servidor confere se é guia ou dona.
@@ -176,5 +176,4 @@ Estas regras dependem de contas, do horário ou de quem pede. O servidor confere
 
 ## Ainda em aberto
 
-- **Como separar a cópia de cada visitante** da demonstração com banco: decidir na melhoria 18.
 - **Por quanto tempo guardar os dados pessoais:** decidir na melhoria 34.

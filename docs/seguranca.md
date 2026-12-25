@@ -28,7 +28,7 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Alguém escolher o próprio papel | O cadastro só cria cliente. O papel enviado é ignorado. | ✅ Existe |
 | Alguém entrar na conta da dona | Código do celular, além da senha. Sem ele ativo, o servidor nega tudo ([decisão 0011](decisoes/0011-codigo-do-celular.md)) | ✅ Existe |
 | Um visitante da demonstração ver ou mudar a cópia de outro | O filtro fica em um lugar só, o banco recusa misturar cópias, e testes tentam atravessar ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)) | ✅ Existe |
-| Um cliente ver a reserva de outro | O servidor confere quem pede em cada pedido, começando por negar tudo | Planejado |
+| Um cliente ver a reserva de outro | A consulta sempre pede o cliente junto com o id, e a resposta é a mesma de uma reserva que não existe. Há teste | ✅ Existe |
 | Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança | Planejado |
 | Perder o banco | Cópia de segurança, com restauração testada | Planejado |
 

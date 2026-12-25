@@ -29,6 +29,11 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 ## 1. Reservar
 - **Dado** que resta 1 vaga, **quando** duas pessoas reservam ao mesmo tempo, **então** só uma consegue, e a outra recebe um aviso.
 - **Dado** que a pessoa já reservou uma noite, **quando** tenta reservar a mesma noite de novo, **então** o sistema recusa.
+- **Dado** que restam 2 vagas, **quando** alguém pede 3, **então** o sistema recusa o pedido inteiro e diz quantas restam.
+- **Dado** que a pessoa clicou duas vezes no botão, **quando** os dois pedidos chegam, **então** existe uma reserva só.
+- **Dado** que a noite foi cancelada ou já começou, **quando** alguém tenta reservar, **então** o sistema recusa.
+- **Dado** que o pedido traz um preço ou o nome de outro cliente, **quando** a reserva é feita, **então** valem o preço do servidor e a pessoa que entrou.
+- **Dado** que a reserva é de outra pessoa, **quando** alguém tenta abrir pelo endereço, **então** o sistema responde que ela não existe.
 
 ## 2. Cancelar a reserva
 - **Dado** que faltam 49 horas para o passeio, **quando** o cliente cancela, **então** a reserva é cancelada e as vagas ficam livres.
