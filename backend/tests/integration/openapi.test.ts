@@ -3,7 +3,7 @@ import request from "supertest";
 import app from "../../src/app.js";
 
 describe("GET /v1/openapi.json", () => {
-  it("descreve as rotas públicas da /v1", async () => {
+  it("descreve as rotas da /v1", async () => {
     const res = await request(app).get("/v1/openapi.json");
 
     expect(res.status).toBe(200);
@@ -12,6 +12,11 @@ describe("GET /v1/openapi.json", () => {
       "/v1/tours",
       "/v1/tours/{slug}",
       "/v1/nights",
+      "/v1/auth/sign-up",
+      "/v1/auth/sign-in",
+      "/v1/auth/sign-out",
+      "/v1/me",
+      "/v1/team",
       "/v1/sky-score",
     ]);
   });

@@ -1,0 +1,91 @@
+/*
+ * LOGIN (Better Auth): cuida do hash da senha, da sessão e do cookie.
+ * As rotas HTTP dele não são ligadas: só existem as nossas, em routes/account.ts.
+ */
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
+import { getDb, type Db } from "./db.ts";
+
+const DAY_S = 24 * 60 * 60;
+const MIN_SECRET_LENGTH = 32;
+
+// Campos que o cadastro grava, mas que nunca voltam junto com a sessão
+const privateField = <T extends "string" | "boolean" | "date">(type: T) =>
+  ({ type, required: false, returned: false }) as const;
+
+function createAuth(db: Db, secret: string) {
+  return betterAuth({
+    secret,
+    // O primeiro endereço da lista é o do site
+    baseURL: process.env.ALLOWED_ORIGINS?.split(",")[0]?.trim() || "http://localhost:5173",
+    database: prismaAdapter(db, { provider: "postgresql", transaction: true }),
+    emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
+    // Sem cache no cookie: apagar a sessão no banco desconecta a pessoa na hora
+    session: { expiresIn: 7 * DAY_S, updateAge: DAY_S },
+    user: {
+      additionalFields: {
+        // input: false → ninguém escolhe o próprio papel nem reativa o próprio acesso
+        role: { type: "string", required: false, input: false },
+        active: { type: "boolean", required: false, input: false },
+        phone: privateField("string"),
+        birthDate: privateField("date"),
+        city: privateField("string"),
+        emergencyContactName: privateField("string"),
+        emergencyContactPhone: privateField("string"),
+        notifyByEmail: privateField("boolean"),
+        notifyByWhatsapp: privateField("boolean"),
+        termsAcceptedAt: privateField("date"),
+      },
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          // Só chega aqui quem acertou a senha: a mensagem não revela nada a um estranho
+          before: async ({ userId }) => {
+            const user = await db.user.findUnique({
+              where: { id: userId },
+              select: { active: true },
+            });
+            if (user?.active === false) {
+              throw new APIError("FORBIDDEN", { code: "ACCESS_REMOVED" });
+            }
+          },
+        },
+      },
+    },
+    advanced: {
+      cookiePrefix: "trilha",
+      useSecureCookies: process.env.NODE_ENV === "production",
+      defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
+      database: { generateId: false }, // quem cria os ids é o PostgreSQL
+      ipAddress: { disableIpTracking: true }, // não guardamos o IP de ninguém
+    },
+    rateLimit: { enabled: false }, // o limite é nosso: middlewares/accountLimits.ts
+    telemetry: { enabled: false },
+    // Os avisos da biblioteca podem trazer dados da pessoa: no registro, só a frase e o código
+    logger: {
+      level: "error",
+      log: (_level, message, ...details: unknown[]) => {
+        const codes = details.map((d) => (d as { code?: unknown } | null)?.code).filter(Boolean);
+        console.error("Login:", message, ...codes);
+      },
+    },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+let auth: Auth | undefined;
+
+// Só monta no primeiro uso: sem o segredo, o login não funciona, mas o resto do site abre
+export function getAuth(): Auth {
+  if (!auth) {
+    const secret = process.env.BETTER_AUTH_SECRET ?? "";
+    if (secret.length < MIN_SECRET_LENGTH) {
+      throw new Error("BETTER_AUTH_SECRET falta ou é curta demais. Rode: npm run check");
+    }
+    auth = createAuth(getDb(), secret);
+  }
+  return auth;
+}

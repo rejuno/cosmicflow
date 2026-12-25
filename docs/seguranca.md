@@ -2,7 +2,7 @@
 
 A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa o impossível. Se uma falha, a outra segura.
 
-> **Situação em dezembro de 2026:** o CosmicDay não tem login nem guarda dados de visitantes em banco.
+> **Situação em dezembro de 2026:** o servidor já tem contas e login, mas o site ainda não tem as telas.
 > As proteções marcadas como "Planejado" entram junto com a parte da Trilha Celeste que precisa delas.
 
 ## Riscos e proteções
@@ -20,8 +20,11 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Biblioteca com falha conhecida | O Dependabot abre PRs de atualização todo mês, e os testes rodam em cada um | ✅ Existe |
 | Alguém ver a senha do banco | O endereço do banco online fica só no painel do Render. No computador, cada pessoa usa o próprio banco | ✅ Existe |
 | Dado impossível no banco | Chaves estrangeiras, índices únicos e restrições `CHECK`, com testes | ✅ Existe nas 4 primeiras tabelas |
-| Alguém descobrir uma senha | A senha é guardada como *hash*, e as tentativas são limitadas | Planejado |
-| Alguém roubar a sessão | Cookie `HttpOnly`, `Secure` e `SameSite` | Planejado |
+| Alguém descobrir uma senha | A senha é guardada como *hash*, e as tentativas são limitadas por conta e por visitante | ✅ Existe |
+| Alguém roubar a sessão | Cookie `HttpOnly`, `Secure` e `SameSite`. Sair apaga a sessão no banco. | ✅ Existe |
+| Outro site agir em nome de quem entrou | O servidor recusa um envio que não veio do nosso site | ✅ Existe |
+| Uma resposta com dados de alguém ficar guardada no caminho | Cabeçalho `no-store` em todas as rotas de conta | ✅ Existe |
+| Alguém escolher o próprio papel | O cadastro só cria cliente. O papel enviado é ignorado. | ✅ Existe |
 | Alguém entrar na conta da dona | Código extra no celular, além da senha | Planejado |
 | Um cliente ver a reserva de outro | O servidor confere quem pede em cada pedido, começando por negar tudo | Planejado |
 | Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança | Planejado |
@@ -29,7 +32,7 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 
 ## Quem pode fazer o quê
 
-A tabela de permissões está em [O produto](produto.md#o-que-cada-um-pode-fazer). O servidor vai seguir três regras:
+A tabela de permissões está em [O produto](produto.md#o-que-cada-um-pode-fazer). O servidor segue três regras, com as permissões em um arquivo só (`backend/src/domain/permissions.ts`):
 
 1. Sem login, responde **401**.
 2. Com login, mas sem permissão, responde **403**.
@@ -45,7 +48,8 @@ Na [demonstração](https://trilha-celeste.vercel.app), o login é simulado e as
 
 - Pedir só o necessário para o passeio.
 - Não guardar dados de cartão: o pagamento é no local.
-- Não escrever dados pessoais nos logs.
+- Não escrever dados pessoais nos logs. Há um teste para isso.
+- Não guardar o IP de ninguém no banco.
 - Permitir que a pessoa baixe e apague os próprios dados (planejado).
 
 O mapa do céu usa a localização só se a pessoa permitir. O servidor a envia à AstronomyAPI para gerar o mapa e não a guarda em banco.
@@ -55,6 +59,7 @@ O mapa do céu usa a localização só se a pessoa permitir. O servidor a envia 
 | Escolha | Por quê | O que se perde |
 |---|---|---|
 | Scripts das páginas prontas em arquivos separados | A CSP continua sem aceitar script escrito dentro do HTML | Um passo a mais no fim da publicação |
+| Rotas próprias, em vez das prontas do Better Auth ([decisão 0010](decisoes/0010-login.md)) | Menos portas abertas | Cada função nova precisa de uma rota |
 | CSP com lista de endereços | Um script de fora não roda, mesmo que alguém consiga colocá-lo na página | Um serviço novo só funciona depois de entrar na lista, em `frontend/vercel.json` |
 | Limite de pedidos na memória | Simples e suficiente para um servidor só | O contador zera quando o servidor reinicia |
 | Atualizações uma vez por mês | Menos interrupções | Uma versão nova pode esperar algumas semanas. Falha grave deve ser tratada na hora. |

@@ -25,6 +25,7 @@ export function checkVariables(env: NodeJS.ProcessEnv): Check[] {
     env.ALLOWED_ORIGINS
       ? ok("ALLOWED_ORIGINS: preenchida")
       : error("ALLOWED_ORIGINS: falta. Copie a linha do .env.example"),
+    checkAuthSecret(env.BETTER_AUTH_SECRET),
   ];
 }
 
@@ -51,6 +52,13 @@ function checkTranslateUrl(value?: string): Check {
   return value.startsWith("https://") && value.endsWith("/exec")
     ? ok("TRANSLATE_SCRIPT_URL: preenchida")
     : error("TRANSLATE_SCRIPT_URL: precisa começar com https:// e terminar em /exec");
+}
+
+function checkAuthSecret(value?: string): Check {
+  if (!value) return error("BETTER_AUTH_SECRET: falta. O .env.example mostra como criar a sua");
+  return value.length >= 32
+    ? ok("BETTER_AUTH_SECRET: preenchida")
+    : error("BETTER_AUTH_SECRET: precisa ter 32 caracteres ou mais");
 }
 
 // O que cada erro do banco quer dizer, sem repetir a mensagem original

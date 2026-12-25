@@ -24,11 +24,6 @@ export interface PlannedNight {
   startsAt: Date;
 }
 
-// "Hoje" na Chapada, em AAAA-MM-DD
-export function agencyToday(now: Date): string {
-  return now.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-}
-
 // As noites dos próximos 30 dias, contando hoje
 export function planNights(today: string): PlannedNight[] {
   const first = Date.parse(`${today}T00:00:00Z`);

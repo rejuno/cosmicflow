@@ -13,6 +13,18 @@ O servidor entrega os passeios, as próximas noites e a nota do céu. Todas as r
 | [`GET /v1/nights`](https://cosmicflow.onrender.com/v1/nights) | As próximas noites, com a nota do céu |
 | [`GET /v1/sky-score?lat=-14.13&lon=-47.51`](https://cosmicflow.onrender.com/v1/sky-score?lat=-14.13&lon=-47.51) | A nota do céu de um lugar qualquer |
 
+### Contas
+
+Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.app/v1`. O login fica em um cookie que nenhum script consegue ler.
+
+| Pedido | O que faz |
+|---|---|
+| `POST /v1/auth/sign-up` | Cria uma conta de cliente e já entra |
+| `POST /v1/auth/sign-in` | Entra |
+| `POST /v1/auth/sign-out` | Sai |
+| `GET /v1/me` | Diz quem entrou |
+| `GET /v1/team` | A equipe, com contato. Só para a dona. |
+
 ## As noites
 
 | Filtro | Para que serve |
@@ -59,8 +71,11 @@ Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
 
 | Código | Quando |
 |---|---|
-| 400 | Um filtro está errado. `details` diz qual. |
+| 400 | Um filtro ou campo está errado. `details` diz qual. |
+| 401 | Falta entrar na conta, ou o e-mail e a senha não conferem |
+| 403 | Sua conta não pode fazer isso, ou o pedido veio de outro site |
+| 409 | O e-mail já tem conta |
 | 404 | O passeio ou o endereço não existe |
-| 429 | Pedidos demais em um minuto |
+| 429 | Pedidos demais em um minuto, ou senhas erradas demais |
 | 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |
 | 502 | Só em `/v1/sky-score`: a previsão não respondeu |

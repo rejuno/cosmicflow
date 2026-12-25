@@ -3,7 +3,8 @@
  * Uma noite cancelada continua cancelada: basta ela existir, em qualquer situação, para o dia contar
  * como preenchido.
  */
-import { agencyToday, planNights } from "../domain/sampleNights.ts";
+import { agencyToday } from "../domain/agencyDay.ts";
+import { planNights } from "../domain/sampleNights.ts";
 import type { Db } from "./db.ts";
 
 // Diz quantas noites criou

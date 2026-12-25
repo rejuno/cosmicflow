@@ -132,6 +132,7 @@ O `backend/.env` fica só no seu computador e não vai para o Git. Os dois prime
 |---|---|---|
 | `DATABASE_URL` | Endereço do seu banco. | Sim, para a Trilha Celeste. O CosmicDay ainda abre sem ela. |
 | `ALLOWED_ORIGINS` | Sites que podem usar a API. | Sim. Sem ela, o navegador bloqueia as respostas. |
+| `BETTER_AUTH_SECRET` | Chave que assina o login. O `.env.example` mostra como criar a sua. | Sim, para entrar em uma conta. O resto abre sem ela. |
 | `ASTRONOMY_API_KEY` | Mapa das estrelas. Crie em [astronomyapi.com](https://astronomyapi.com). | Não. O mapa mostra um aviso de erro. |
 | `TRANSLATE_SCRIPT_URL` | Tradução, com um script seu no [Google Apps Script](https://script.google.com). | Não. O texto aparece em inglês. |
 

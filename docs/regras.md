@@ -63,6 +63,14 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que há três campos errados, **quando** a pessoa envia o cadastro, **então** os três erros aparecem juntos, cada um no seu campo.
 - **Dado** que a pessoa tem 17 anos, **quando** tenta criar a conta, **então** o sistema recusa.
 - **Dado** que o e-mail já tem conta, **quando** alguém tenta usá-lo de novo, **então** o sistema recusa.
+- **Dado** que alguém envia o papel de dona no cadastro, **quando** a conta é criada, **então** ela é de cliente.
+
+### Entrar e sair
+- **Dado** que a senha está errada ou o e-mail não existe, **quando** a pessoa tenta entrar, **então** a mensagem é a mesma nos dois casos.
+- **Dado** que houve 10 erros na mesma conta em 15 minutos, **quando** há mais uma tentativa, **então** o sistema pede para esperar.
+- **Dado** que a pessoa saiu, **quando** alguém usa o cookie antigo, **então** o sistema recusa.
+- **Dado** que ninguém entrou, **quando** chega um pedido com dado de alguém, **então** o servidor responde 401.
+- **Dado** que quem pede é cliente ou guia, **quando** tenta ver a equipe, **então** o servidor responde 403.
 
 ## 9. Avisar se o céu melhorar
 - **Dado** que o cliente pediu o aviso, **quando** a nota chega a 4 ou mais e ainda há vaga, **então** ele recebe um e-mail, uma vez só.

@@ -2,7 +2,7 @@
 
 Este é o desenho do banco PostgreSQL. Ele nasceu das [regras](regras.md): cada regra importante precisa de um lugar que a garanta.
 
-> **Situação:** `users`, `places`, `tours` e `nights` já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) já lê essas tabelas, e o site ainda não.
+> **Situação:** `users`, `places`, `tours`, `nights` e as tabelas do login já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) já lê essas tabelas, e o site ainda não.
 
 ## A ideia principal
 
@@ -97,7 +97,14 @@ erDiagram
 | `swap_requests` | Pedidos de troca de guia. | 27 |
 
 As principais entram antes: `users`, `places`, `tours` e `nights` na 15, `bookings` na 19, `travelers` na 20, `payments` na 24 e `reschedule_links` na 25.
-As senhas e as sessões ficam nas tabelas da ferramenta de login, escolhida na 18.
+
+O login usa mais três, no formato que o Better Auth pede ([decisão 0010](decisoes/0010-login.md)):
+
+| Tabela | Para que serve |
+|---|---|
+| `accounts` | O hash da senha, separado dos dados da pessoa |
+| `sessions` | Quem está conectado. Apagar a linha desconecta na hora. |
+| `verifications` | Códigos com prazo, como o de criar outra senha |
 
 ## Os estados de uma reserva
 
@@ -133,6 +140,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | Vagas de 1 a 30, reserva de 1 a 8 pessoas, preço maior que zero | Restrições `CHECK` |
 | Não existe reserva sem cliente ou sem noite | Chaves estrangeiras |
 | A data da noite combina com o horário | `CHECK`: a noite vai do meio-dia ao meio-dia seguinte, no fuso de Brasília |
+| O contato de emergência tem nome **e** telefone, ou nenhum dos dois | `CHECK` em `users` |
 | Um e-mail não vira duas contas por causa de maiúscula | `CHECK`: o e-mail é guardado em minúsculas |
 
 ## O que o servidor garante

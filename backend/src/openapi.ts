@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { nightList, nightsQuery, tourList, tourSchema } from "./schemas/catalog.ts";
+import { me, signInBody, signUpBody, team } from "./schemas/account.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
 
@@ -39,6 +40,13 @@ const error = (description: string) => ({
   content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
 });
 
+const body = (schema: z.ZodType) => ({
+  required: true,
+  content: { "application/json": { schema: toSchema(schema, "input") } },
+});
+
+const NEEDS_LOGIN = { security: [{ session: [] }] };
+const NO_LOGIN = { 401: error("Falta entrar na conta") };
 const TOO_MANY = { 429: error("Muitos pedidos: o limite é de 60 por minuto") };
 const INTERNAL = { 500: error("Erro interno no servidor") };
 
@@ -99,6 +107,64 @@ export const openapi = {
         },
       },
     },
+    "/v1/auth/sign-up": {
+      post: {
+        operationId: "signUp",
+        summary: "Cria uma conta de cliente e já entra",
+        requestBody: body(signUpBody),
+        responses: {
+          201: ok("Conta criada", me),
+          400: error("Algum campo está errado"),
+          409: error("O e-mail já tem conta"),
+          429: error("Muitos cadastros do mesmo endereço"),
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/sign-in": {
+      post: {
+        operationId: "signIn",
+        summary: "Entra na conta",
+        requestBody: body(signInBody),
+        responses: {
+          200: ok("Entrou", me),
+          400: error("Algum campo está errado"),
+          401: error("E-mail ou senha não conferem"),
+          403: error("O acesso desta conta foi retirado"),
+          429: error("Muitas tentativas com erro"),
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/sign-out": {
+      post: {
+        operationId: "signOut",
+        summary: "Sai da conta",
+        responses: { 204: { description: "Saiu" }, ...TOO_MANY, ...INTERNAL },
+      },
+    },
+    "/v1/me": {
+      get: {
+        operationId: "getMe",
+        summary: "Quem está com a sessão aberta",
+        ...NEEDS_LOGIN,
+        responses: { 200: ok("A pessoa", me), ...NO_LOGIN, ...TOO_MANY, ...INTERNAL },
+      },
+    },
+    "/v1/team": {
+      get: {
+        operationId: "listTeam",
+        summary: "A equipe, com contato. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("Guias e dona", team),
+          ...NO_LOGIN,
+          403: error("Só a dona vê a equipe"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
     "/v1/sky-score": {
       get: {
         operationId: "getSkyScore",
@@ -114,5 +180,15 @@ export const openapi = {
       },
     },
   },
-  components: { schemas: { Error: toSchema(errorBody) } },
+  components: {
+    schemas: { Error: toSchema(errorBody) },
+    securitySchemes: {
+      session: {
+        type: "apiKey",
+        in: "cookie",
+        name: "__Secure-trilha.session_token",
+        description: "O servidor cria este cookie quando a pessoa entra",
+      },
+    },
+  },
 };
