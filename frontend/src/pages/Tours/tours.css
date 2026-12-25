@@ -164,11 +164,6 @@
   display: grid;
   gap: 5px;
 }
-.trilha .departure__no-score {
-  font-size: 14px;
-  line-height: 24px;
-  color: var(--lilac);
-}
 .trilha .departure__moon {
   display: flex;
   align-items: center;

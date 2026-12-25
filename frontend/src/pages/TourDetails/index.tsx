@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from "react-router";
 import Footer from "../../components/agency/Footer";
 import IncludedList from "../../components/agency/IncludedList";
 import Photo from "../../components/agency/Photo";
+import Schedule from "../../components/agency/Schedule";
 import SiteLink from "../../components/agency/SiteLink";
 import TourCards from "../../components/agency/TourCards";
 import { GUIDES } from "../../content/guides";
@@ -15,7 +16,7 @@ import { photoUrl } from "../../content/photos";
 import { TOURS, type TourContent } from "../../content/tours";
 import { useNextNightsQuery, useToursQuery } from "../../hooks/queries";
 import { MAX_PEOPLE, suggestNight } from "../../lib/departures";
-import { addMinutes, formatDuration, formatHour, formatPrice } from "../../lib/format";
+import { formatHour, formatPrice } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
 import { prefersReducedMotion } from "../../scenes/motion";
 import { startReveal } from "../../scenes/reveal";
@@ -139,21 +140,7 @@ function Details({ tour }: { tour: TourContent }) {
             </div>
             <div>
               <h2>Roteiro</h2>
-              <ol className="tour-schedule">
-                {tour.schedule.map(({ after, title, text }) => (
-                  <li key={title}>
-                    <span className="tour-schedule__time">
-                      {selected
-                        ? formatHour(addMinutes(selected.startsAt, after))
-                        : after
-                          ? `+${formatDuration(after)}`
-                          : "Início"}
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </li>
-                ))}
-              </ol>
+              <Schedule items={tour.schedule} startsAt={selected?.startsAt} />
             </div>
             <div>
               <h2>O que está incluído</h2>

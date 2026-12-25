@@ -487,6 +487,11 @@ html:has(.trilha) {
 .trilha .score--poor {
   color: var(--poor);
 }
+.trilha .score__none {
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--lilac);
+}
 .trilha .included__items {
   margin-top: 34px;
   display: grid;

@@ -48,14 +48,20 @@ export const formatDatePart = (date: string, options: Intl.DateTimeFormatOptions
 export const formatLongDate = (date: string) =>
   formatDatePart(date, { weekday: "long", day: "numeric", month: "long" });
 
-// A data de hoje na Chapada, no formato da API
-export const todayInBrasilia = () =>
-  new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+// "2026-12-26" → "sáb, 26 dez"
+export const formatShortDate = (date: string) =>
+  `${formatDatePart(date, { weekday: "short" })}, ${Number(date.slice(8))} ${formatDatePart(date, { month: "short" })}`;
+
+// O dia de um instante, no fuso de Brasília e no formato da API
+export const toBrasiliaDate = (instant: string | Date) =>
+  new Date(instant).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+
+// A data de hoje na Chapada
+export const todayInBrasilia = () => toBrasiliaDate(new Date());
 
 // Quando a demonstração se apaga: "em 26/12, às 0h45"
 export function formatDemoEnd(instant: string): string {
-  const date = new Date(instant).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
-  return `em ${formatDay(date)}, às ${formatHour(instant)}`;
+  return `em ${formatDay(toBrasiliaDate(instant))}, às ${formatHour(instant)}`;
 }
 
 // 20 → "20min"; 120 → "2h"; 150 → "2h30"

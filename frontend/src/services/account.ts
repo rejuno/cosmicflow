@@ -19,11 +19,15 @@ export class FormError extends ApiError {
 
 const NO_ANSWER = "Não conseguimos falar com o servidor. Tente de novo em instantes.";
 
-export async function send(path: string, body: object = {}): Promise<Response> {
+export async function send(
+  path: string,
+  body: object = {},
+  method: "POST" | "PUT" = "POST",
+): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(path, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });

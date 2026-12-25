@@ -20,3 +20,20 @@ export function splitBookings(bookings: Booking[], today: string) {
     previous: byDate.filter((booking) => !isNext(booking)).reverse(),
   };
 }
+
+const ONE_DAY = 24 * 60 * 60 * 1000;
+
+// null: já passou
+export function countdown(date: string, today: string): string | null {
+  const days = Math.round((Date.parse(date) - Date.parse(today)) / ONE_DAY);
+  if (days < 0) return null;
+  if (days === 0) return "É hoje";
+  return days === 1 ? "É amanhã" : `Faltam ${days} dias`;
+}
+
+// "Casaco, lanterna com luz vermelha e repelente." → três itens para marcar
+export const packingItems = (bring: string) =>
+  bring
+    .replace(/\.$/, "")
+    .split(/, | e /)
+    .map((item) => item[0].toUpperCase() + item.slice(1));

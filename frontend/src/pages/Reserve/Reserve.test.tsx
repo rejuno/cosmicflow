@@ -4,9 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
 import AccessLayout from "../../layouts/AccessLayout";
+import AccountLayout from "../../layouts/AccountLayout";
 import { renderWithProviders } from "../../test/render";
 import { API, server } from "../../test/server";
-import Account from "../Account";
+import Trip from "../Account/Trip";
 import Receipt from "../Receipt";
 import SignIn from "../SignIn";
 import Reserve from ".";
@@ -69,10 +70,21 @@ function bookingAnswers(...answers: (() => Response)[]) {
       sent.push((await request.json()) as Sent);
       return (answers[sent.length - 1] ?? answers[answers.length - 1])();
     }),
-    http.get(`*/v1/bookings/${ID}`, () => HttpResponse.json(BOOKING)),
+    http.get(`*/v1/bookings/${ID}`, () => HttpResponse.json(DETAIL)),
     http.get("*/v1/bookings", () => HttpResponse.json({ data: mine })),
   );
 }
+// O que só aparece com a reserva aberta
+const DETAIL = {
+  ...BOOKING,
+  travelers: [],
+  guideNote: null,
+  emergencyContact: null,
+  sky: { status: "too_early" },
+  cancellation: { allowed: true, answer: "in_time", freeUntil: "2027-01-13T23:30:00.000Z" },
+  cancelledAt: null,
+  cancelReason: null,
+};
 const refuse = (error: string) => () => HttpResponse.json({ error }, { status: 409 });
 const accept = () => {
   mine = [BOOKING];
@@ -88,7 +100,10 @@ function open(me: typeof ANA | null, address = HERE) {
   const Site = createRoutesStub([
     { path: "/trilha-celeste/reservar", Component: Reserve },
     { path: "/trilha-celeste/comprovante", Component: Receipt },
-    { path: "/trilha-celeste/conta", Component: Account },
+    {
+      Component: AccountLayout,
+      children: [{ path: "/trilha-celeste/conta/viagem", Component: Trip }],
+    },
     {
       Component: AccessLayout,
       children: [{ path: "/trilha-celeste/entrar", Component: SignIn }],
@@ -100,7 +115,7 @@ function open(me: typeof ANA | null, address = HERE) {
 const confirm = () => screen.findByRole("button", { name: "Confirmar reserva" });
 
 describe("Reservar", () => {
-  it("mostra o resumo, reserva, e a reserva aparece na conta", async () => {
+  it("mostra o resumo, reserva, e a viagem abre na conta", async () => {
     nightsAre(night("2027-01-15"));
     bookingAnswers(accept);
     const user = open(ANA);
@@ -118,11 +133,8 @@ describe("Reservar", () => {
       { nightId: "site-2027-01-15", people: 2, idempotencyKey: expect.any(String) },
     ]);
 
-    await user.click(screen.getByRole("link", { name: "Ver minhas reservas" }));
-    expect(await screen.findByRole("link", { name: "Observação guiada" })).toHaveAttribute(
-      "href",
-      `/trilha-celeste/comprovante?reserva=${ID}`,
-    );
+    await user.click(screen.getByRole("link", { name: "Ver a viagem" }));
+    expect(await screen.findByRole("heading", { name: "Roteiro da noite" })).toBeInTheDocument();
   });
 
   it("sem resposta do servidor, tentar de novo usa a mesma chave", async () => {
@@ -148,7 +160,9 @@ describe("Reservar", () => {
     const user = open(ANA);
 
     await user.click(await confirm());
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não cabe mais o seu grupo");
+    expect(
+      await screen.findByRole("heading", { name: "Não cabe mais o seu grupo" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/16 de janeiro/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: /domingo, 17 de janeiro/ }));

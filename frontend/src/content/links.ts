@@ -18,6 +18,11 @@ export const LINKS = {
   signIn: "/trilha-celeste/entrar",
   signUp: "/trilha-celeste/criar-conta",
   account: "/trilha-celeste/conta",
+  trips: "/trilha-celeste/conta/viagens",
+  // part: a aba que já vem aberta
+  trip: (id: string, part?: "preparar" | "ceu" | "reserva") =>
+    `/trilha-celeste/conta/viagem?reserva=${id}${part ? `&parte=${part}` : ""}`,
+  details: "/trilha-celeste/conta/dados",
   office: `${DEMO}/#/painel`,
   backstage: `${DEMO}/#/bastidores`,
   forecast: `${DEMO}/#/explorar/local`,
