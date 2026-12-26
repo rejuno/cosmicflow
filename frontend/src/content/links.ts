@@ -21,6 +21,8 @@ export const LINKS = {
   // part: a aba que já vem aberta
   trip: (id: string, part?: "preparar" | "ceu" | "reserva") =>
     `/trilha-celeste/conta/viagem?reserva=${id}${part ? `&parte=${part}` : ""}`,
+  messages: "/trilha-celeste/conta/mensagens",
+  message: (id: string) => `/trilha-celeste/conta/mensagens?mensagem=${id}`,
   details: "/trilha-celeste/conta/dados",
   office: `${DEMO}/#/painel`,
   backstage: `${DEMO}/#/bastidores`,

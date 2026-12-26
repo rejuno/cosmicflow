@@ -150,7 +150,9 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o envio falhou, **então** o sistema tenta de novo, com esperas cada vez maiores, e desiste na sexta falha.
 - **Dado** que o cliente clicou duas vezes para reservar ou cancelar, **então** ele recebe um e-mail só.
 - **Dado** que o cliente cancelou antes de a confirmação sair, **então** ele recebe só o e-mail do cancelamento.
-- **Dado** que a pessoa está na demonstração, **então** nada é enviado de verdade.
+- **Dado** que a pessoa está na demonstração, **então** nada é enviado de verdade: a mensagem aparece na conta dela, com o aviso de que é simulada.
+- **Dado** que o cliente abre as mensagens, **então** ele vê só as dele. A equipe não tem esta tela.
+- **Dado** que uma mensagem perdeu o sentido e não foi enviada, **então** ela não aparece.
 
 ## O que ainda não está na demonstração
 

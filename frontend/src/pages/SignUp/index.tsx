@@ -164,7 +164,9 @@ export default function SignUp() {
 
         <section data-step="1" hidden={step !== 1}>
           <h2 tabIndex={-1}>Como você vai entrar?</h2>
-          <p>O comprovante e os avisos chegam neste e-mail.</p>
+          <p>
+            É com este e-mail que você entra. As mensagens da agência também ficam na sua conta.
+          </p>
           <div className="form__fields">
             <Field
               {...field("email")}

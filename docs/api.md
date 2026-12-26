@@ -34,6 +34,7 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/bookings` | As reservas de quem pede |
 | `GET /v1/bookings/{id}` | Uma reserva de quem pede, com a nota do céu e se dá para cancelar |
 | `POST /v1/bookings/{id}/cancel` | Cancela, se o prazo ou o céu deixar. Não precisa enviar nada. |
+| `GET /v1/messages` | Os e-mails da agência para quem pede, os 50 mais recentes. Só para clientes. |
 | `PUT /v1/bookings/{id}/travelers` | Diz quem vai, o recado para o guia e o contato de emergência. Substitui o que havia antes. |
 
 Para reservar, envie `{ "nightId": "...", "people": 2, "idempotencyKey": "..." }`. A chave é um UUID sorteado a cada tentativa. Se a resposta não chegar, repita o pedido com a mesma chave: o servidor devolve a reserva que já fez, com o código 200 em vez de 201.

@@ -55,6 +55,7 @@ async function fill(workspaceId: string) {
 }
 
 beforeEach(async () => {
+  ip++;
   log = vi.spyOn(console, "error").mockImplementation(() => {});
   log.mockClear();
   await clearDb();
@@ -79,6 +80,25 @@ async function reserve() {
 }
 const cancel = (id: string) =>
   cancelBooking({ workspaceId: MAIN_WORKSPACE, customerId, id }, nightId, null, new Date());
+let ip = 0;
+const call = (method: "get" | "post", path: string, cookie: string[] = []) =>
+  (method === "get" ? request(app).get(path) : request(app).post(path))
+    .set("X-Forwarded-For", `192.0.2.${200 + ip}`)
+    .set("Origin", "https://site.exemplo")
+    .set("Cookie", cookie);
+async function signUp(name: string) {
+  const res = await call("post", "/v1/auth/sign-up").send({
+    name: `${name[0]!.toUpperCase()}${name.slice(1)} Teste`,
+    birthDate: "1990-05-10",
+    phone: "(61) 99999-0000",
+    email: `${name}@exemplo.com`,
+    password: "estrela123",
+    acceptedTerms: true,
+  });
+  const cookies = (res.headers["set-cookie"] ?? []) as unknown as string[];
+  return cookies.map((c) => c.split(";")[0] ?? "");
+}
+const oneSeat = () => ({ nightId, people: 1, idempotencyKey: randomUUID() });
 const later = (minutes: number) => new Date(Date.now() + minutes * MINUTE);
 const works = () => vi.fn(async () => {});
 const isDown = () =>
@@ -238,6 +258,54 @@ it("o banco recusa uma enviada sem data, e uma mensagem que mistura duas cópias
   );
 });
 
+describe("ler as mensagens no site", () => {
+  it("cada pessoa lê só as suas, com o mesmo texto do e-mail", async () => {
+    const bruno = await signUp("bruno");
+    const carla = await signUp("carla");
+    const booked = await call("post", "/v1/bookings", bruno).send(oneSeat());
+    await createBooking(order()); // da Ana
+    const read = async (cookie: string[]) =>
+      (await call("get", "/v1/messages", cookie)).body.data as Record<string, unknown>[];
+
+    expect(await read(bruno)).toEqual([
+      expect.objectContaining({
+        kind: "booking_confirmed",
+        status: "pending",
+        subject: "Reserva confirmada: Observação",
+        text: expect.stringMatching(/^Olá, Bruno!/),
+      }),
+    ]);
+    const send = vi.fn(async (_email: { subject: string; text: string }) => {});
+    await deliverMessages(db, send);
+    const [message] = await read(bruno);
+    const sent = send.mock.calls.find(([email]) => email.text.includes(booked.body.id))![0];
+    expect(message).toMatchObject({ status: "sent", subject: sent.subject, text: sent.text });
+    expect(await read(carla)).toEqual([]);
+  });
+
+  it("a que perdeu o sentido não aparece, e a mais nova vem primeiro", async () => {
+    const bruno = await signUp("bruno");
+    const { body } = await call("post", "/v1/bookings", bruno).send(oneSeat());
+    await call("post", `/v1/bookings/${body.id}/cancel`, bruno);
+    const kinds = async () =>
+      (await call("get", "/v1/messages", bruno)).body.data.map((m: { kind: string }) => m.kind);
+
+    expect(await kinds()).toEqual(["booking_cancelled", "booking_confirmed"]);
+    await deliverMessages(db, null); // a confirmação não saiu a tempo
+    expect(await kinds()).toEqual(["booking_cancelled"]);
+  });
+
+  it("sem entrar, 401; para a equipe, 403; e nada fica guardado no caminho", async () => {
+    expect((await call("get", "/v1/messages")).status).toBe(401);
+    const bruno = await signUp("bruno");
+    expect((await call("get", "/v1/messages", bruno)).headers["cache-control"]).toContain(
+      "no-store",
+    );
+    await db.user.updateMany({ where: { email: "bruno@exemplo.com" }, data: { role: "guide" } });
+    expect((await call("get", "/v1/messages", bruno)).status).toBe(403);
+  });
+});
+
 // Por último: depois de ligado, o carteiro continua acordado neste arquivo
 it("pelo site: a resposta sai sem esperar o e-mail, e o carteiro acorda sozinho", async () => {
   let release = () => {};
@@ -245,26 +313,8 @@ it("pelo site: a resposta sai sem esperar o e-mail, e o carteiro acorda sozinho"
   const send = vi.fn(() => stuck);
   startCourier(send);
 
-  const call = (path: string) =>
-    request(app)
-      .post(path)
-      .set("X-Forwarded-For", "192.0.2.240")
-      .set("Origin", "https://site.exemplo");
-  const signUp = await call("/v1/auth/sign-up").send({
-    name: "Bruno Teste",
-    birthDate: "1990-05-10",
-    phone: "(61) 99999-0000",
-    email: "bruno@exemplo.com",
-    password: "estrela123",
-    acceptedTerms: true,
-  });
-  const cookies = (signUp.headers["set-cookie"] ?? []) as unknown as string[];
-  const res = await call("/v1/bookings")
-    .set(
-      "Cookie",
-      cookies.map((c) => c.split(";")[0] ?? ""),
-    )
-    .send({ nightId, people: 1, idempotencyKey: randomUUID() });
+  const bruno = await signUp("bruno");
+  const res = await call("post", "/v1/bookings", bruno).send(oneSeat());
 
   expect(res.status).toBe(201);
   await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());

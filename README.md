@@ -16,14 +16,25 @@ O CosmicDay está virando a **Trilha Celeste**, o site e o sistema de uma agênc
 
 Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com banco de dados está em construção.
 
+### Para quem está avaliando
+
+| O que procurar | Como foi feito | Onde ver |
+|---|---|---|
+| **Back-end estruturado** | Quatro camadas: a rota recebe o pedido, o serviço junta as partes, o domínio guarda as regras puras, e a `lib` fala com o banco e com os serviços de fora. | [`backend/src`](backend/src) · uma reserva: [rota](backend/src/routes/bookings.ts), [serviço](backend/src/services/bookings.ts), [regra](backend/src/domain/bookings.ts), [banco](backend/src/lib/bookings.ts) |
+| **Migrations** | Cada mudança do banco é um arquivo SQL no histórico, aplicado na publicação. O CI falha se o esquema mudar sem a migração. | [`migrations`](backend/prisma/migrations) · [`schema.prisma`](backend/prisma/schema.prisma) |
+| **Documentação da API** | O OpenAPI sai dos mesmos esquemas que conferem os pedidos, para não ficar diferente do código. | [A API](docs/api.md) · [`openapi.ts`](backend/src/openapi.ts) |
+| **Validação dos dados** | O servidor confere cada pedido com Zod, e o banco recusa valores impossíveis com restrições `CHECK` e chaves estrangeiras. | [`schemas`](backend/src/schemas) · [regras do banco, com testes](backend/tests/db/rules.test.ts) |
+| **Testes** | De unidade, da API, das telas e com PostgreSQL de verdade. Um deles faz 20 pedidos ao mesmo tempo para a última vaga: só 1 consegue. | [Unidade](backend/tests/unit) · [API](backend/tests/integration) · [banco](backend/tests/db) · [a última vaga](backend/tests/db/bookings.test.ts) · [CI](.github/workflows/ci.yml) |
+| **Segurança** | Permissões em um lugar só, código do celular para a dona e uma lista do que ainda falta. | [Segurança](docs/seguranca.md) · [`permissions.ts`](backend/src/domain/permissions.ts) |
+
 ### Documentos do projeto
 
 | Documento | O que responde |
 |---|---|
 | [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
-| [As regras](docs/regras.md) | As 17 regras, em frases que dá para testar |
+| [As regras](docs/regras.md) | As 18 regras, em frases que dá para testar |
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
-| [A API](docs/api.md) | Como pedir os passeios, as noites e a nota do céu |
+| [A API](docs/api.md) | Como pedir os passeios, as noites, as reservas e a nota do céu |
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
 | [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
 | [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
@@ -33,6 +44,12 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: a previsão é um extra](docs/decisoes/0006-previsao-e-um-extra.md) | Por que a lista de noites funciona mesmo sem a previsão |
 | [Decisão: páginas geradas na publicação](docs/decisoes/0007-paginas-geradas-na-publicacao.md) | Por que o site público chega pronto, sem esperar o JavaScript |
 | [Decisão: cenas 3D e fotos](docs/decisoes/0008-cenas-3d-e-fotos.md) | Como o 3D entra sem travar a página, e de onde vêm as fotos |
+| [Decisão: noites que se renovam](docs/decisoes/0009-noites-que-se-renovam.md) | Como a agenda de exemplo nunca fica vazia |
+| [Decisão: login](docs/decisoes/0010-login.md) | Por que usar o Better Auth, e só com as nossas rotas |
+| [Decisão: código do celular](docs/decisoes/0011-codigo-do-celular.md) | Por que a senha da dona não basta |
+| [Decisão: cópia particular](docs/decisoes/0012-demonstracao-com-copia-particular.md) | Como cada visitante da demonstração tem os próprios dados |
+| [Decisão: a última vaga](docs/decisoes/0013-a-ultima-vaga.md) | O que acontece quando duas pessoas reservam ao mesmo tempo |
+| [Decisão: caixa de saída](docs/decisoes/0014-caixa-de-saida.md) | Por que um e-mail que falha não atrapalha a reserva |
 
 ## 🚀 O que o CosmicDay faz
 
@@ -81,7 +98,7 @@ Tudo roda com o **seu** banco e as **suas** chaves. Nada se conecta ao site no a
 
 - [Node.js](https://nodejs.org/) 24
 - [Git](https://git-scm.com/downloads)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), para o banco de dados. Abra-o e espere ele terminar de ligar.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), para o banco de dados e os e-mails de teste. Abra-o e espere ele terminar de ligar.
 
 > Não quer usar o Docker? Veja [Banco sem Docker](#banco-sem-docker).
 
@@ -97,7 +114,7 @@ npm run db:setup
 npm run dev
 ```
 
-O `db:up` liga o PostgreSQL, e o `db:setup` cria as tabelas com dados de exemplo.
+O `db:up` liga o PostgreSQL e o Mailpit, e o `db:setup` cria as tabelas com dados de exemplo.
 
 A API abre em `http://localhost:3000`. Para conferir, acesse `http://localhost:3000/health`: deve aparecer `{"status":"ok"}`.
 
@@ -124,7 +141,15 @@ npm run check
 
 Ele diz o que falta e como resolver, **sem mostrar suas chaves**.
 
-### 5. O arquivo `.env`
+### 5. Veja os e-mails
+
+Crie uma conta no site, reserve um passeio e abra `http://localhost:8025`. O e-mail de confirmação estará lá.
+
+Quem guarda os e-mails é o [Mailpit](https://mailpit.axllent.org), uma caixa de entrada de teste. Ele é gratuito, já vem ligado pelo `db:up` e não pede conta nem senha. **Nenhum e-mail sai do seu computador**, então qualquer endereço serve.
+
+Na demonstração do site, os e-mails aparecem só na tela **Mensagens** da conta.
+
+### 6. O arquivo `.env`
 
 O `backend/.env` fica só no seu computador e não vai para o Git. Os dois primeiros campos já vêm prontos.
 
@@ -133,6 +158,7 @@ O `backend/.env` fica só no seu computador e não vai para o Git. Os dois prime
 | `DATABASE_URL` | Endereço do seu banco. | Sim, para a Trilha Celeste. O CosmicDay ainda abre sem ela. |
 | `ALLOWED_ORIGINS` | Sites que podem usar a API. | Sim. Sem ela, o navegador bloqueia as respostas. |
 | `BETTER_AUTH_SECRET` | Chave que assina o login. O `.env.example` mostra como criar a sua. | Sim, para entrar em uma conta. O resto abre sem ela. |
+| `MAILPIT_URL` | Endereço do Mailpit. Já vem preenchido. | Não. Sem ela, os e-mails só aparecem em Mensagens, na conta. |
 | `ASTRONOMY_API_KEY` | Mapa das estrelas. Crie em [astronomyapi.com](https://astronomyapi.com). | Não. O mapa mostra um aviso de erro. |
 | `TRANSLATE_SCRIPT_URL` | Tradução, com um script seu no [Google Apps Script](https://script.google.com). | Não. O texto aparece em inglês. |
 
@@ -140,7 +166,7 @@ Depois de mudar o `.env`, pare o backend com `Ctrl + C` e inicie de novo.
 
 ### Banco sem Docker
 
-Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 18. Copie o endereço com a opção **Connection pooling** desligada e cole em `DATABASE_URL`. Depois rode `npm run db:setup`. O `db:up` não é necessário.
+Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 18. Copie o endereço com a opção **Connection pooling** desligada e cole em `DATABASE_URL`. Depois rode `npm run db:setup`. O `db:up` não é necessário. Deixe `MAILPIT_URL` vazio: os e-mails aparecem em Mensagens, na conta.
 
 ### Testes
 
@@ -155,7 +181,7 @@ Comece por `npm run check`. Se não resolver:
 | O que aparece | O que fazer |
 |---|---|
 | `EADDRINUSE` | A porta 3000 ou 5173 já está em uso. Feche o outro programa ou terminal que a ocupa. |
-| `port is already allocated` no `db:up` | Outro PostgreSQL usa a porta 5432. Feche-o e tente de novo. |
+| `port is already allocated` no `db:up` | Outro programa usa a porta 5432 (banco) ou 8025 (e-mails). Feche-o e tente de novo. |
 | `failed to connect to the docker API` | O Docker Desktop está fechado ou ainda ligando. |
 | `Virtual Machine Platform` ou erro de virtualização, no Windows | Em **Ativar ou desativar recursos do Windows**, marque **Plataforma de Máquina Virtual** e reinicie. |
 | O site abre, mas os dados não carregam | Veja se o backend está rodando e se `frontend/.env` aponta para `http://localhost:3000`. |
@@ -177,4 +203,4 @@ O projeto usa IA (Claude Code) como apoio. As instruções que ela segue estão 
 
 ## 📝 Licença
 
-O código está sob a licença MIT. As fotos têm licenças próprias, listadas nos [créditos da demonstração](https://trilha-celeste.vercel.app/#/bastidores#creditos).
+O código está sob a [licença MIT](LICENSE): pode usar e mudar, mantendo o aviso de autoria. Ela não vale para as fotos, que têm licenças próprias, listadas nos [créditos da demonstração](https://trilha-celeste.vercel.app/#/bastidores#creditos).

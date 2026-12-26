@@ -10,6 +10,7 @@ import { API, server } from "../../test/server";
 import type { BookingDetail } from "../../services/types";
 import Account from ".";
 import Details from "./Details";
+import Messages from "./Messages";
 import Trip from "./Trip";
 import Trips from "./Trips";
 
@@ -90,6 +91,7 @@ function open(address = HOME, me: typeof ANA | null = ANA) {
         { path: HOME, Component: Account },
         { path: `${HOME}/viagens`, Component: Trips },
         { path: `${HOME}/viagem`, Component: Trip },
+        { path: `${HOME}/mensagens`, Component: Messages },
         { path: `${HOME}/dados`, Component: Details },
       ],
     },
@@ -298,4 +300,60 @@ it("Minhas viagens separa as próximas do histórico", async () => {
   expect(screen.getByRole("link", { name: /Observação guiada/ })).toHaveAttribute("href", TRIP);
   await user.click(screen.getByRole("button", { name: "Histórico (2)" }));
   expect(screen.getAllByRole("link", { name: /Observação guiada/ })).toHaveLength(2);
+});
+
+describe("Mensagens", () => {
+  const MAIL = `${HOME}/mensagens`;
+  const message = (id: string, changes = {}) => ({
+    id,
+    kind: "booking_confirmed",
+    status: "simulated",
+    date: "2026-12-26T15:00:00.000Z",
+    subject: "Reserva confirmada: Observação guiada",
+    text: `Olá, Ana!\n\nRoteiro: https://site.exemplo${TRIP}`,
+    ...changes,
+  });
+  const inbox = (list: object[]) =>
+    server.use(http.get("*/v1/messages", () => HttpResponse.json({ data: list })));
+
+  it("mostra a mais nova, avisa que é simulada e abre outra pela lista", async () => {
+    inbox([
+      message("m2", { kind: "booking_cancelled", subject: "Reserva cancelada: Observação guiada" }),
+      message("m1", { status: "sent" }),
+    ]);
+    const user = open(MAIL);
+
+    expect(await screen.findByRole("heading", { name: /Reserva cancelada/ })).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("nada foi enviado");
+    expect(document.body).toHaveTextContent("Para ana@exemplo.com");
+
+    await user.click(screen.getByRole("link", { name: /Reserva confirmada.*Enviado/ }));
+    expect(await screen.findByRole("heading", { name: /Reserva confirmada/ })).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("nada foi enviado");
+    expect(screen.getByRole("link", { name: `site.exemplo${HOME}/viagem` })).toHaveAttribute(
+      "href",
+      `https://site.exemplo${TRIP}`,
+    );
+  });
+
+  it("vazia, convida a reservar", async () => {
+    inbox([]);
+    open(MAIL);
+    expect(await screen.findByText("Nenhuma mensagem ainda")).toBeInTheDocument();
+  });
+
+  it("se falhar, dá para tentar de novo", async () => {
+    server.use(http.get("*/v1/messages", () => HttpResponse.json({}, { status: 403 })));
+    const user = open(MAIL);
+    const again = await screen.findByRole("button", { name: "Tentar de novo" });
+    inbox([message("m1")]);
+    await user.click(again);
+    expect(await screen.findByRole("heading", { name: /confirmada/ })).toBeInTheDocument();
+  });
+
+  it("a equipe não tem esta tela", async () => {
+    open(MAIL, { ...ANA, role: "guide" });
+    await waitFor(() => expect(screen.queryByText("Mensagens")).not.toBeInTheDocument());
+    expect(await screen.findByRole("navigation", { name: "Sua conta" })).toBeInTheDocument();
+  });
 });

@@ -1,10 +1,11 @@
 /*
  * A CAIXA DE SAÍDA NO BANCO (decisão 0014)
- * O carteiro atende todas as cópias, por isso usa o banco sem o filtro. Só ele lê daqui.
+ * O carteiro atende todas as cópias, por isso recebe o banco sem o filtro.
  */
 import type { MessageStatus } from "../generated/prisma/enums.ts";
 import type { Db } from "./db.ts";
 import { FIVE_MINUTES } from "./time.ts";
+import { workspaceDb } from "./workspaces.ts";
 
 const BATCH = 10;
 
@@ -25,33 +26,35 @@ export async function claimMessages(db: Db, now: Date): Promise<string[]> {
   return rows.map(({ id }) => id);
 }
 
-// O e-mail e os dados são lidos na hora do envio: se algo mudou, sai o que vale agora
-export const readMessage = (db: Db, id: string) =>
-  db.message.findUnique({
-    where: { id },
+const MESSAGE = {
+  id: true,
+  kind: true,
+  status: true,
+  attempts: true,
+  workspaceId: true,
+  createdAt: true,
+  finishedAt: true,
+  user: { select: { name: true, email: true } },
+  booking: {
     select: {
       id: true,
-      kind: true,
-      attempts: true,
-      workspaceId: true,
-      user: { select: { name: true, email: true } },
-      booking: {
+      status: true,
+      people: true,
+      unitPriceCents: true,
+      night: {
         select: {
-          id: true,
-          status: true,
-          people: true,
-          unitPriceCents: true,
-          night: {
-            select: {
-              startsAt: true,
-              guide: { select: { name: true } },
-              tour: { select: { name: true, place: { select: { name: true } } } },
-            },
-          },
+          startsAt: true,
+          guide: { select: { name: true } },
+          tour: { select: { name: true, place: { select: { name: true } } } },
         },
       },
     },
-  });
+  },
+} as const;
+
+// O e-mail e os dados são lidos na hora do envio: se algo mudou, sai o que vale agora
+export const readMessage = (db: Db, id: string) =>
+  db.message.findUnique({ where: { id }, select: MESSAGE });
 export type MessageRow = NonNullable<Awaited<ReturnType<typeof readMessage>>>;
 
 // updateMany não reclama se a cópia de demonstração se apagou no meio do caminho
@@ -76,3 +79,12 @@ export async function nextDelivery(db: Db): Promise<Date | null> {
   });
   return next?.nextAttemptAt ?? null;
 }
+
+// As de uma pessoa só, da mais nova para a mais antiga
+export const findMessages = (workspaceId: string, userId: string) =>
+  workspaceDb(workspaceId).message.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: MESSAGE,
+  });

@@ -121,6 +121,16 @@ export type TravelersData = {
 // POST /v1/bookings. A chave é a mesma ao repetir uma tentativa sem resposta
 export type NewBooking = { nightId: string; people: number; idempotencyKey: string };
 
+// GET /v1/messages. "simulated": só aparece no site, nada foi enviado
+export type Message = {
+  id: string;
+  kind: "booking_confirmed" | "booking_cancelled";
+  status: "pending" | "sent" | "simulated" | "failed";
+  date: string;
+  subject: string;
+  text: string;
+};
+
 // GET /v1/me, e a resposta de criar conta e de entrar
 export type Person = {
   id: string;

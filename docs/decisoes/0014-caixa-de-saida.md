@@ -36,9 +36,19 @@ Olhar o banco a cada minuto gastaria o limite grátis do Neon sem ninguém no si
 
 A linha diz **para quem** e **sobre qual reserva**. O nome, o e-mail e o texto não são copiados: o carteiro lê tudo na hora do envio. Assim há menos dados pessoais espalhados, e vale sempre o que está certo naquele momento.
 
-### A demonstração
+### Para onde o e-mail vai
 
-As pessoas da demonstração são inventadas, então nada é enviado para elas: a mensagem termina como `simulated`. O mesmo acontece enquanto não há um serviço de e-mail ligado.
+| Onde | O que acontece |
+|---|---|
+| Demonstração | Nada é enviado. A mensagem termina como `simulated` e aparece na tela **Mensagens** da conta. |
+| Computador de quem baixou o projeto | Vai para o [Mailpit](https://mailpit.axllent.org), uma caixa de entrada de teste que o `npm run db:up` liga. Não pede conta. |
+| Conta de verdade no site no ar | Por enquanto, igual à demonstração. |
+
+Pensamos em pedir o e-mail do visitante da demonstração e enviar de verdade. Ficou para depois: é preciso ter um domínio próprio, e alguém poderia digitar o endereço de outra pessoa e usar o site para mandar spam. Se entrar, terá código de confirmação e limite de envios.
+
+O carteiro fala com o Mailpit por HTTP, sem biblioteca nova. O CI confere o envio em um Mailpit de verdade.
+
+**Cuidado ao criar outros tipos de mensagem:** o link de trocar a senha não pode aparecer na tela de uma conta de verdade.
 
 ## O que perdemos
 
