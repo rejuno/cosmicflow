@@ -16,14 +16,25 @@ O CosmicDay está virando a **Trilha Celeste**, o site e o sistema de uma agênc
 
 Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com banco de dados está em construção.
 
+### Para quem está avaliando
+
+| O que procurar | Como foi feito | Onde ver |
+|---|---|---|
+| **Back-end estruturado** | Quatro camadas: a rota recebe o pedido, o serviço junta as partes, o domínio guarda as regras puras, e a `lib` fala com o banco e com os serviços de fora. | [`backend/src`](backend/src) · uma reserva: [rota](backend/src/routes/bookings.ts), [serviço](backend/src/services/bookings.ts), [regra](backend/src/domain/bookings.ts), [banco](backend/src/lib/bookings.ts) |
+| **Migrations** | Cada mudança do banco é um arquivo SQL no histórico, aplicado na publicação. O CI falha se o esquema mudar sem a migração. | [`migrations`](backend/prisma/migrations) · [`schema.prisma`](backend/prisma/schema.prisma) |
+| **Documentação da API** | O OpenAPI sai dos mesmos esquemas que conferem os pedidos, para não ficar diferente do código. | [A API](docs/api.md) · [`openapi.ts`](backend/src/openapi.ts) |
+| **Validação dos dados** | O servidor confere cada pedido com Zod, e o banco recusa valores impossíveis com restrições `CHECK` e chaves estrangeiras. | [`schemas`](backend/src/schemas) · [regras do banco, com testes](backend/tests/db/rules.test.ts) |
+| **Testes** | De unidade, da API, das telas e com PostgreSQL de verdade. Um deles faz 20 pedidos ao mesmo tempo para a última vaga: só 1 consegue. | [Unidade](backend/tests/unit) · [API](backend/tests/integration) · [banco](backend/tests/db) · [a última vaga](backend/tests/db/bookings.test.ts) · [CI](.github/workflows/ci.yml) |
+| **Segurança** | Permissões em um lugar só, código do celular para a dona e uma lista do que ainda falta. | [Segurança](docs/seguranca.md) · [`permissions.ts`](backend/src/domain/permissions.ts) |
+
 ### Documentos do projeto
 
 | Documento | O que responde |
 |---|---|
 | [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
-| [As regras](docs/regras.md) | As 17 regras, em frases que dá para testar |
+| [As regras](docs/regras.md) | As 18 regras, em frases que dá para testar |
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
-| [A API](docs/api.md) | Como pedir os passeios, as noites e a nota do céu |
+| [A API](docs/api.md) | Como pedir os passeios, as noites, as reservas e a nota do céu |
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
 | [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
 | [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
@@ -33,6 +44,12 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: a previsão é um extra](docs/decisoes/0006-previsao-e-um-extra.md) | Por que a lista de noites funciona mesmo sem a previsão |
 | [Decisão: páginas geradas na publicação](docs/decisoes/0007-paginas-geradas-na-publicacao.md) | Por que o site público chega pronto, sem esperar o JavaScript |
 | [Decisão: cenas 3D e fotos](docs/decisoes/0008-cenas-3d-e-fotos.md) | Como o 3D entra sem travar a página, e de onde vêm as fotos |
+| [Decisão: noites que se renovam](docs/decisoes/0009-noites-que-se-renovam.md) | Como a agenda de exemplo nunca fica vazia |
+| [Decisão: login](docs/decisoes/0010-login.md) | Por que usar o Better Auth, e só com as nossas rotas |
+| [Decisão: código do celular](docs/decisoes/0011-codigo-do-celular.md) | Por que a senha da dona não basta |
+| [Decisão: cópia particular](docs/decisoes/0012-demonstracao-com-copia-particular.md) | Como cada visitante da demonstração tem os próprios dados |
+| [Decisão: a última vaga](docs/decisoes/0013-a-ultima-vaga.md) | O que acontece quando duas pessoas reservam ao mesmo tempo |
+| [Decisão: caixa de saída](docs/decisoes/0014-caixa-de-saida.md) | Por que um e-mail que falha não atrapalha a reserva |
 
 ## 🚀 O que o CosmicDay faz
 
@@ -186,4 +203,4 @@ O projeto usa IA (Claude Code) como apoio. As instruções que ela segue estão 
 
 ## 📝 Licença
 
-O código está sob a licença MIT. As fotos têm licenças próprias, listadas nos [créditos da demonstração](https://trilha-celeste.vercel.app/#/bastidores#creditos).
+O código está sob a [licença MIT](LICENSE): pode usar e mudar, mantendo o aviso de autoria. Ela não vale para as fotos, que têm licenças próprias, listadas nos [créditos da demonstração](https://trilha-celeste.vercel.app/#/bastidores#creditos).
