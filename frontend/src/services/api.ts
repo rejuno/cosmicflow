@@ -18,19 +18,29 @@ const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 // Erro com o status HTTP, para quem chamou poder decidir a mensagem (400, 502...)
 export class ApiError extends Error {
   status: number;
+  code?: string; // o número do pedido no registro do servidor
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
+
+// Só quando o problema é do servidor. Nos outros casos, a mensagem já diz o que fazer
+export const errorCode = ({ status, headers }: Response) =>
+  (status >= 500 && headers.get("X-Request-Id")) || undefined;
 
 // Faz o GET, confere o status e devolve o JSON já com o tipo certo
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`);
   if (!response.ok) {
-    throw new ApiError(response.status, `Backend respondeu ${response.status} em ${path}`);
+    throw new ApiError(
+      response.status,
+      `Backend respondeu ${response.status} em ${path}`,
+      errorCode(response),
+    );
   }
   return (await response.json()) as T;
 }

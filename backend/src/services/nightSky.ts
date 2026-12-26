@@ -6,6 +6,7 @@ import { errorMessage } from "../lib/errors.ts";
 import { forecastNights } from "../lib/night.ts";
 import type { NightSky } from "../schemas/catalog.ts";
 import { getSkyScore } from "./skyScore.ts";
+import { log } from "../lib/log.ts";
 
 // Quanto o pedido espera pela previsão. A busca continua e fica guardada para o próximo pedido
 const SKY_WAIT_MS = 3000;
@@ -25,7 +26,7 @@ export async function getNightSky(lat: number, lon: number, date: string): Promi
     if (!sky || sky.score === null) return { status: "unavailable" };
     return { status: "available", score: sky.score, level: sky.level };
   } catch (err) {
-    console.error(`Falha ao calcular a nota do céu: ${errorMessage(err)}`);
+    log.error(`Falha ao calcular a nota do céu: ${errorMessage(err)}`);
     return { status: "unavailable" };
   }
 }

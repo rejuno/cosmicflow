@@ -6,6 +6,7 @@
  */
 
 import { errorMessage } from "./errors.ts";
+import { log } from "./log.ts";
 
 export const SUPPORTED_LANGUAGES = ["pt", "es", "ja"];
 
@@ -13,7 +14,7 @@ export const SUPPORTED_LANGUAGES = ["pt", "es", "ja"];
 export async function translate(text: string, lang: string): Promise<string | null> {
   const url = process.env.TRANSLATE_SCRIPT_URL;
   if (!url) {
-    console.error("Tradução: TRANSLATE_SCRIPT_URL não configurada");
+    log.error("Tradução: TRANSLATE_SCRIPT_URL não configurada");
     return null;
   }
 
@@ -25,18 +26,18 @@ export async function translate(text: string, lang: string): Promise<string | nu
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) {
-      console.error(`Tradução: script respondeu ${response.status}`);
+      log.error(`Tradução: script respondeu ${response.status}`);
       return null;
     }
 
     const json = (await response.json()) as { translated?: string; error?: unknown };
     if (json.error) {
-      console.error("Tradução: erro no script:", json.error);
+      log.error("Tradução: erro no script:", json.error);
       return null;
     }
     return json.translated || null;
   } catch (err) {
-    console.error("Tradução falhou:", errorMessage(err));
+    log.error("Tradução falhou:", errorMessage(err));
     return null;
   }
 }

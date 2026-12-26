@@ -2,6 +2,7 @@
  * A PÁGINA DE UMA VIAGEM: roteiro, preparar, céu e reserva. O endereço tem o id e a aba aberta.
  * O servidor só entrega a reserva da própria pessoa; para as outras, responde que ela não existe.
  */
+import LoadError from "../../components/agency/LoadError";
 import { Navigate, useSearchParams } from "react-router";
 import { CheckIcon } from "../../components/agency/icons";
 import Photo from "../../components/agency/Photo";
@@ -299,10 +300,11 @@ export default function Trip() {
           </div>
         ) : error && !isFetching ? (
           <div className="card" role="alert">
-            <p>Não conseguimos abrir a sua viagem agora.</p>
-            <button type="button" className="btn" onClick={() => refetch()}>
-              Tentar de novo
-            </button>
+            <LoadError
+              message="Não conseguimos abrir a sua viagem agora."
+              error={error}
+              onRetry={() => refetch()}
+            />
           </div>
         ) : (
           <p role="status">Abrindo a sua viagem…</p>

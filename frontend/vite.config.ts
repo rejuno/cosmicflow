@@ -43,7 +43,7 @@ export default defineConfig({
     // jsdom: um "navegador simulado", com document, window e cliques, sem abrir janela
     environment: "jsdom",
     // Os de e2e/ abrem um navegador de verdade, com o Playwright
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["{src,scripts}/**/*.test.{ts,tsx}"],
     // Roda antes de cada arquivo de teste (src/test/setup.ts)
     setupFiles: ["./src/test/setup.ts"],
     // Endereço falso do backend: o MSW atende tudo que for para ele.

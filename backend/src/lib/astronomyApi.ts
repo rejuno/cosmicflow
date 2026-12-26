@@ -4,6 +4,7 @@
  */
 
 import { localSiderealTime } from "./astronomy.ts";
+import { log } from "./log.ts";
 
 export interface StarChart {
   imageUrl: string | null;
@@ -44,7 +45,7 @@ export async function fetchStarChart(lat: number, lon: number): Promise<StarChar
   });
 
   if (!response.ok) {
-    console.error("AstronomyAPI respondeu com status", response.status);
+    log.error("AstronomyAPI respondeu com status", response.status);
     return null;
   }
 

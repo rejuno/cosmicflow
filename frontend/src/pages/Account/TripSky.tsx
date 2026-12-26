@@ -1,11 +1,12 @@
 // O CÉU DA NOITE: de onde vem a nota
+import LoadError from "../../components/agency/LoadError";
 import type { TourContent } from "../../content/tours";
 import { useSkyScoreQuery } from "../../hooks/queries";
 import { formatHour } from "../../lib/format";
 import { moonName, moonPhase } from "../../lib/moon";
 
 export default function TripSky({ place, date }: { place: TourContent["place"]; date: string }) {
-  const { data: sky, isPending, isFetching, refetch } = useSkyScoreQuery(place, date);
+  const { data: sky, error, isPending, isFetching, refetch } = useSkyScoreQuery(place, date);
 
   return (
     <section className="panel" aria-labelledby="sky-title">
@@ -14,10 +15,11 @@ export default function TripSky({ place, date }: { place: TourContent["place"]; 
         <p role="status">Buscando a previsão…</p>
       ) : !sky || sky.score === null ? (
         <>
-          <p>Não conseguimos buscar os detalhes da previsão agora.</p>
-          <button type="button" className="btn" onClick={() => refetch()}>
-            Tentar de novo
-          </button>
+          <LoadError
+            message="Não conseguimos buscar os detalhes da previsão agora."
+            error={error}
+            onRetry={() => refetch()}
+          />
         </>
       ) : (
         <>

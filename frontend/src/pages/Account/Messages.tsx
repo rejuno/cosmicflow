@@ -2,6 +2,7 @@
  * MENSAGENS: os e-mails da agência, para ler aqui mesmo. A escolhida fica no endereço.
  * No celular, aparece a lista ou a mensagem, uma de cada vez.
  */
+import LoadError from "../../components/agency/LoadError";
 import { useEffect, useRef } from "react";
 import { Navigate } from "react-router";
 import { LineIcon } from "../../components/agency/icons";
@@ -91,7 +92,7 @@ function Letter({ message, to, chosen }: { message: Message; to: string; chosen:
 export default function Messages() {
   const { me } = useAccount();
   const id = useUrlParams()?.get("mensagem");
-  const { data: messages, isError, isFetching, refetch } = useMessagesQuery(me);
+  const { data: messages, error, isError, isFetching, refetch } = useMessagesQuery(me);
   if (me.role !== "customer") return <Navigate to={LINKS.account} replace />;
 
   const chosen = messages?.find((message) => message.id === id);
@@ -134,10 +135,11 @@ export default function Messages() {
   } else if (isError && !isFetching) {
     content = (
       <div className="card" role="alert">
-        <p>Não conseguimos buscar as suas mensagens agora.</p>
-        <button type="button" className="btn" onClick={() => refetch()}>
-          Tentar de novo
-        </button>
+        <LoadError
+          message="Não conseguimos buscar as suas mensagens agora."
+          error={error}
+          onRetry={() => refetch()}
+        />
       </div>
     );
   } else {

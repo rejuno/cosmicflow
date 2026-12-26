@@ -8,6 +8,7 @@ import { agencyToday } from "../domain/agencyDay.ts";
 import { getDb } from "../lib/db.ts";
 import { errorMessage } from "../lib/errors.ts";
 import { addMissingNights } from "../lib/sampleNights.ts";
+import { log } from "../lib/log.ts";
 
 let current: { day: string; work: Promise<void> } | undefined;
 
@@ -19,9 +20,9 @@ export function renewSampleNights(now = new Date()): Promise<void> {
   const work = (async () => {
     try {
       const added = await addMissingNights(getDb(), now);
-      if (added > 0) console.log(`Noites de exemplo criadas: ${added}`);
+      if (added > 0) log.info(`Noites de exemplo criadas: ${added}`);
     } catch (err) {
-      console.error(`Falha ao renovar as noites de exemplo: ${errorMessage(err)}`);
+      log.error(`Falha ao renovar as noites de exemplo: ${errorMessage(err)}`);
       current = undefined;
     }
   })();

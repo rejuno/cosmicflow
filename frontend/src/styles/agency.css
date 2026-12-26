@@ -670,3 +670,14 @@ html:has(.trilha) {
     transition: none !important;
   }
 }
+
+/* O número do pedido que falhou: a pessoa copia ou lê em voz alta */
+.trilha .error-code {
+  display: block;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .error-code b {
+  letter-spacing: 0.04em;
+  user-select: all;
+}

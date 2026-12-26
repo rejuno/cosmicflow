@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { fetchWomenAstronauts, type Astronaut } from "../lib/wikidata.ts";
 import { errorMessage } from "../lib/errors.ts";
 import { FIFTEEN_MINUTES, ONE_DAY } from "../lib/time.ts";
+import { log } from "../lib/log.ts";
 
 // Lista reserva, gerada por "npm run update:astronauts" e salva no repositório
 const FALLBACK_ASTRONAUTS = JSON.parse(
@@ -20,19 +21,19 @@ const astronautCache: { list: Astronaut[] | null; expiresAt: number } = {
 // Devolve a lista: do cache, do Wikidata ou, em último caso, do arquivo reserva
 async function getAstronauts(): Promise<Astronaut[]> {
   if (astronautCache.list && Date.now() < astronautCache.expiresAt) {
-    console.log("Astronautas: cache HIT");
+    log.info("Astronautas: cache HIT");
     return astronautCache.list;
   }
 
-  console.log("Astronautas: cache MISS, buscando no Wikidata");
+  log.info("Astronautas: cache MISS, buscando no Wikidata");
   try {
     astronautCache.list = await fetchWomenAstronauts();
     astronautCache.expiresAt = Date.now() + ONE_DAY;
   } catch (err) {
-    console.error("Astronautas:", errorMessage(err));
+    log.error("Astronautas:", errorMessage(err));
     // Nunca deu certo desde que o servidor ligou? Usa o arquivo reserva
     if (!astronautCache.list) {
-      console.log("Astronautas: usando a lista reserva do arquivo");
+      log.info("Astronautas: usando a lista reserva do arquivo");
       astronautCache.list = FALLBACK_ASTRONAUTS;
     }
     // Tenta o Wikidata de novo daqui a 15 minutos

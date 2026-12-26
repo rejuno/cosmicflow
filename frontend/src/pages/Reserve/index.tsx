@@ -2,6 +2,7 @@
  * CONFIRMAR A RESERVA: o resumo da noite escolhida e o botão que reserva de verdade.
  * Quem não entrou vê o resumo do mesmo jeito, entra e volta para cá com a mesma escolha.
  */
+import LoadError from "../../components/agency/LoadError";
 import { useRef } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
@@ -106,7 +107,7 @@ function OtherNights({ nights, choice }: { nights: Night[]; choice: BookingChoic
 function Trip({ choice }: { choice: BookingChoice }) {
   const navigate = useNavigate();
   const { data: me, isPending: checkingMe, isError: meFailed } = useMe({ always: true });
-  const { data: nights, isError, isFetching, refetch } = useNextNightsQuery();
+  const { data: nights, error: nightsError, isError, isFetching, refetch } = useNextNightsQuery();
   const { mutate, isPending, isSuccess, error } = useBook(me);
   const { data: bookings } = useBookingsQuery(me);
   // A mesma tentativa usa sempre a mesma chave: se a resposta se perder, clicar de novo não duplica
@@ -116,10 +117,11 @@ function Trip({ choice }: { choice: BookingChoice }) {
   if (!nights) {
     return isError && !isFetching ? (
       <div role="alert">
-        <p>Não conseguimos buscar esta noite agora.</p>
-        <button type="button" className="btn" onClick={() => refetch()}>
-          Tentar de novo
-        </button>
+        <LoadError
+          message="Não conseguimos buscar esta noite agora."
+          error={nightsError}
+          onRetry={() => refetch()}
+        />
       </div>
     ) : (
       <p role="status">

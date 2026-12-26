@@ -3,6 +3,7 @@
  * As páginas daqui só aparecem depois que o servidor diz quem é a pessoa. Isso é conforto:
  * quem protege os dados é o servidor, em cada pedido.
  */
+import LoadError, { ErrorCode } from "../components/agency/LoadError";
 import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
 import DemoButtons from "../components/agency/DemoButtons";
 import { LineIcon, type IconName } from "../components/agency/icons";
@@ -86,6 +87,7 @@ function System({ me, signOut }: AccountContext) {
         {signOut.isError && (
           <p className="system__error form__error" role="alert">
             Não deu para sair agora. Você continua conectado neste navegador. Tente de novo.
+            <ErrorCode error={signOut.error} />
           </p>
         )}
         <main id="conteudo" tabIndex={-1}>
@@ -97,7 +99,7 @@ function System({ me, signOut }: AccountContext) {
 }
 
 export default function AccountLayout() {
-  const { data: me, isError, isFetching, refetch } = useMe({ always: true });
+  const { data: me, error, isError, isFetching, refetch } = useMe({ always: true });
   const signOut = useSignOut();
   // Quem acabou de sair volta ao site. Quem chegou sem login vai entrar
   if (me === null) return <Navigate to={signOut.isIdle ? LINKS.signIn : LINKS.home} replace />;
@@ -111,10 +113,11 @@ export default function AccountLayout() {
           <LogoMark />
           {isError && !isFetching ? (
             <div role="alert">
-              <p>Não conseguimos abrir a sua conta agora.</p>
-              <button type="button" className="btn" onClick={() => refetch()}>
-                Tentar de novo
-              </button>
+              <LoadError
+                message="Não conseguimos abrir a sua conta agora."
+                error={error}
+                onRetry={() => refetch()}
+              />
             </div>
           ) : (
             <p role="status">Abrindo a sua conta…</p>

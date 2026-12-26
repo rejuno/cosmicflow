@@ -3,7 +3,7 @@
  * Os endereços começam em /v1, no próprio site: a Vercel repassa ao servidor. Se fossem direto para
  * o Render, o navegador não mandaria o cookie do login.
  */
-import { ApiError } from "./api";
+import { ApiError, errorCode } from "./api";
 import type { Person, SignUpData, TwoFactorSetup } from "./types";
 
 // O servidor diz o que está errado em cada campo
@@ -40,7 +40,9 @@ export async function send(
     error?: string;
     details?: Record<string, string>;
   } | null;
-  const message = response.status < 500 && answer?.error ? answer.error : NO_ANSWER;
+  const code = errorCode(response);
+  const failure = code ? `${NO_ANSWER} Código do erro: ${code}` : NO_ANSWER;
+  const message = response.status < 500 && answer?.error ? answer.error : failure;
   throw new FormError(response.status, message, answer?.details);
 }
 
@@ -89,7 +91,10 @@ export const signOut = async () => void (await send("/v1/auth/sign-out"));
 // Para o que é de quem entrou. O endereço também é o do próprio site
 export async function getOwn<T>(path: string): Promise<T> {
   const response = await fetch(path);
-  if (!response.ok) throw new ApiError(response.status, `Resposta ${response.status} em ${path}`);
+  if (!response.ok) {
+    const message = `Resposta ${response.status} em ${path}`;
+    throw new ApiError(response.status, message, errorCode(response));
+  }
   return (await response.json()) as T;
 }
 
@@ -97,6 +102,9 @@ export async function getOwn<T>(path: string): Promise<T> {
 export async function getMe(): Promise<Person | null> {
   const response = await fetch("/v1/me");
   if (response.status === 401) return null;
-  if (!response.ok) throw new ApiError(response.status, "Não foi possível conferir quem entrou");
+  if (!response.ok) {
+    const message = "Não foi possível conferir quem entrou";
+    throw new ApiError(response.status, message, errorCode(response));
+  }
   return readPerson(response);
 }

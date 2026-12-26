@@ -168,6 +168,21 @@ describe("Entrar e sair", () => {
     const user = open("/trilha-celeste/entrar");
     await signIn(user);
     expect(await screen.findByRole("alert")).toHaveTextContent(/não conseguimos falar/i);
+    expect(screen.queryByText(/código do erro/i)).not.toBeInTheDocument();
+  });
+
+  it("erro no nosso servidor: mostra o código para achar o problema no registro", async () => {
+    server.use(
+      http.post("*/v1/auth/sign-in", () =>
+        HttpResponse.json(
+          { error: "Erro interno no servidor" },
+          { status: 500, headers: { "X-Request-Id": "a1b2c3d4e5f6" } },
+        ),
+      ),
+    );
+    const user = open("/trilha-celeste/entrar");
+    await signIn(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Código do erro: a1b2c3d4e5f6");
   });
 
   it("sem login, a página da conta leva para a tela de entrar", async () => {

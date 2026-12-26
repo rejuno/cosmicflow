@@ -14,7 +14,8 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | A API mostrar o contato da equipe | Cada consulta escolhe as colunas que saem, e um teste procura e-mail e telefone na resposta | ✅ Existe |
 | Uma pessoa sobrecarregar a API | Limite de 60 pedidos por minuto para cada IP | ✅ Existe |
 | Outro site ler a API pelo navegador | CORS com lista de sites permitidos | ✅ Existe |
-| Um erro revelar detalhes internos | O visitante recebe uma mensagem genérica, e o detalhe fica no log | ✅ Existe |
+| Um erro revelar detalhes internos | O visitante recebe uma mensagem genérica, e o detalhe fica no log. O número do pedido liga os dois ([decisão 0017](decisoes/0017-numero-de-cada-pedido.md)) | ✅ Existe |
+| A localização de alguém parar no log | O log não guarda o que vem depois do `?` no endereço. Há teste | ✅ Existe |
 | Código estranho rodar na página | Política de conteúdo (CSP): só roda script do próprio site | ✅ Existe |
 | Outro site abrir o nosso escondido | `frame-ancestors 'none'` | ✅ Existe |
 | Biblioteca com falha conhecida | O Dependabot abre PRs de atualização todo mês, e os testes rodam em cada um | ✅ Existe |

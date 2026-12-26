@@ -10,6 +10,7 @@
  */
 import { errorMessage } from "./errors.ts";
 import { ONE_DAY } from "./time.ts";
+import { log } from "./log.ts";
 
 export interface Apod {
   date: string;
@@ -128,22 +129,22 @@ export async function fetchApod(date: string): Promise<Apod | null> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
-      console.error(`science.nasa.gov respondeu ${response.status} para ${date}`);
+      log.error(`science.nasa.gov respondeu ${response.status} para ${date}`);
       return null;
     }
 
     const posts = (await response.json()) as WordPressPost[];
     const post = posts.find((p) => p.slug?.startsWith("apod-") && p.date?.startsWith(date));
     if (!post) {
-      console.error(`APOD de ${date} não encontrado no science.nasa.gov`);
+      log.error(`APOD de ${date} não encontrado no science.nasa.gov`);
       return null;
     }
 
     const apod = parseApodPost(post);
-    if (!apod) console.error(`APOD de ${date} veio num formato desconhecido`);
+    if (!apod) log.error(`APOD de ${date} veio num formato desconhecido`);
     return apod;
   } catch (err) {
-    console.error(`Falha ao buscar o APOD de ${date}: ${errorMessage(err)}`);
+    log.error(`Falha ao buscar o APOD de ${date}: ${errorMessage(err)}`);
     return null;
   }
 }

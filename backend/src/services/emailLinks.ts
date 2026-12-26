@@ -10,6 +10,7 @@ import { errorMessage, HttpError } from "../lib/errors.ts";
 import { askPasswordReset } from "../lib/messages.ts";
 import type { Me, NewPasswordBody } from "../schemas/account.ts";
 import { canSendEmail, wakeCourier } from "./courier.ts";
+import { log } from "../lib/log.ts";
 
 // A resposta é a mesma com ou sem conta: não contamos quem é cliente
 export async function forgotPassword(email: string): Promise<{ canSend: boolean }> {
@@ -59,6 +60,6 @@ export async function welcome(user: Me): Promise<void> {
   try {
     await askEmailConfirmation(user);
   } catch (err) {
-    console.error(`Falha ao pedir a confirmação do e-mail: ${errorMessage(err)}`);
+    log.error(`Falha ao pedir a confirmação do e-mail: ${errorMessage(err)}`);
   }
 }

@@ -3,6 +3,7 @@
  * Não bloqueia curl nem scripts; quem segura abuso é o limite de pedidos.
  */
 import cors from "cors";
+import { REQUEST_NUMBER } from "./requestNumber.ts";
 
 // Previews da Vercel deste projeto: cosmicflow-<código>-es4a4s-projects.vercel.app
 // Presa ao usuário da Vercel (es4a4s-projects): ninguém mais cria um endereço assim.
@@ -23,4 +24,6 @@ export function isAllowedOrigin(origin: string): boolean {
 export const corsMiddleware = cors({
   // Sem origin = não veio de um navegador (curl, Render, testes): o CORS não se aplica
   origin: (origin, callback) => callback(null, !origin || isAllowedOrigin(origin)),
+  // Sem isto, o navegador esconde do site o número do pedido
+  exposedHeaders: [REQUEST_NUMBER],
 });
