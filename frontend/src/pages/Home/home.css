@@ -721,12 +721,15 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .trilha .row {
-    width: 100%;
-    overflow-x: auto;
-    margin-left: 0;
+    width: auto;
+    margin: 0 0 24px;
+    justify-content: center;
   }
   .trilha .row__track {
     animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 24px;
   }
   .trilha .row__track[aria-hidden] {
     display: none;

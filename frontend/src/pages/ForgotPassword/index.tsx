@@ -53,7 +53,9 @@ export default function ForgotPassword() {
     return (
       <div className="access__panel">
         <div role="status">
-          <h1>Ainda não enviamos e-mails</h1>
+          <h1>
+            Ainda não enviamos <span className="whitespace-nowrap">e-mails</span>
+          </h1>
           <p>
             Este site é um projeto de portfólio, e o envio de e-mails ainda não está ligado nele.
             Por isso, não dá para criar outra senha por aqui.

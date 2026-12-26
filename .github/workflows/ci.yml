@@ -78,6 +78,58 @@ jobs:
       - name: Formatação (Prettier)
         run: npm run format:check
 
+  # O robô: abre o Chrome e usa o site inteiro, com o servidor e o banco de verdade
+  e2e:
+    name: Ponta a ponta (reserva e acessibilidade)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: trilha
+          POSTGRES_PASSWORD: trilha
+          POSTGRES_DB: trilha_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trilha -d trilha_e2e"
+          --health-interval 2s
+          --health-retries 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Instalar dependências do backend
+        run: npm ci
+        working-directory: backend
+
+      - name: Instalar dependências do frontend
+        run: npm ci
+
+      # O Chrome já vem no computador do GitHub. O Playwright liga o servidor e o site
+      - name: Testes de ponta a ponta (Playwright + axe)
+        run: npm run test:e2e
+
+      # A gravação do que deu errado: baixe e abra com "npx playwright show-report"
+      - name: Guardar o relatório se falhar
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-do-robo
+          path: frontend/playwright-report
+          retention-days: 7
+
   frontend:
     name: Frontend (lint, tipos, testes, formatação e build)
     runs-on: ubuntu-latest

@@ -24,7 +24,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | **Migrations** | Cada mudança do banco é um arquivo SQL no histórico, aplicado na publicação. O CI falha se o esquema mudar sem a migração. | [`migrations`](backend/prisma/migrations) · [`schema.prisma`](backend/prisma/schema.prisma) |
 | **Documentação da API** | O OpenAPI sai dos mesmos esquemas que conferem os pedidos, para não ficar diferente do código. | [A API](docs/api.md) · [`openapi.ts`](backend/src/openapi.ts) |
 | **Validação dos dados** | O servidor confere cada pedido com Zod, e o banco recusa valores impossíveis com restrições `CHECK` e chaves estrangeiras. | [`schemas`](backend/src/schemas) · [regras do banco, com testes](backend/tests/db/rules.test.ts) |
-| **Testes** | De unidade, da API, das telas e com PostgreSQL de verdade. Um deles faz 20 pedidos ao mesmo tempo para a última vaga: só 1 consegue. | [Unidade](backend/tests/unit) · [API](backend/tests/integration) · [banco](backend/tests/db) · [a última vaga](backend/tests/db/bookings.test.ts) · [CI](.github/workflows/ci.yml) |
+| **Testes** | De unidade, da API, das telas e com PostgreSQL de verdade. Um deles faz 20 pedidos ao mesmo tempo para a última vaga: só 1 consegue. Um robô reserva e cancela no Chrome, no computador e no celular, e confere a acessibilidade. | [Unidade](backend/tests/unit) · [API](backend/tests/integration) · [banco](backend/tests/db) · [a última vaga](backend/tests/db/bookings.test.ts) · [ponta a ponta](frontend/e2e) · [CI](.github/workflows/ci.yml) |
 | **Segurança** | Permissões em um lugar só, código do celular para a dona e uma lista do que ainda falta. | [Segurança](docs/seguranca.md) · [`permissions.ts`](backend/src/domain/permissions.ts) |
 
 ### Documentos do projeto
@@ -51,6 +51,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: a última vaga](docs/decisoes/0013-a-ultima-vaga.md) | O que acontece quando duas pessoas reservam ao mesmo tempo |
 | [Decisão: caixa de saída](docs/decisoes/0014-caixa-de-saida.md) | Por que um e-mail que falha não atrapalha a reserva |
 | [Decisão: links por e-mail](docs/decisoes/0015-links-por-e-mail.md) | Como trocar a senha sem guardar o link secreto |
+| [Decisão: testes de ponta a ponta](docs/decisoes/0016-testes-de-ponta-a-ponta.md) | Como um robô confere a reserva inteira a cada mudança |
 
 ## 🚀 O que o CosmicDay faz
 
@@ -69,7 +70,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router e TanStack Query |
 | Backend | Node.js 24, TypeScript, Express 5, Zod, Helmet e limite de pedidos por IP |
 | Banco | PostgreSQL 18 e Prisma 7, a base da Trilha Celeste |
-| Testes | Vitest, Testing Library, MSW e Supertest |
+| Testes | Vitest, Testing Library, MSW, Supertest, Playwright e axe |
 | Publicação | Vercel (frontend), Render (backend), Neon (banco) e GitHub Actions (testes a cada PR) |
 
 ### De onde vêm os dados
@@ -172,6 +173,14 @@ Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 18. Copie o 
 ### Testes
 
 O `npm test` funciona dentro de `backend`, `frontend` e `demo`, sem banco. Os testes do banco usam o Docker: na pasta `backend`, rode `npm run test:db`.
+
+Para ver o robô usar o site inteiro, com o Docker ligado e o Chrome instalado, rode na pasta `frontend`:
+
+```bash
+npm run test:e2e
+```
+
+Ele cria um banco só para isso. Para assistir passo a passo, use `npm run test:e2e -- --ui`.
 
 Para apagar o banco do Docker e recriar tudo, use `npm run db:reset`.
 
