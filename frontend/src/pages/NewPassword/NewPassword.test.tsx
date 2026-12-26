@@ -67,7 +67,9 @@ describe("esqueci minha senha", () => {
     answer("auth/forgot-password", { canSend: false }, 202);
     const user = open("/esqueci-a-senha");
     await user.type(screen.getByLabelText("E-mail"), "ana@exemplo.com{Enter}");
-    expect(await screen.findByText("Ainda não enviamos e-mails")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Ainda não enviamos e-mails" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cliente" })).toBeInTheDocument();
   });
 });

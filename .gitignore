@@ -29,6 +29,10 @@ dist-ssr
 .agents/
 .claude/
 skills-lock.json
+# O que o Playwright grava ao rodar
+playwright-report/
+test-results/
+
 # Tipos gerados pelo React Router
 .react-router/
 

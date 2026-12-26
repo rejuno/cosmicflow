@@ -22,5 +22,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "react-router.config.ts", "scripts"]
+  "include": ["vite.config.ts", "react-router.config.ts", "playwright.config.ts", "scripts", "e2e"]
 }
