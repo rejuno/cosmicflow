@@ -15,6 +15,7 @@ import nightsRouter from "./routes/nights.ts";
 import openapiRouter from "./routes/openapi.ts";
 import accountRouter from "./routes/account.ts";
 import bookingsRouter from "./routes/bookings.ts";
+import messagesRouter from "./routes/messages.ts";
 import twoFactorRouter from "./routes/twoFactor.ts";
 import { accountLimits } from "./middlewares/accountLimits.ts";
 import { neverStore, onlyFromOurSite } from "./middlewares/auth.ts";
@@ -34,7 +35,7 @@ app.use(express.json());
 app.use("/health", healthRouter);
 // As rotas de conta têm limites próprios: elas chegam pelo endereço do site (decisão 0010)
 app.use(
-  ["/v1/auth", "/v1/me", "/v1/team", "/v1/bookings"],
+  ["/v1/auth", "/v1/me", "/v1/team", "/v1/bookings", "/v1/messages"],
   ...accountLimits,
   onlyFromOurSite,
   neverStore,
@@ -53,6 +54,7 @@ app.use("/v1/nights", nightsRouter);
 app.use("/v1/openapi.json", openapiRouter);
 app.use("/v1", accountRouter);
 app.use("/v1/bookings", bookingsRouter);
+app.use("/v1/messages", messagesRouter);
 app.use("/v1/auth/two-factor", twoFactorRouter);
 app.use(notFound);
 app.use(errorHandler);

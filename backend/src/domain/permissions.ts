@@ -11,6 +11,7 @@ type Rule = "always" | "ownNights";
 
 const RULES = {
   "bookings:own": { customer: "always" },
+  "messages:own": { customer: "always" },
   "travelers:read": { guide: "ownNights", owner: "always" },
   "nights:change": { guide: "ownNights", owner: "always" },
   "attendance:record": { guide: "ownNights", owner: "always" },

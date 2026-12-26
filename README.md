@@ -81,7 +81,7 @@ Tudo roda com o **seu** banco e as **suas** chaves. Nada se conecta ao site no a
 
 - [Node.js](https://nodejs.org/) 24
 - [Git](https://git-scm.com/downloads)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), para o banco de dados. Abra-o e espere ele terminar de ligar.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), para o banco de dados e os e-mails de teste. Abra-o e espere ele terminar de ligar.
 
 > Não quer usar o Docker? Veja [Banco sem Docker](#banco-sem-docker).
 
@@ -97,7 +97,7 @@ npm run db:setup
 npm run dev
 ```
 
-O `db:up` liga o PostgreSQL, e o `db:setup` cria as tabelas com dados de exemplo.
+O `db:up` liga o PostgreSQL e o Mailpit, e o `db:setup` cria as tabelas com dados de exemplo.
 
 A API abre em `http://localhost:3000`. Para conferir, acesse `http://localhost:3000/health`: deve aparecer `{"status":"ok"}`.
 
@@ -124,7 +124,15 @@ npm run check
 
 Ele diz o que falta e como resolver, **sem mostrar suas chaves**.
 
-### 5. O arquivo `.env`
+### 5. Veja os e-mails
+
+Crie uma conta no site, reserve um passeio e abra `http://localhost:8025`. O e-mail de confirmação estará lá.
+
+Quem guarda os e-mails é o [Mailpit](https://mailpit.axllent.org), uma caixa de entrada de teste. Ele é gratuito, já vem ligado pelo `db:up` e não pede conta nem senha. **Nenhum e-mail sai do seu computador**, então qualquer endereço serve.
+
+Na demonstração do site, os e-mails aparecem só na tela **Mensagens** da conta.
+
+### 6. O arquivo `.env`
 
 O `backend/.env` fica só no seu computador e não vai para o Git. Os dois primeiros campos já vêm prontos.
 
@@ -133,6 +141,7 @@ O `backend/.env` fica só no seu computador e não vai para o Git. Os dois prime
 | `DATABASE_URL` | Endereço do seu banco. | Sim, para a Trilha Celeste. O CosmicDay ainda abre sem ela. |
 | `ALLOWED_ORIGINS` | Sites que podem usar a API. | Sim. Sem ela, o navegador bloqueia as respostas. |
 | `BETTER_AUTH_SECRET` | Chave que assina o login. O `.env.example` mostra como criar a sua. | Sim, para entrar em uma conta. O resto abre sem ela. |
+| `MAILPIT_URL` | Endereço do Mailpit. Já vem preenchido. | Não. Sem ela, os e-mails só aparecem em Mensagens, na conta. |
 | `ASTRONOMY_API_KEY` | Mapa das estrelas. Crie em [astronomyapi.com](https://astronomyapi.com). | Não. O mapa mostra um aviso de erro. |
 | `TRANSLATE_SCRIPT_URL` | Tradução, com um script seu no [Google Apps Script](https://script.google.com). | Não. O texto aparece em inglês. |
 
@@ -140,7 +149,7 @@ Depois de mudar o `.env`, pare o backend com `Ctrl + C` e inicie de novo.
 
 ### Banco sem Docker
 
-Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 18. Copie o endereço com a opção **Connection pooling** desligada e cole em `DATABASE_URL`. Depois rode `npm run db:setup`. O `db:up` não é necessário.
+Crie um projeto grátis no [Neon](https://neon.com), com PostgreSQL 18. Copie o endereço com a opção **Connection pooling** desligada e cole em `DATABASE_URL`. Depois rode `npm run db:setup`. O `db:up` não é necessário. Deixe `MAILPIT_URL` vazio: os e-mails aparecem em Mensagens, na conta.
 
 ### Testes
 
@@ -155,7 +164,7 @@ Comece por `npm run check`. Se não resolver:
 | O que aparece | O que fazer |
 |---|---|
 | `EADDRINUSE` | A porta 3000 ou 5173 já está em uso. Feche o outro programa ou terminal que a ocupa. |
-| `port is already allocated` no `db:up` | Outro PostgreSQL usa a porta 5432. Feche-o e tente de novo. |
+| `port is already allocated` no `db:up` | Outro programa usa a porta 5432 (banco) ou 8025 (e-mails). Feche-o e tente de novo. |
 | `failed to connect to the docker API` | O Docker Desktop está fechado ou ainda ligando. |
 | `Virtual Machine Platform` ou erro de virtualização, no Windows | Em **Ativar ou desativar recursos do Windows**, marque **Plataforma de Máquina Virtual** e reinicie. |
 | O site abre, mas os dados não carregam | Veja se o backend está rodando e se `frontend/.env` aponta para `http://localhost:3000`. |

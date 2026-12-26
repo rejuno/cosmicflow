@@ -1,0 +1,116 @@
+/* MENSAGENS: a lista ao lado da mensagem aberta */
+.trilha .inbox {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 24px;
+}
+.trilha .inbox__list {
+  display: grid;
+  gap: 8px;
+}
+.trilha .inbox__list a {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  color: var(--star);
+  background: color-mix(in oklab, #3a2f63 60%, transparent);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.trilha .inbox__list a:hover {
+  background: color-mix(in oklab, #4a3a78 80%, transparent);
+}
+@media (min-width: 900px) {
+  .trilha .inbox__list a[aria-current] {
+    background: color-mix(in oklab, var(--pink) 20%, var(--indigo));
+  }
+}
+.trilha .inbox__list a:focus-visible {
+  border-radius: 18px;
+}
+.trilha .inbox__list b {
+  font: 600 16px/1.35 var(--sans);
+}
+.trilha .inbox__list a > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 14px;
+  color: #cbc1da;
+}
+.trilha .inbox__status {
+  font-weight: 600;
+  color: var(--fair);
+}
+.trilha .inbox__status--sent {
+  color: var(--good);
+}
+.trilha .inbox__status--failed {
+  color: var(--poor);
+}
+.trilha .inbox__letter {
+  display: grid;
+  gap: 24px;
+  padding: 32px 36px 36px;
+  background: color-mix(in oklab, var(--star) 7%, var(--indigo));
+}
+.trilha .inbox__letter h2 {
+  font-size: 34px;
+  outline: none;
+}
+.trilha .inbox__letter header p {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #cbc1da;
+  overflow-wrap: anywhere;
+}
+.trilha .inbox__notice {
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+  background: color-mix(in oklab, var(--fair) 13%, transparent);
+}
+.trilha .inbox__text {
+  display: grid;
+  gap: 16px;
+  max-width: 62ch;
+  line-height: 1.65;
+}
+.trilha .inbox__text p {
+  white-space: pre-line;
+}
+.trilha .inbox__text a {
+  color: var(--pink);
+  overflow-wrap: anywhere;
+}
+.trilha .inbox__back {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .trilha .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .inbox:not(.inbox--open) .inbox__letter,
+  .trilha .inbox--open .inbox__list {
+    display: none;
+  }
+  .trilha .inbox__letter {
+    padding: 12px 20px 26px;
+    gap: 18px;
+  }
+  .trilha .inbox__letter h2 {
+    font-size: 29px;
+  }
+  .trilha .inbox__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    justify-self: start;
+    font-weight: 600;
+  }
+}

@@ -23,6 +23,7 @@ import {
   bookingSchema,
   travelersBody,
 } from "./schemas/bookings.ts";
+import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
 
@@ -377,6 +378,21 @@ export const openapi = {
           403: error("Só clientes têm reservas"),
           404: error("Não existe, ou é de outra pessoa"),
           409: error("A reserva foi cancelada, ou o passeio já começou"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/messages": {
+      get: {
+        operationId: "listMessages",
+        summary: "Os e-mails da agência para quem pede",
+        description: "Os 50 mais recentes. Na demonstração, nada é enviado de verdade.",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("As mensagens, da mais nova para a mais antiga", messageList),
+          ...NO_LOGIN,
+          403: error("Só clientes recebem mensagens"),
           ...TOO_MANY,
           ...INTERNAL,
         },

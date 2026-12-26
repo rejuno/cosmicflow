@@ -1,5 +1,5 @@
-# O banco de dados do seu computador. Suba com "npm run db:up", na pasta backend.
-# A senha é só para uso local: a porta não fica aberta para a rede.
+# O banco de dados e a caixa de e-mails de teste do seu computador. Suba com "npm run db:up", na pasta backend.
+# A senha é só para uso local: as portas não ficam abertas para a rede.
 name: trilha-celeste
 
 services:
@@ -17,6 +17,12 @@ services:
       test: ["CMD-SHELL", "pg_isready -U trilha -d trilha"]
       interval: 2s
       retries: 30
+
+  # Guarda os e-mails que o site enviaria. Leia em http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   db:

@@ -36,7 +36,13 @@ jobs:
           --health-cmd "pg_isready -U trilha -d trilha_test"
           --health-interval 2s
           --health-retries 30
+      # O mesmo do compose.yaml: confere que um e-mail chega de verdade nele
+      mail:
+        image: axllent/mailpit:v1.35.1
+        ports:
+          - 8025:8025
     env:
+      MAILPIT_URL: http://localhost:8025
       DATABASE_URL: postgresql://trilha:trilha@localhost:5432/trilha_test
     defaults:
       run:

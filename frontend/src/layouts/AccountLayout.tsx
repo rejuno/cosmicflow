@@ -29,6 +29,7 @@ const MENUS: Record<Person["role"], MenuItem[]> = {
     HOME,
     { to: LINKS.trips, label: "Viagens", icon: "trips" },
     { to: LINKS.tours, label: "Reservar", icon: "book" },
+    { to: LINKS.messages, label: "Mensagens", icon: "mail" },
     DETAILS,
   ],
   guide: TEAM,

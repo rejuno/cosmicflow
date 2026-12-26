@@ -77,6 +77,9 @@ function Ticket({ booking, isNew }: { booking: Booking; isNew: boolean }) {
             <SiteLink to={LINKS.trip(booking.id)} className="btn btn--primary">
               Ver a viagem
             </SiteLink>
+            <SiteLink to={LINKS.messages} className="btn">
+              Ver mensagens
+            </SiteLink>
             <SiteLink to={LINKS.tours} className="btn">
               Ver outros passeios
             </SiteLink>

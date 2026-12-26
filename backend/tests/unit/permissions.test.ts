@@ -13,6 +13,7 @@ const other = { guideId: "bia" };
 describe("quem pode o quê", () => {
   it.each([
     ["bookings:own", true, false, false, false],
+    ["messages:own", true, false, false, false],
     ["travelers:read", false, true, false, true],
     ["nights:change", false, true, false, true],
     ["attendance:record", false, true, false, true],

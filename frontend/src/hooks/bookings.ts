@@ -7,6 +7,7 @@ import {
   getBookings,
   saveTravelers,
 } from "../services/bookings";
+import { messagesKey } from "./messages";
 import type { Booking, BookingDetail, Person, TravelersData } from "../services/types";
 
 // O id de quem entrou faz parte da chave: trocar de conta nunca mostra a reserva de outra
@@ -52,6 +53,7 @@ function useBookingAction<T, R extends Booking>(
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: keyOf(me), exact: true });
       queryClient.invalidateQueries({ queryKey: ["nights"] });
+      queryClient.invalidateQueries({ queryKey: messagesKey(me) });
     },
   });
 }
