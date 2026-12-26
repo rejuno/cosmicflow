@@ -24,6 +24,24 @@ export interface PlannedNight {
   startsAt: Date;
 }
 
+// Quantas pessoas em cada reserva, noite após noite. Umas cheias, outras quase vazias
+const GROUPS = [[4, 2], [3, 2], [2, 2, 1], [1], [4, 3, 2], [], [2, 2], [5], [2], [4, 1]];
+const NIGHTS_WITH_BOOKINGS = 16;
+
+// As reservas de exemplo, sempre as mesmas. customer: a posição na lista de clientes.
+// Quem não cabe fica de fora, e uma vaga sempre sobra para o visitante reservar
+export function planBookings(nights: { seats: number }[], customers: number) {
+  let turn = 0;
+  return nights.slice(0, NIGHTS_WITH_BOOKINGS).flatMap(({ seats }, night) => {
+    let free = seats - 1;
+    return (GROUPS[night % GROUPS.length] ?? []).flatMap((people) => {
+      if (people > free) return [];
+      free -= people;
+      return [{ night, customer: turn++ % customers, people }];
+    });
+  });
+}
+
 // As noites dos próximos 30 dias, contando hoje
 export function planNights(today: string): PlannedNight[] {
   const first = Date.parse(`${today}T00:00:00Z`);

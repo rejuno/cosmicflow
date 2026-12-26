@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
+import { answerOverview } from "../../test/agenda";
 import { renderWithProviders } from "../../test/render";
 import { server } from "../../test/server";
 import AccountLayout from "../../layouts/AccountLayout";
@@ -20,6 +21,7 @@ const person = (twoFactor: boolean) => HttpResponse.json({ user: { ...MARINA, tw
 
 function open(twoFactor: boolean, role = "owner") {
   server.use(
+    answerOverview(),
     http.get("*/v1/me", () => HttpResponse.json({ user: { ...MARINA, role, twoFactor } })),
   );
   const Site = createRoutesStub([

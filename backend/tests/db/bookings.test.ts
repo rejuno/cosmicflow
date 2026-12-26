@@ -294,18 +294,19 @@ describe("as rotas", () => {
     expect((await reserve(a.cookie, mainNight)).status).toBe(404);
     expect((await reserve(b.cookie, mine.id)).status).toBe(404);
     expect((await reserve(a.cookie, mine.id)).status).toBe(201);
-    const freeSeats = mine.seats - 2;
+    const freeSeats = mine.freeSeats - 2;
     expect((await listOf(a.cookie))[0]).toMatchObject({ id: mine.id, freeSeats });
-    expect((await listOf(b.cookie))[0].freeSeats).toBe(mine.seats);
+    expect((await listOf(b.cookie))[0].freeSeats).toBe(mine.freeSeats);
     expect((await send("get", "/v1/me/tours", a.cookie)).body.data).toHaveLength(3);
     for (const path of ["/v1/me/nights", "/v1/me/tours"]) {
       expect((await send("get", path)).status).toBe(401);
     }
+    const ofAna = { customer: { name: "Ana Souza" } }; // sem as reservas de exemplo
     expect(await forWorkspace(db, MAIN_WORKSPACE).booking.count()).toBe(0);
-    expect(await forWorkspace(db, a.copy).booking.count()).toBe(1);
+    expect(await forWorkspace(db, a.copy).booking.count({ where: ofAna })).toBe(1);
 
     // Apagar a cópia leva a reserva junto
     await db.workspace.delete({ where: { id: a.copy } });
-    expect(await db.booking.count()).toBe(0);
+    expect(await db.booking.count({ where: { workspaceId: a.copy } })).toBe(0);
   });
 });

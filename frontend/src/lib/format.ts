@@ -64,6 +64,11 @@ export function formatDemoEnd(instant: string): string {
   return `em ${formatDay(toBrasiliaDate(instant))}, às ${formatHour(instant)}`;
 }
 
+// 0.625 → "63%"
+export const formatPercent = (share: number) => `${Math.round(share * 100)}%`;
+
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 // 20 → "20min"; 120 → "2h"; 150 → "2h30"
 export function formatDuration(minutes: number): string {
   const rest = minutes % 60;

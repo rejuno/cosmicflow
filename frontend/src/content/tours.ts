@@ -5,6 +5,7 @@
  */
 export type TourContent = {
   slug: string;
+  shortName: string; // para o calendário da agenda, onde o nome inteiro não cabe
   name: string;
   summary: string;
   duration: string;
@@ -29,6 +30,7 @@ export const SAO_JORGE = { name: "Vila de São Jorge", latitude: -14.17, longitu
 export const TOURS: TourContent[] = [
   {
     slug: "observacao",
+    shortName: "Observação",
     name: "Observação guiada no cerrado",
     summary:
       "Constelações, planetas e a Via Láctea a olho nu e no telescópio, com uma guia astrônoma.",
@@ -80,6 +82,7 @@ export const TOURS: TourContent[] = [
   },
   {
     slug: "astrofoto",
+    shortName: "Astrofoto",
     name: "Astrofotografia da Via Láctea",
     summary: "Aprenda a fotografar o céu com tripé e câmera. Pequeno grupo, longa exposição.",
     duration: "4h",
@@ -131,6 +134,7 @@ export const TOURS: TourContent[] = [
   },
   {
     slug: "familia",
+    shortName: "Família",
     name: "Noite das constelações em família",
     summary: "Histórias do céu indígena e mitologia, pensadas para crianças a partir de 6 anos.",
     duration: "2h",

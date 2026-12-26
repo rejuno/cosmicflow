@@ -4,17 +4,18 @@
  * assim nenhum dado de uma pessoa de verdade vai parar nela.
  */
 import { isAPIError } from "better-auth/api";
-import { CUSTOMER, DEMO_PEOPLE, sampleEmail, TEAM } from "../domain/sampleData.ts";
+import { CUSTOMER, DEMO_PEOPLE, OTHER_CUSTOMERS, sampleEmail, TEAM } from "../domain/sampleData.ts";
 import { getAuth } from "../lib/auth.ts";
 // eslint-disable-next-line no-restricted-imports -- criar e apagar cópias é daqui
 import { getDb } from "../lib/db.ts";
 import { HttpError } from "../lib/errors.ts";
+import { addSampleBookings } from "../lib/sampleBookings.ts";
 import { fillWorkspace } from "../lib/sampleNights.ts";
 import { clearOldDemos, createDemo, findDemo, workspaceDb, type Demo } from "../lib/workspaces.ts";
 import type { DemoBody, Me } from "../schemas/account.ts";
 import { accessRemoved, toMe, type WithCookies } from "./account.ts";
 
-// Um teto para o banco grátis: com umas 35 linhas cada uma, dá menos de 20 mil linhas
+// Um teto para o banco grátis: com umas 70 linhas cada uma, dá uns 35 mil linhas
 export const MAX_DEMOS = 500;
 
 // O cookie guarda qual é a cópia do navegador, para trocar de papel sem perder o que foi feito.
@@ -47,7 +48,8 @@ async function openDemo(): Promise<Demo> {
     throw new HttpError(429, "Há demonstrações demais abertas agora. Tente de novo mais tarde.");
   }
   const demo = await createDemo(db, now);
-  await fillWorkspace(db, demo.id, [...TEAM, CUSTOMER], now);
+  await fillWorkspace(db, demo.id, [...TEAM, CUSTOMER, ...OTHER_CUSTOMERS], now);
+  await addSampleBookings(db, demo.id, now);
   return demo;
 }
 

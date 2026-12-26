@@ -28,7 +28,7 @@ Cada visitante recebe uma cópia particular dos dados, que se apaga em 24 horas.
 - **A dona da demonstração entra sem o código do celular**, porque ali não há nada a proteger.
 - **A limpeza pega carona.** Cada cópia nova apaga as vencidas. Uma vencida já não abre, mesmo antes de ser apagada.
 
-São no máximo 500 cópias ao mesmo tempo, com umas 35 linhas cada uma, e 30 entradas por hora para cada visitante.
+São no máximo 500 cópias ao mesmo tempo, com umas 70 linhas cada uma, e 30 entradas por hora para cada visitante.
 
 Isto **não** muda a [decisão 0001](0001-uma-agencia-so.md): continua sendo uma agência só. As cópias servem para testar, não para vender o sistema a outras agências.
 
