@@ -13,6 +13,16 @@ O projeto começou como o **CosmicDay**, um painel de astronomia, e está virand
 | ![Painel do CosmicDay, com a imagem do dia, o calendário, a Lua e o mapa das estrelas](docs/imagens/antes-cosmicday.webp) | ![Início da Trilha Celeste: céu roxo sobre montanhas, com o título Acima das nuvens, o céu inteiro](docs/imagens/depois-trilha-celeste.webp) |
 | Um painel que mostra dados de astronomia | Um sistema com contas, reservas e regras de negócio |
 
+**Vídeo do antes: CosmicDay** (24 segundos, sem som)
+
+https://github.com/user-attachments/assets/d4ec456b-26d7-431b-89b3-0368293723f9
+
+**Vídeo do depois: Trilha Celeste** (2 minutos e 20 segundos, sem som)
+
+https://github.com/user-attachments/assets/b32f233e-a166-4ce4-a898-34d6accd8703
+
+O vídeo do depois foi gravado na [demonstração](https://trilha-celeste.vercel.app), com dados de exemplo. Ela mostra o sistema inteiro planejado: site, cliente, dona e guia. Na versão com banco de dados, as áreas da dona e do guia ainda estão em construção.
+
 ## 🌙 O problema
 
 Um passeio para ver estrelas depende do céu, e o céu muda. Quem reserva não sabe se a noite vai estar aberta, e a agência só descobre o problema em cima da hora.
