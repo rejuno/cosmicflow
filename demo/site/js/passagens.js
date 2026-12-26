@@ -39,8 +39,10 @@
 
   // ---------- troca de página: a tela atual some de leve e a nova sobe, com o céu sempre à vista ----------
   var pedidoTroca = 0;
+  // Anima os filhos, nunca o #conteudo nem o .rodape: eles ficam na página o tempo todo, e o Chrome às vezes
+  // deixava o elemento animado "congelado", sem receber clique, depois que uma janela (<dialog>) fechava.
   function mover(quadros, tempo, opcoes) {
-    return [$("#conteudo"), $(".rodape")].filter(Boolean).map(function (el) {
+    return Array.prototype.map.call(document.querySelectorAll("#conteudo > *, .rodape > *"), function (el) {
       return el.animate(quadros, Object.assign({ duration: tempo }, opcoes));
     });
   }
