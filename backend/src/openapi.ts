@@ -27,6 +27,7 @@ import {
   bookingSchema,
   travelersBody,
 } from "./schemas/bookings.ts";
+import { agendaMonth, agendaQuery, overview } from "./schemas/agenda.ts";
 import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
@@ -353,6 +354,37 @@ export const openapi = {
           200: ok("Guias e dona", team),
           ...NO_LOGIN,
           403: error("Só a dona vê a equipe"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda": {
+      get: {
+        operationId: "getAgenda",
+        summary: "Todas as noites de um mês, com guia e vagas. Só para a dona",
+        description: "Inclui as que já passaram e as canceladas.",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(agendaQuery),
+        responses: {
+          200: ok("As noites do mês, por data", agendaMonth),
+          400: error("O mês está em outro formato"),
+          ...NO_LOGIN,
+          403: error("Só a dona vê a agenda inteira"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/overview": {
+      get: {
+        operationId: "getOverview",
+        summary: "A visão geral da agência. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("Os números, a próxima saída e o que pede uma decisão", overview),
+          ...NO_LOGIN,
+          403: error("Só a dona vê a visão geral"),
           ...TOO_MANY,
           ...INTERNAL,
         },

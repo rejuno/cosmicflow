@@ -55,7 +55,7 @@ Os nomes, as reservas e as notas destas telas são de exemplo.
 | Conta: cadastro, entrada, troca de senha e código do celular | ✅ Pronto |
 | Área do cliente: viagens, previsão, cancelamento e mensagens | ✅ Pronta |
 | E-mails | ✅ Chegam a uma caixa de teste, no computador. No site no ar, o envio ainda não está ligado |
-| Área da dona e área do guia | 🚧 Em construção. As telas já podem ser vistas na demonstração |
+| Área da dona e área do guia | 🚧 Em construção. A dona já tem a visão geral e a agenda. As outras telas podem ser vistas na demonstração |
 
 A [demonstração](https://trilha-celeste.vercel.app) mostra **todas** as telas planejadas, mas roda só no navegador, com dados de exemplo. Entre como cliente, dona ou guia: a cópia é só sua. A versão com servidor e banco é a deste repositório, e dá para [rodar no seu computador](#1-instale).
 

@@ -23,6 +23,7 @@ export const CheckIcon = () => (
 // Um traço só, para os que não precisam de mais nada
 const PATHS = {
   home: "m4 11 8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6",
+  overview: "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z",
   trips: "M4 8.5h16V19H4zM9 8.5V5.5h6v3M4 13h16",
   book: "M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17ZM12 8v8M8 12h8",
   mail: "M4 6h16v12.5H4zM4.5 6.5 12 13l7.5-6.5",

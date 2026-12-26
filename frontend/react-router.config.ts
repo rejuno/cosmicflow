@@ -22,6 +22,7 @@ export default {
     "/trilha-celeste/conta/viagens",
     "/trilha-celeste/conta/viagem",
     "/trilha-celeste/conta/mensagens",
+    "/trilha-celeste/conta/agenda",
     "/trilha-celeste/conta/dados",
     "/trilha-celeste/reservar",
     "/trilha-celeste/comprovante",

@@ -131,6 +131,44 @@ export type Message = {
   text: string;
 };
 
+// GET /v1/agenda. A noite como a dona vê: também as passadas e as canceladas
+export type AgendaNight = {
+  id: string;
+  date: string;
+  startsAt: string;
+  status: "open" | "cancelled";
+  seats: number;
+  takenSeats: number;
+  tour: { slug: string; name: string };
+  guide: { id: string; name: string };
+  sky: NightSky | null; // null: já começou ou foi cancelada
+};
+
+// GET /v1/team
+export type TeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: "guide" | "owner";
+  active: boolean;
+};
+
+// GET /v1/agenda/overview
+export type Overview = {
+  numbers: {
+    nights: number; // nos próximos 30 dias, como as três abaixo
+    seats: number;
+    takenSeats: number;
+    toReceiveCents: number;
+    weekNights: number;
+    weekPeople: number;
+  };
+  next: AgendaNight | null;
+  week: AgendaNight[];
+  decisions: { kind: "closed_sky" | "few_bookings"; night: AgendaNight }[];
+};
+
 // GET /v1/me, e a resposta de criar conta e de entrar
 export type Person = {
   id: string;

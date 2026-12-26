@@ -1,0 +1,11 @@
+// A AGENDA DA AGÊNCIA. Só a dona recebe: para os outros, o servidor responde 403
+import { getOwn } from "./account";
+import type { AgendaNight, Overview, TeamMember } from "./types";
+
+// month: "2026-12"
+export const getAgenda = async (month: string) =>
+  (await getOwn<{ data: AgendaNight[] }>(`/v1/agenda?month=${encodeURIComponent(month)}`)).data;
+
+export const getTeam = async () => (await getOwn<{ data: TeamMember[] }>("/v1/team")).data;
+
+export const getOverview = () => getOwn<Overview>("/v1/agenda/overview");

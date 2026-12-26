@@ -106,6 +106,7 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que alguém sabe o id de algo de outra cópia, **quando** tenta ler, mudar ou apagar, **então** o sistema age como se aquilo não existisse.
 - **Dado** que a pessoa troca de papel, **quando** entra de novo, **então** continua na mesma cópia.
 - **Dado** que passaram 24 horas, **quando** alguém usa a cópia antiga, **então** o sistema recusa, e ela é apagada na próxima vez que alguém abrir uma nova.
+- **Dado** que uma cópia acabou de nascer, **então** ela já tem reservas de exemplo, e nenhuma noite fica lotada por elas. Na agência principal, elas não existem.
 - **Dado** que há 500 cópias abertas, **quando** chega mais um visitante, **então** o sistema pede para tentar mais tarde.
 
 ## 9. Avisar se o céu melhorar
@@ -118,6 +119,12 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que há um pagamento errado, **quando** um guia tenta desfazer, **então** o sistema recusa. Só a dona desfaz.
 
 ## 11. Agenda
+- **Dado** que quem pede a agenda inteira é um cliente ou um guia, **quando** o pedido chega, **então** o servidor responde 403, mesmo sem usar a tela.
+- **Dado** que a dona abre um mês, **então** aparecem todas as noites dele, inclusive as que já passaram e as canceladas.
+- **Dado** que uma reserva foi cancelada, **então** ela não conta nas vagas ocupadas nem no valor a receber.
+- **Dado** que o preço do passeio mudou, **quando** o valor a receber é somado, **então** vale o preço combinado em cada reserva.
+- **Dado** que uma noite tem céu fechado e gente reservada, **então** ela aparece em "Precisa de você", antes das outras.
+- **Dado** que faltam 5 dias ou menos, o céu não está fechado e menos de 40% das vagas foram ocupadas, **então** ela aparece como "Poucas reservas".
 - **Dado** que a dona repete uma noite por 4 semanas e o guia está ocupado em uma delas, **quando** ela confirma, **então** 3 noites são criadas e o sistema mostra qual foi pulada.
 - **Dado** que há 6 pessoas reservadas, **quando** a dona tenta baixar as vagas para 5, **então** o sistema recusa.
 

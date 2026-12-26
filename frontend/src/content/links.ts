@@ -28,6 +28,10 @@ export const LINKS = {
   messages: "/trilha-celeste/conta/mensagens",
   message: (id: string) => `/trilha-celeste/conta/mensagens?mensagem=${id}`,
   details: "/trilha-celeste/conta/dados",
+  agenda: "/trilha-celeste/conta/agenda",
+  // A agenda aberta em lista, no mês e no passeio da noite
+  agendaOf: ({ date, tour }: { date: string; tour: { slug: string } }) =>
+    `/trilha-celeste/conta/agenda?mes=${date.slice(0, 7)}&passeio=${tour.slug}&modo=lista`,
   office: `${DEMO}/#/painel`,
   backstage: `${DEMO}/#/bastidores`,
   forecast: `${DEMO}/#/explorar/local`,

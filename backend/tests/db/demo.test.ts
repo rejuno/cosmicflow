@@ -64,7 +64,7 @@ describe("entrar na demonstração", () => {
     const { copy } = await visitor();
     const mine = forWorkspace(db, copy);
     const main = forWorkspace(db, MAIN_WORKSPACE);
-    expect(await mine.user.count()).toBe(4); // a equipe e a cliente
+    expect(await mine.user.count()).toBe(10); // a equipe, a cliente e quem já reservou
     expect(await mine.tour.count()).toBe(3);
     expect(await mine.night.count()).toBe(await main.night.count());
   });

@@ -86,6 +86,21 @@ export const CUSTOMER = {
   role: "customer" as const,
 };
 
+// Quem já reservou na demonstração, para a dona e o guia encontrarem noites com gente
+export const OTHER_CUSTOMERS = [
+  ["Bruno Martins", "bruno"],
+  ["Carla Nunes", "carla"],
+  ["Diego Prado", "diego"],
+  ["Elisa Rocha", "elisa"],
+  ["Fábio Teles", "fabio"],
+  ["Gabi Moura", "gabi"],
+].map(([name = "", first = ""], i) => ({
+  name,
+  email: `${first}@trilhaceleste.example`,
+  phone: `(61) 99999-001${i}`,
+  role: "customer" as const,
+}));
+
 // Quem o visitante vira em cada botão da demonstração
 export const DEMO_PEOPLE = {
   customer: CUSTOMER.email,

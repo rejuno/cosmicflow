@@ -6,10 +6,12 @@
 import LoadError, { ErrorCode } from "../components/agency/LoadError";
 import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
 import DemoButtons from "../components/agency/DemoButtons";
+import Face from "../components/agency/Face";
 import { LineIcon, type IconName } from "../components/agency/icons";
 import { LogoMark } from "../components/agency/Logo";
 import SiteLink from "../components/agency/SiteLink";
 import { LINKS } from "../content/links";
+import { runsAgency, useOverviewQuery } from "../hooks/agenda";
 import { useMe, useSignOut } from "../hooks/session";
 import type { AccountContext } from "../hooks/useAccount";
 import { formatDemoEnd } from "../lib/format";
@@ -24,7 +26,6 @@ type MenuItem = { to: string; label: string; icon: IconName };
 
 const HOME: MenuItem = { to: LINKS.account, label: "Início", icon: "home" };
 const DETAILS: MenuItem = { to: LINKS.details, label: "Conta", icon: "person" };
-const TEAM = [HOME, DETAILS];
 const MENUS: Record<Person["role"], MenuItem[]> = {
   customer: [
     HOME,
@@ -33,12 +34,80 @@ const MENUS: Record<Person["role"], MenuItem[]> = {
     { to: LINKS.messages, label: "Mensagens", icon: "mail" },
     DETAILS,
   ],
-  guide: TEAM,
-  owner: TEAM,
+  guide: [HOME, DETAILS],
+  owner: [HOME, DETAILS], // sem o código do celular. Com ele, vale o OFFICE
 };
 
+// O sistema da agência: só entra no menu a tela que já funciona
+const OFFICE: { name: string; items: MenuItem[] }[] = [
+  {
+    name: "Operação",
+    items: [
+      { to: LINKS.account, label: "Visão geral", icon: "overview" },
+      { to: LINKS.agenda, label: "Agenda", icon: "date" },
+    ],
+  },
+  { name: "Sistema", items: [{ to: LINKS.details, label: "Minha conta", icon: "person" }] },
+];
+
+const useCurrentPath = () => useLocation().pathname.replace(/(.)\/$/, "$1");
+
+function OfficeRail({ me, signOut }: AccountContext) {
+  const pathname = useCurrentPath();
+  const waiting = useOverviewQuery(me).data?.decisions.length ?? 0;
+
+  return (
+    <div className="system__rail">
+      <SiteLink to={LINKS.home} className="system__brand">
+        <LogoMark />
+        <span>
+          Trilha Celeste<small>Gestão da agência</small>
+        </span>
+        <em className="sr-only">, ir ao site</em>
+      </SiteLink>
+      <nav className="system__menu" aria-label="Sistema da agência">
+        {OFFICE.map(({ name, items }) => (
+          <div key={name}>
+            <p>{name}</p>
+            {items.map(({ to, label, icon }) => (
+              <SiteLink key={to} to={to} aria-current={to === pathname ? "page" : undefined}>
+                <LineIcon name={icon} />
+                {label}{" "}
+                {to === LINKS.account && waiting > 0 && (
+                  <b>
+                    {waiting} <span className="sr-only">esperando por você</span>
+                  </b>
+                )}
+              </SiteLink>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="system__foot">
+        <Face name={me.name} />
+        <span>
+          <b>{me.name}</b>
+          <small>Dona</small>
+        </span>
+        <SiteLink to={LINKS.home} aria-label="Ver o site" title="Ver o site">
+          <LineIcon name="site" />
+        </SiteLink>
+        <button
+          type="button"
+          aria-label="Sair"
+          title="Sair"
+          disabled={signOut.isPending}
+          onClick={() => signOut.mutate()}
+        >
+          <LineIcon name="signOut" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Rail({ me, signOut }: AccountContext) {
-  const pathname = useLocation().pathname.replace(/(.)\/$/, "$1");
+  const pathname = useCurrentPath();
   // A página de uma viagem faz parte de Viagens
   const current = pathname === LINKS.trip("").split("?")[0] ? LINKS.trips : pathname;
 
@@ -73,7 +142,11 @@ function Rail({ me, signOut }: AccountContext) {
 function System({ me, signOut }: AccountContext) {
   return (
     <>
-      <Rail me={me} signOut={signOut} />
+      {runsAgency(me) ? (
+        <OfficeRail me={me} signOut={signOut} />
+      ) : (
+        <Rail me={me} signOut={signOut} />
+      )}
       <div className="system__main">
         {me.demoUntil && (
           <aside className="system__demo" aria-label="Demonstração">
@@ -105,7 +178,7 @@ export default function AccountLayout() {
   if (me === null) return <Navigate to={signOut.isIdle ? LINKS.signIn : LINKS.home} replace />;
 
   return (
-    <div className="trilha system">
+    <div className={`trilha system${me && runsAgency(me) ? " system--office" : ""}`}>
       {me ? (
         <System me={me} signOut={signOut} />
       ) : (

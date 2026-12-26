@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
 import AccessLayout from "../../layouts/AccessLayout";
 import AccountLayout from "../../layouts/AccountLayout";
+import { answerOverview } from "../../test/agenda";
 import { renderWithProviders } from "../../test/render";
 import { server } from "../../test/server";
 import Account from "../Account";
@@ -246,6 +247,7 @@ describe("Demonstração", () => {
     const asked: unknown[] = [];
     const demo = { ...ANA, demoUntil: "2026-12-26T15:00:00.000Z" };
     server.use(
+      answerOverview(),
       http.get("*/v1/me", () => HttpResponse.json({ user: demo })),
       http.post("*/v1/auth/demo", async ({ request }) => {
         const { role } = (await request.json()) as { role: string };
@@ -262,7 +264,7 @@ describe("Demonstração", () => {
     expect(screen.getByRole("button", { name: "Cliente" })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: "Dona" }));
-    expect(await screen.findByRole("heading", { name: "Olá, Marina" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^Bo[am] .+, Marina$/ })).toBeInTheDocument();
     // Na demonstração, a dona não precisa do código do celular
     expect(screen.queryByRole("heading", { name: "Código do celular" })).not.toBeInTheDocument();
     expect(asked).toEqual(["customer", "owner"]);
