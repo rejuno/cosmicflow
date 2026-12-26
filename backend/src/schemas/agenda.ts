@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { DECISIONS } from "../domain/agenda.ts";
 import { NightStatus } from "../generated/prisma/enums.ts";
+import { isNightTime, MAX_SEATS, MAX_WEEKS } from "../domain/newNights.ts";
+import { isoDate, slug } from "./common.ts";
 import { nightSchema, nightSky } from "./catalog.ts";
 
 export const agendaQuery = z.object({
@@ -40,3 +42,53 @@ export const overview = z.object({
     .describe("O que pede uma decisão: céu fechado com reservas, ou poucas reservas"),
 });
 export type Overview = z.infer<typeof overview>;
+
+/* ABRIR NOITES */
+
+export const SKIP_REASONS = ["guide_busy", "tour_repeated"] as const;
+export type SkipReason = (typeof SKIP_REASONS)[number];
+
+export const nightsBody = z.object({
+  tour: slug.describe("O passeio, como observacao"),
+  guideId: z.uuid({ error: "Escolha quem vai guiar" }),
+  date: isoDate.describe("A data da primeira noite"),
+  time: z
+    .string({ error: "Escolha o horário" })
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Escolha o horário")
+    .refine(isNightTime, "O passeio começa entre 17h e 5h")
+    .describe("Horário de Brasília. Depois da meia-noite, a noite continua sendo a de date"),
+  seats: z
+    .int({ error: "Diga quantas vagas" })
+    .min(1, "Abra pelo menos 1 vaga")
+    .max(MAX_SEATS, `Cada noite tem até ${MAX_SEATS} vagas`),
+  weeks: z
+    .int({ error: "Diga por quantas semanas" })
+    .min(1, "Repita por pelo menos 1 semana")
+    .max(MAX_WEEKS, `Repita por até ${MAX_WEEKS} semanas`)
+    .default(1)
+    .describe("Quantas noites, uma por semana. 1 é só esta"),
+});
+export type NightsBody = z.infer<typeof nightsBody>;
+
+export const nightsResult = z.object({
+  created: z.array(z.iso.date()).describe("As datas abertas"),
+  skipped: z
+    .array(z.object({ date: z.iso.date(), reason: z.enum(SKIP_REASONS) }))
+    .describe("As datas puladas: o guia já tem passeio, ou o passeio já tem noite"),
+});
+export type NightsResult = z.infer<typeof nightsResult>;
+
+// O que o formulário já traz preenchido
+export const nightOptions = z.object({
+  tours: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      defaultSeats: z.int().positive(),
+      time: z.string().nullable().describe("O horário da última noite deste passeio"),
+      guideId: z.uuid().nullable().describe("Quem guiou a última, se continua na equipe"),
+    }),
+  ),
+  guides: z.array(z.object({ id: z.uuid(), name: z.string() })),
+});
+export type NightOptions = z.infer<typeof nightOptions>;

@@ -2,8 +2,10 @@
  * A AGENDA NO BANCO: todas as noites de um período, inclusive as passadas e as canceladas.
  * Da reserva saem só os números: quem são as pessoas não aparece aqui.
  */
+import { randomUUID } from "node:crypto";
 import { HOLDS_SEAT } from "../domain/bookings.ts";
-import { workspaceDb } from "./workspaces.ts";
+import type { SkipReason } from "../schemas/agenda.ts";
+import { inTransaction, workspaceDb } from "./workspaces.ts";
 
 // from e to em AAAA-MM-DD, os dois incluídos
 export function findAgenda(workspaceId: string, from: string, to: string) {
@@ -32,3 +34,98 @@ export function findAgenda(workspaceId: string, from: string, to: string) {
   });
 }
 export type AgendaRow = Awaited<ReturnType<typeof findAgenda>>[number];
+
+/* ABRIR NOITES */
+
+// Quem pode guiar: a equipe com acesso, e a dona também
+const CAN_GUIDE = { role: { in: ["guide" as const, "owner" as const] }, active: true };
+
+export async function findNightOptions(workspaceId: string) {
+  const db = workspaceDb(workspaceId);
+  const [tours, guides] = await Promise.all([
+    db.tour.findMany({
+      select: {
+        slug: true,
+        name: true,
+        defaultSeats: true,
+        nights: {
+          select: { startsAt: true, guideId: true },
+          orderBy: { startsAt: "desc" },
+          take: 1,
+        },
+      },
+      orderBy: { name: "asc" },
+    }),
+    db.user.findMany({
+      select: { id: true, name: true },
+      where: CAN_GUIDE,
+      orderBy: { name: "asc" },
+    }),
+  ]);
+  return { tours, guides };
+}
+
+export interface NewNights {
+  workspaceId: string;
+  tour: string;
+  guideId: string;
+  seats: number;
+  nights: { date: string; startsAt: Date }[];
+}
+
+export type NewNightsResult =
+  | { status: "tour_not_found" }
+  | { status: "guide_not_found" }
+  | { status: "done"; created: string[]; skipped: { date: string; reason: SkipReason }[] };
+
+/*
+ * Quem diz se há conflito é o índice único do banco, na hora de gravar. Conferir antes e gravar
+ * depois deixaria passar dois pedidos juntos. Aqui, a noite em conflito é pulada e as outras entram.
+ */
+export function openNights(request: NewNights): Promise<NewNightsResult> {
+  const { workspaceId, tour: slug, guideId, seats, nights } = request;
+  return inTransaction(workspaceId, async ({ db }): Promise<NewNightsResult> => {
+    const tour = await db.tour.findFirst({ select: { id: true }, where: { slug } });
+    if (!tour) return { status: "tour_not_found" };
+    const guide = await db.user.findFirst({
+      select: { id: true },
+      where: { ...CAN_GUIDE, id: guideId },
+    });
+    if (!guide) return { status: "guide_not_found" };
+
+    // Os ids nascem aqui para saber, depois, quais entraram
+    const rows = nights.map(({ date, startsAt }) => ({
+      id: randomUUID(),
+      nightDate: new Date(date),
+      startsAt,
+      seats,
+      tourId: tour.id,
+      guideId,
+    }));
+    await db.night.createMany({ data: rows, skipDuplicates: true });
+
+    const open = await db.night.findMany({
+      select: { id: true, nightDate: true, guideId: true },
+      where: {
+        status: "open",
+        nightDate: { in: rows.map(({ nightDate }) => nightDate) },
+        OR: [{ guideId }, { tourId: tour.id }],
+      },
+    });
+    const entered = new Set(open.map(({ id }) => id));
+    const busy = new Set(
+      open.filter((night) => night.guideId === guideId).map((n) => n.nightDate.getTime()),
+    );
+    const dateOf = (row: { nightDate: Date }) => row.nightDate.toISOString().slice(0, 10);
+    return {
+      status: "done",
+      created: rows.filter(({ id }) => entered.has(id)).map(dateOf),
+      skipped: rows
+        .filter(({ id }) => !entered.has(id))
+        .map((row) => ({
+          date: dateOf(row),
+          reason: busy.has(row.nightDate.getTime()) ? "guide_busy" : "tour_repeated",
+        })),
+    };
+  });
+}

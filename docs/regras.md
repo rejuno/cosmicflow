@@ -126,6 +126,10 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que uma noite tem céu fechado e gente reservada, **então** ela aparece em "Precisa de você", antes das outras.
 - **Dado** que faltam 5 dias ou menos, o céu não está fechado e menos de 40% das vagas foram ocupadas, **então** ela aparece como "Poucas reservas".
 - **Dado** que a dona repete uma noite por 4 semanas e o guia está ocupado em uma delas, **quando** ela confirma, **então** 3 noites são criadas e o sistema mostra qual foi pulada.
+- **Dado** que todas as datas pedidas estão ocupadas, **quando** a dona confirma, **então** nada é criado e o sistema diz o motivo.
+- **Dado** que quem tenta abrir uma noite é um guia ou um cliente, **quando** o pedido chega, **então** o servidor responde 403 e nada é gravado, mesmo sem usar a tela.
+- **Dado** que o horário fica fora do intervalo das 17h às 5h, ou que a data já passou ou está a mais de 180 dias, **então** o sistema recusa e aponta o campo.
+- **Dado** que o passeio começa depois da meia-noite, **então** ele pertence à noite do dia anterior.
 - **Dado** que há 6 pessoas reservadas, **quando** a dona tenta baixar as vagas para 5, **então** o sistema recusa.
 
 ## 12. Reserva feita pela equipe

@@ -27,7 +27,14 @@ import {
   bookingSchema,
   travelersBody,
 } from "./schemas/bookings.ts";
-import { agendaMonth, agendaQuery, overview } from "./schemas/agenda.ts";
+import {
+  agendaMonth,
+  agendaQuery,
+  nightOptions,
+  nightsBody,
+  nightsResult,
+  overview,
+} from "./schemas/agenda.ts";
 import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
@@ -385,6 +392,38 @@ export const openapi = {
           200: ok("Os números, a próxima saída e o que pede uma decisão", overview),
           ...NO_LOGIN,
           403: error("Só a dona vê a visão geral"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/options": {
+      get: {
+        operationId: "getNightOptions",
+        summary: "O que o formulário de nova noite já traz preenchido. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("Os passeios e quem pode guiar", nightOptions),
+          ...NO_LOGIN,
+          403: error("Só a dona abre noites"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/nights": {
+      post: {
+        operationId: "openNights",
+        summary: "Abre uma noite, ou uma por semana. Só para a dona",
+        description: "As datas em conflito são puladas e voltam em skipped. As outras são abertas.",
+        ...NEEDS_LOGIN,
+        requestBody: body(nightsBody),
+        responses: {
+          201: ok("O que foi aberto e o que foi pulado", nightsResult),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona abre noites"),
+          409: error("Todas as datas estavam ocupadas: nada foi aberto"),
           ...TOO_MANY,
           ...INTERNAL,
         },

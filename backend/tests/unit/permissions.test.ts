@@ -15,6 +15,7 @@ describe("quem pode o quê", () => {
     ["bookings:own", true, false, false, false],
     ["messages:own", true, false, false, false],
     ["agenda:read", false, false, false, true],
+    ["nights:open", false, false, false, true],
     ["travelers:read", false, true, false, true],
     ["nights:change", false, true, false, true],
     ["attendance:record", false, true, false, true],

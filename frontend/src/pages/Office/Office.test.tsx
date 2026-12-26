@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
 import AccountLayout from "../../layouts/AccountLayout";
-import { addDays, formatDatePart, todayInBrasilia } from "../../lib/format";
+import { addDays, formatDatePart, formatShortDate, todayInBrasilia } from "../../lib/format";
 import { addMonths, monthOf } from "../../lib/month";
 import type { AgendaNight } from "../../services/types";
 import { agendaNight, answerOverview, EMPTY_OVERVIEW } from "../../test/agenda";
@@ -183,5 +183,125 @@ describe("Agenda", () => {
     expect(await screen.findByRole("heading", { name: "Olá, Marina" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Agenda" })).not.toBeInTheDocument();
     await waitFor(() => expect(asked).toEqual([]));
+  });
+});
+
+describe("Abrir nova noite", () => {
+  const DATE = addDays(TODAY, 40);
+  const week = (n: number) => addDays(DATE, n * 7);
+  const dialog = () => screen.getByRole("dialog");
+  let sent: unknown[];
+
+  beforeEach(() => {
+    // O jsdom não tem janela modal
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    sent = [];
+    server.use(
+      answerOverview(),
+      http.get("*/v1/agenda/options", () =>
+        HttpResponse.json({
+          tours: [
+            {
+              slug: "observacao",
+              name: "Observação guiada",
+              defaultSeats: 10,
+              time: "20:30",
+              guideId: "caio",
+            },
+            {
+              slug: "familia",
+              name: "Noite em família",
+              defaultSeats: 12,
+              time: null,
+              guideId: null,
+            },
+          ],
+          guides: [
+            { id: "bia", name: "Bia Santos" },
+            { id: "caio", name: "Caio Reis" },
+          ],
+        }),
+      ),
+    );
+  });
+
+  const answerOpening = (body: object, status = 201) =>
+    server.use(
+      http.post("*/v1/agenda/nights", async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(body, { status });
+      }),
+    );
+
+  async function fill(user: ReturnType<typeof open>) {
+    await user.click(await screen.findByRole("button", { name: "Abrir nova noite" }));
+    const date = await within(dialog()).findByLabelText("Data");
+    await user.type(date, DATE);
+  }
+
+  it("repete por 4 semanas e diz qual data foi pulada, e por quê", async () => {
+    answerOpening({
+      created: [week(0), week(1), week(3)],
+      skipped: [{ date: week(2), reason: "guide_busy" }],
+    });
+    const user = open(HOME);
+    await fill(user);
+    await user.selectOptions(within(dialog()).getByLabelText("Repetir"), "4");
+    expect(dialog()).toHaveTextContent(`A última será em ${formatShortDate(week(3))}`);
+    await user.click(within(dialog()).getByRole("button", { name: "Abrir noites" }));
+
+    const title = await screen.findByRole("heading", { name: "3 noites abertas" });
+    expect(title).toHaveFocus();
+    expect(dialog()).toHaveTextContent("1 data pulada");
+    expect(dialog()).toHaveTextContent(`${formatShortDate(week(2))}: Caio Reis já tem um passeio`);
+    expect(sent).toEqual([
+      { tour: "observacao", guideId: "caio", date: DATE, time: "20:30", seats: 10, weeks: 4 },
+    ]);
+  });
+
+  it("trocar o passeio traz o horário, as vagas e o guia de costume", async () => {
+    const user = open(HOME);
+    await fill(user);
+    const inside = within(dialog());
+    await user.selectOptions(inside.getByLabelText("Passeio"), "familia");
+    expect(inside.getByLabelText("Vagas")).toHaveValue(12);
+    expect(inside.getByLabelText("Horário")).toHaveValue("20:00");
+    expect(inside.getByLabelText("Guia")).toHaveDisplayValue("Bia Santos");
+    expect(inside.getByLabelText("Data")).toHaveValue(DATE); // a data escolhida continua
+  });
+
+  it("se o servidor recusar, mostra o motivo e guarda o que foi escrito", async () => {
+    answerOpening({ error: "Quem guia já tem um passeio nesta noite" }, 409);
+    const user = open(HOME);
+    await fill(user);
+    await user.click(within(dialog()).getByRole("button", { name: "Abrir noite" }));
+    expect(await within(dialog()).findByRole("alert")).toHaveTextContent("já tem um passeio");
+    expect(within(dialog()).getByLabelText("Data")).toHaveValue(DATE);
+
+    const details = { time: "O passeio começa entre 17h e 5h" };
+    answerOpening({ error: "Confira os campos", details }, 400);
+    await user.click(within(dialog()).getByRole("button", { name: "Abrir noite" }));
+    expect(await within(dialog()).findByText(details.time)).toBeInTheDocument();
+    expect(within(dialog()).getByLabelText("Horário")).toBeInvalid();
+  });
+
+  it("no calendário, o dia já vem preenchido, e dias passados não têm o botão", async () => {
+    answerAgenda(() => []);
+    const user = open(AGENDA);
+    const label = `Abrir uma noite em ${formatShortDate(TODAY)}`;
+    await user.click(await screen.findByRole("button", { name: label }));
+    expect(await within(dialog()).findByLabelText("Data")).toHaveValue(TODAY);
+    await user.click(within(dialog()).getByRole("button", { name: "Voltar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(sent).toEqual([]);
+
+    const daysLeft = screen.getAllByRole("button", { name: /^Abrir uma noite em/ });
+    const all = new Date(Date.UTC(Number(MONTH.slice(0, 4)), Number(MONTH.slice(5)), 0));
+    expect(daysLeft).toHaveLength(all.getUTCDate() - Number(TODAY.slice(8)) + 1);
   });
 });

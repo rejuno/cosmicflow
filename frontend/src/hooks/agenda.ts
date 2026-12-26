@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { getAgenda, getOverview, getTeam } from "../services/agenda";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getAgenda, getNightOptions, getOverview, getTeam, openNights } from "../services/agenda";
 import type { Person } from "../services/types";
 
 // Sem o código do celular, o servidor recusaria. Na demonstração, ele não é pedido
@@ -29,5 +29,25 @@ export function useAgendaQuery(me: Person, month: string) {
     queryFn: () => getAgenda(month),
     enabled: runsAgency(me),
     staleTime: FRESH,
+  });
+}
+
+export function useNightOptionsQuery(me: Person) {
+  return useQuery({
+    queryKey: [...keyOf(me), "options"],
+    queryFn: getNightOptions,
+    enabled: runsAgency(me),
+  });
+}
+
+export function useOpenNights(me: Person) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: openNights,
+    // Também quando dá errado: a tela podia estar desatualizada
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: keyOf(me) });
+      queryClient.invalidateQueries({ queryKey: ["nights"] }); // as noites do site
+    },
   });
 }

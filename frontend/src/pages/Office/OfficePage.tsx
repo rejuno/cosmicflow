@@ -4,9 +4,9 @@ import Photo from "../../components/agency/Photo";
 import { photoUrl } from "../../content/photos";
 import "./office.css";
 
-type Props = { title: string; subtitle: string; children: ReactNode };
+type Props = { title: string; subtitle: string; action?: ReactNode; children: ReactNode };
 
-export default function OfficePage({ title, subtitle, children }: Props) {
+export default function OfficePage({ title, subtitle, action, children }: Props) {
   return (
     <div className="screen screen--office">
       <Photo src={photoUrl("via-lactea-parque")} alt="" className="screen__banner" />
@@ -14,6 +14,7 @@ export default function OfficePage({ title, subtitle, children }: Props) {
         <header className="screen__title">
           <h1>{title}</h1>
           <p>{subtitle}</p>
+          {action}
         </header>
         {children}
       </div>

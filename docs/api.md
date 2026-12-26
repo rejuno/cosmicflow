@@ -36,6 +36,8 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/team` | A equipe, com contato. Só para a dona. |
 | `GET /v1/agenda?month=2026-12` | Todas as noites do mês, com guia e vagas. Só para a dona. |
 | `GET /v1/agenda/overview` | Os números, a próxima saída e o que pede uma decisão. Só para a dona. |
+| `GET /v1/agenda/options` | O que o formulário de nova noite já traz preenchido. Só para a dona. |
+| `POST /v1/agenda/nights` | Abre uma noite, ou uma por semana, e diz quais datas pulou. Só para a dona. |
 | `POST /v1/bookings` | Reserva. Só para clientes. |
 | `GET /v1/bookings` | As reservas de quem pede |
 | `GET /v1/bookings/{id}` | Uma reserva de quem pede, com a nota do céu e se dá para cancelar |
