@@ -144,6 +144,14 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 ## 17. Recado ao grupo
 - **Dado** que a noite tem 4 reservas ativas e 1 cancelada, **quando** o guia prepara um recado, **então** ele vai para as 4.
 
+## 18. E-mails da reserva
+- **Dado** que o serviço de e-mail está fora do ar, **quando** o cliente reserva, **então** a reserva funciona, e a mensagem sai depois.
+- **Dado** que a reserva não foi gravada, **então** nenhuma mensagem é enviada.
+- **Dado** que o envio falhou, **então** o sistema tenta de novo, com esperas cada vez maiores, e desiste na sexta falha.
+- **Dado** que o cliente clicou duas vezes para reservar ou cancelar, **então** ele recebe um e-mail só.
+- **Dado** que o cliente cancelou antes de a confirmação sair, **então** ele recebe só o e-mail do cancelamento.
+- **Dado** que a pessoa está na demonstração, **então** nada é enviado de verdade.
+
 ## O que ainda não está na demonstração
 
 Dois casos da regra 5 foram descobertos ao escrever este documento e entram na versão com banco de dados:

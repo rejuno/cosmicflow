@@ -22,6 +22,7 @@ import {
 } from "../domain/bookings.ts";
 import type { NightSky } from "../schemas/catalog.ts";
 import type { Booking, BookingDetail, TravelersBody } from "../schemas/bookings.ts";
+import { wakeCourier } from "./courier.ts";
 import { getNightSky } from "./nightSky.ts";
 
 type BookingRow = NonNullable<Awaited<ReturnType<typeof findBooking>>>;
@@ -130,6 +131,7 @@ export async function cancel(own: OwnBooking, now = new Date()): Promise<Booking
   const sky = cancelDependsOnSky(row.night.startsAt, now) ? levelOf(await skyOf(row)) : null;
   const refusalText = CANCEL_REFUSALS[await cancelBooking(own, row.nightId, sky, now)];
   if (refusalText) throw new HttpError(409, refusalText);
+  wakeCourier();
   return getBookingDetail(own, now);
 }
 
@@ -165,6 +167,7 @@ export async function listBookings(workspaceId: string, customerId: string): Pro
 export async function book(request: NewBooking): Promise<{ isNew: boolean; booking: Booking }> {
   const result = await createBooking(request);
   if (result.status === "refused") throw refusal(result);
+  wakeCourier();
   const booking = await getBooking(request.workspaceId, request.customerId, result.id);
   return { isNew: result.status === "created", booking };
 }

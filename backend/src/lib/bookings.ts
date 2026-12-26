@@ -75,6 +75,10 @@ function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
       data: { nightId, customerId, people, idempotencyKey, unitPriceCents: night.tour.priceCents },
       select: { id: true },
     });
+    // Na mesma transação: ou ficam a reserva e a mensagem, ou nenhuma das duas (decisão 0014)
+    await db.message.create({
+      data: { kind: "booking_confirmed", userId: customerId, bookingId: id },
+    });
     return { status: "created", id };
   });
 }
@@ -171,6 +175,9 @@ export function cancelBooking(
       await db.booking.update({
         where: { id },
         data: { status: "cancelled", cancelledAt: now, cancelReason },
+      });
+      await db.message.create({
+        data: { kind: "booking_cancelled", userId: customerId, bookingId: id },
       });
     }
     return answer;

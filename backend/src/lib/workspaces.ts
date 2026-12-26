@@ -11,7 +11,7 @@ export const MAIN_WORKSPACE = "00000000-0000-4000-8000-000000000001";
 const DEMO_HOURS = 24;
 
 // Só as tabelas que têm a etiqueta. As outras, e o SQL escrito à mão, ficam de fora de propósito
-export type WorkspaceDb = Pick<Db, "user" | "tour" | "night" | "booking" | "traveler">;
+export type WorkspaceDb = Pick<Db, "user" | "tour" | "night" | "booking" | "traveler" | "message">;
 
 const FILTERED = new Set([
   "findFirst",

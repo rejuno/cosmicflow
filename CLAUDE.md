@@ -53,6 +53,8 @@ Vagas ([decisão 0013](docs/decisoes/0013-a-ultima-vaga.md)): o que ocupa ou lib
 
 Área de quem entrou: as telas ficam dentro de `src/layouts/AccountLayout.tsx`, que cuida do menu, do login e da faixa da demonstração, e recebem a pessoa por `useAccount`. As peças comuns (tela, foto, abas, cartões) estão em `src/styles/system.css`: use-as também nas telas da dona e do guia. O botão de cancelar aparece conforme `cancellation`, que vem do servidor. O perfil do guia sai de `useGuideProfile` (`src/hooks`), em qualquer tela.
 
+E-mails ([decisão 0014](docs/decisoes/0014-caixa-de-saida.md)): nunca envie dentro de um pedido. Grave a linha em `messages` com o `db` da mesma transação e, depois dela, chame `wakeCourier()`. O texto fica em `src/domain/messages.ts`. Tipo novo de mensagem entra em `MessageKind`, em `stillMakesSense` e nos testes. Nada é enviado para a demonstração.
+
 Login ([decisão 0010](docs/decisoes/0010-login.md)): as rotas prontas do Better Auth não são ligadas; função nova dele ganha uma rota nossa. Rota com dado de alguém usa `requireUser` ou `requirePermission` (`src/middlewares/auth.ts`), entra na lista das rotas de conta em `src/app.ts` e tem teste com 401 e 403. As permissões ficam só em `src/domain/permissions.ts`. A dona sem o código do celular ativo não pode nada ([decisão 0011](docs/decisoes/0011-codigo-do-celular.md)): no teste, crie-a com `twoFactorEnabled: true`. No site, chame essas rotas pelo próprio endereço (`/v1/...`), nunca pelo do Render: senão o cookie não vai. Quem entrou sai de `useMe` (`src/hooks/session.ts`). Campo de formulário usa `components/agency/Field.tsx`, e todo formulário tem `method="post"`.
 
 No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
