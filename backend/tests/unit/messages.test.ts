@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { bookingEmail, nextAttempt, stillMakesSense } from "../../src/domain/messages.ts";
+import {
+  accountEmail,
+  bookingEmail,
+  nextAttempt,
+  stillMakesSense,
+} from "../../src/domain/messages.ts";
 
 const NOW = new Date("2027-01-10T12:00:00Z");
 const SITE = "https://site.exemplo";
@@ -48,10 +53,36 @@ it("espera cada vez mais entre as tentativas, e para na sexta", () => {
   expect(minutes).toEqual([1, 5, 30, 120, 720, null]);
 });
 
-it.each([
-  ["booking_confirmed", "confirmed", true],
-  ["booking_confirmed", "cancelled", false],
-  ["booking_cancelled", "cancelled", true],
-] as const)("%s, com a reserva %s", (kind, status, expected) => {
-  expect(stillMakesSense(kind, status)).toBe(expected);
+describe("a mensagem ainda faz sentido?", () => {
+  const user = { active: true, emailVerified: false };
+  const base = { createdAt: NOW, user, booking: null };
+  const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+
+  it.each([
+    ["booking_confirmed", "confirmed", true],
+    ["booking_confirmed", "cancelled", false],
+    ["booking_cancelled", "cancelled", true],
+  ] as const)("%s, com a reserva %s", (kind, status, expected) => {
+    expect(stillMakesSense({ ...base, kind, booking: { status } }, NOW)).toBe(expected);
+  });
+
+  it("o link da senha não sai depois de uma hora, nem para quem perdeu o acesso", () => {
+    const reset = { ...base, kind: "password_reset" as const };
+    expect(stillMakesSense(reset, later(59))).toBe(true);
+    expect(stillMakesSense(reset, later(60))).toBe(false);
+    expect(stillMakesSense({ ...reset, user: { ...user, active: false } }, NOW)).toBe(false);
+  });
+
+  it("não pede para confirmar um e-mail já confirmado", () => {
+    const confirm = { ...base, kind: "email_confirmation" as const };
+    expect(stillMakesSense(confirm, later(600))).toBe(true);
+    const done = { ...user, emailVerified: true };
+    expect(stillMakesSense({ ...confirm, user: done }, NOW)).toBe(false);
+  });
+});
+
+it("o código do link vai depois do #, que não chega aos registros de acesso", () => {
+  const { text } = accountEmail("password_reset", "Ana Teste", SITE, "segredo");
+  expect(text).toContain(`${SITE}/trilha-celeste/nova-senha#codigo=segredo\n`);
+  expect(accountEmail("password_changed", "Ana Teste", SITE).text).not.toContain("codigo");
 });

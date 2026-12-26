@@ -8,9 +8,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import {
   activateTwoFactor,
+  confirmEmail,
   enterDemo,
   getMe,
   removeTwoFactor,
+  resetPassword,
   signIn,
   signOut,
   signUp,
@@ -81,13 +83,25 @@ export const useSignUp = () => useEnter(signUp);
 export const useActivateTwoFactor = () => useEnter(activateTwoFactor);
 export const useRemoveTwoFactor = () => useEnter(removeTwoFactor);
 
-export function useSignOut() {
+// Trocar a senha também desconecta: o servidor fecha todas as entradas
+function useLeave<T>(leave: (data: T) => Promise<void>) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: signOut,
+    mutationFn: leave,
     onSuccess: () => {
       queryClient.setQueryData(ME, null);
       remember(false);
     },
+  });
+}
+
+export const useSignOut = () => useLeave<void>(signOut);
+export const useResetPassword = () => useLeave(resetPassword);
+
+export function useConfirmEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: confirmEmail,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ME }),
   });
 }

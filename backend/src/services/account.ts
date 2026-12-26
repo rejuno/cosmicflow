@@ -22,6 +22,7 @@ interface AuthUser {
   name: string;
   email: string;
   role?: string | null;
+  emailVerified: boolean;
   twoFactorEnabled?: boolean | null;
 }
 
@@ -31,6 +32,7 @@ export function toMe(user: AuthUser, demoUntil: Date | null = null): Me {
     name: user.name,
     email: user.email,
     role: user.role as Me["role"],
+    emailConfirmed: user.emailVerified,
     twoFactor: user.twoFactorEnabled === true,
     demoUntil: demoUntil && demoUntil.toISOString(),
   };

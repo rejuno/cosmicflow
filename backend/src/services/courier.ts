@@ -16,7 +16,7 @@ import {
 } from "../lib/messages.ts";
 import { FIVE_MINUTES, ONE_HOUR } from "../lib/time.ts";
 import { MAIN_WORKSPACE } from "../lib/workspaces.ts";
-import { writeMessage } from "./messages.ts";
+import { writeEmail } from "./messages.ts";
 
 export interface Email {
   /** Igual em todas as tentativas: o serviço de e-mail usa para não entregar duas vezes */
@@ -32,7 +32,7 @@ export type SendEmail = (email: Email) => Promise<void>;
 async function deliverOne(db: Db, id: string, send: SendEmail | null, now: Date): Promise<void> {
   const message = await readMessage(db, id);
   if (!message) return; // a demonstração se apagou
-  if (!stillMakesSense(message.kind, message.booking.status)) {
+  if (!stillMakesSense(message, now)) {
     return finishMessage(db, id, "skipped", now);
   }
   // As pessoas da demonstração são inventadas: nada sai de verdade para elas
@@ -41,7 +41,7 @@ async function deliverOne(db: Db, id: string, send: SendEmail | null, now: Date)
   }
 
   try {
-    await send({ id, to: message.user.email, ...writeMessage(message, now) });
+    await send({ id, to: message.user.email, ...(await writeEmail(message, now)) });
   } catch (err) {
     const retryAt = nextAttempt(message.attempts, now);
     const then = retryAt ? "vamos tentar de novo" : "foi a última tentativa";
@@ -100,6 +100,9 @@ export function wakeCourier(): void {
   if (working) calledAgain = true;
   else void work(sender);
 }
+
+// Sem um serviço de e-mail, um link secreto não teria como chegar: quem pede precisa saber
+export const canSendEmail = () => Boolean(sender);
 
 // Só o server.ts chama: nos testes, ninguém entrega nada sem o teste pedir
 export function startCourier(send: SendEmail | null): void {

@@ -6,6 +6,7 @@ import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthEndpoint } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
+import { generateRandomString } from "better-auth/crypto";
 import { twoFactor } from "better-auth/plugins";
 import { z } from "zod";
 import { getDb, type Db } from "./db.ts";
@@ -36,18 +37,81 @@ const demoSignIn = {
   },
 } satisfies BetterAuthPlugin;
 
+// Os links que chegam por e-mail. Cada um vale uma vez e por pouco tempo.
+// O começo do nome do primeiro é o que o resetPassword da biblioteca procura
+const LINKS = {
+  password_reset: { prefix: "reset-password", minutes: 60 },
+  email_confirmation: { prefix: "confirm-email", minutes: 24 * 60 },
+};
+export type LinkKind = keyof typeof LINKS;
+
+const emailLinks = {
+  id: "email-links",
+  endpoints: {
+    // Só o carteiro chama, na hora de enviar: o código vai para o e-mail e para mais nenhum lugar
+    createLinkCode: createAuthEndpoint.serverOnly(
+      {
+        method: "POST",
+        body: z.object({
+          userId: z.string(),
+          kind: z.enum(["password_reset", "email_confirmation"]),
+        }),
+      },
+      async (ctx) => {
+        const { prefix, minutes } = LINKS[ctx.body.kind];
+        const code = generateRandomString(32);
+        await ctx.context.internalAdapter.createVerificationValue({
+          identifier: `${prefix}:${code}`,
+          value: ctx.body.userId,
+          expiresAt: new Date(Date.now() + minutes * 60_000),
+        });
+        return ctx.json({ code });
+      },
+    ),
+    confirmEmail: createAuthEndpoint.serverOnly(
+      { method: "POST", body: z.object({ code: z.string() }) },
+      async (ctx) => {
+        const { internalAdapter } = ctx.context;
+        const { prefix } = LINKS.email_confirmation;
+        // Lê e apaga de uma vez: dois pedidos juntos não usam o mesmo código
+        const link = await internalAdapter.consumeVerificationValue(`${prefix}:${ctx.body.code}`);
+        if (!link) throw new APIError("BAD_REQUEST", { code: "INVALID_TOKEN" });
+        await internalAdapter.updateUser(link.value, { emailVerified: true });
+        return ctx.json({ ok: true });
+      },
+    ),
+  },
+} satisfies BetterAuthPlugin;
+
 function createAuth(db: Db, secret: string) {
   return betterAuth({
     secret,
     // O primeiro endereço da lista é o do site
     baseURL: process.env.ALLOWED_ORIGINS?.split(",")[0]?.trim() || "http://localhost:5173",
     database: prismaAdapter(db, { provider: "postgresql", transaction: true }),
-    emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      // Quem descobriu a senha antiga perde o acesso, em todos os navegadores
+      revokeSessionsOnPasswordReset: true,
+      onPasswordReset: async ({ user }) => {
+        await db.$transaction([
+          // Os outros links que a pessoa pediu deixam de valer
+          db.verification.deleteMany({ where: { value: user.id } }),
+          // Quem abriu o link provou que o e-mail é seu
+          db.user.update({ where: { id: user.id }, data: { emailVerified: true } }),
+          db.message.create({ data: { kind: "password_changed", userId: user.id } }),
+        ]);
+      },
+    },
+    // No banco fica só o hash de cada código: quem ler a tabela não consegue usar os links
+    verification: { storeIdentifier: "hashed" },
     // Sem cache no cookie: apagar a sessão no banco desconecta a pessoa na hora
     session: { expiresIn: 7 * DAY_S, updateAge: DAY_S },
     // Depois da senha certa, pede o código do celular. 5 tentativas por entrada, e 10 erros seguidos
     // travam o código da conta por 15 minutos
-    plugins: [twoFactor({ issuer: "Trilha Celeste" }), demoSignIn],
+    plugins: [twoFactor({ issuer: "Trilha Celeste" }), demoSignIn, emailLinks],
     user: {
       additionalFields: {
         // input: false → ninguém escolhe o próprio papel nem reativa o próprio acesso

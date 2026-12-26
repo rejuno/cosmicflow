@@ -7,7 +7,11 @@ import { nightList, nightsQuery, tourList, tourSchema } from "./schemas/catalog.
 import {
   codeBody,
   demoBody,
+  emailBody,
+  emailRequest,
+  linkBody,
   me,
+  newPasswordBody,
   passwordBody,
   removeTwoFactorBody,
   signInBody,
@@ -170,6 +174,63 @@ export const openapi = {
           400: error("O papel não existe"),
           403: error("O acesso desta pessoa foi retirado dentro da cópia"),
           429: error("Muitas demonstrações do mesmo endereço, ou abertas ao mesmo tempo"),
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/forgot-password": {
+      post: {
+        operationId: "forgotPassword",
+        summary: "Pede por e-mail o link de criar outra senha",
+        description: "A resposta é a mesma com ou sem conta, para não revelar quem é cliente.",
+        requestBody: body(emailBody),
+        responses: {
+          202: ok("Pedido recebido", emailRequest),
+          400: error("O e-mail não tem o formato certo"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/reset-password": {
+      post: {
+        operationId: "resetPassword",
+        summary: "Troca a senha, com o código do link",
+        description:
+          "O código vale 1 hora e uma vez só. Trocar a senha desconecta todos os navegadores, e a pessoa entra de novo.",
+        requestBody: body(newPasswordBody),
+        responses: {
+          204: { description: "Senha trocada" },
+          400: error("A senha é fraca, ou o link já foi usado ou passou do prazo"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/auth/confirm-email": {
+      post: {
+        operationId: "confirmEmail",
+        summary: "Confirma o e-mail, com o código do link",
+        description: "O código vale 24 horas e uma vez só.",
+        requestBody: body(linkBody),
+        responses: {
+          204: { description: "E-mail confirmado" },
+          400: error("O link já foi usado ou passou do prazo"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/me/confirmation": {
+      post: {
+        operationId: "askEmailConfirmation",
+        summary: "Pede outro link de confirmação do e-mail",
+        ...NEEDS_LOGIN,
+        responses: {
+          202: ok("Pedido recebido", emailRequest),
+          ...NO_LOGIN,
+          409: error("O e-mail já está confirmado"),
+          ...TOO_MANY,
           ...INTERNAL,
         },
       },

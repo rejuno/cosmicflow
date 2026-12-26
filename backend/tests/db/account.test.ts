@@ -65,6 +65,7 @@ describe("criar conta", () => {
       role: "customer",
       twoFactor: false,
       demoUntil: null,
+      emailConfirmed: false,
     });
     const me = await send("get", "/v1/me", cookiesOf(res));
     expect(me.body.user.email).toBe("ana@exemplo.com");

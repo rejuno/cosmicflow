@@ -15,9 +15,34 @@ export function nextAttempt(attempts: number, now: Date): Date | null {
   return wait === undefined ? null : new Date(now.getTime() + wait);
 }
 
-// A confirmação pode atrasar, e a pessoa cancelar antes. Avisar que está confirmada seria mentira
-export const stillMakesSense = (kind: MessageKind, status: BookingStatus) =>
-  (kind === "booking_cancelled") === (status === "cancelled");
+interface Situation {
+  kind: MessageKind;
+  createdAt: Date;
+  user: { active: boolean; emailVerified: boolean };
+  booking: { status: BookingStatus } | null;
+}
+
+// Entre o pedido e o envio, algo pode ter mudado. Avisar que uma reserva cancelada
+// está confirmada seria mentira
+export function stillMakesSense(message: Situation, now: Date): boolean {
+  const { kind, createdAt, user, booking } = message;
+  switch (kind) {
+    case "booking_confirmed":
+      return booking !== null && booking.status !== "cancelled";
+    case "booking_cancelled":
+      return booking?.status === "cancelled";
+    case "password_reset":
+      // Depois de uma hora, um link que a pessoa já esqueceu só assusta
+      return user.active && now.getTime() - createdAt.getTime() < HOUR;
+    case "password_changed":
+      return true;
+    case "email_confirmation":
+      return user.active && !user.emailVerified;
+  }
+}
+
+export type BookingKind = "booking_confirmed" | "booking_cancelled";
+export type AccountKind = Exclude<MessageKind, BookingKind>;
 
 export interface BookingFacts {
   bookingId: string;
@@ -38,15 +63,17 @@ const PRICE = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL
 
 const when = (instant: Date) => `${DAY.format(instant)}, às ${TIME.format(instant)}`;
 
+const greet = (name: string) => `Olá, ${name.split(" ")[0]}!`;
+
 export function bookingEmail(
-  kind: MessageKind,
+  kind: BookingKind,
   facts: BookingFacts,
   siteUrl: string,
   now: Date,
 ): { subject: string; text: string } {
   const { bookingId, tourName, startsAt, people } = facts;
   const code = bookingId.slice(0, 8).toUpperCase(); // o mesmo código que aparece no site
-  const hello = `Olá, ${facts.customerName.split(" ")[0]}!`;
+  const hello = greet(facts.customerName);
   const trip = `${siteUrl}/trilha-celeste/conta/viagem?reserva=${bookingId}`;
 
   if (kind === "booking_cancelled") {
@@ -83,4 +110,41 @@ export function bookingEmail(
       "Trilha Celeste",
     ].join("\n\n"),
   };
+}
+
+// O código vai depois do "#": essa parte o navegador não manda para servidor nenhum,
+// então ela não aparece em registros de acesso
+export function accountEmail(
+  kind: AccountKind,
+  name: string,
+  siteUrl: string,
+  code = "",
+): { subject: string; text: string } {
+  const page = `${siteUrl}/trilha-celeste`;
+  const write = (subject: string, ...parts: string[]) => ({
+    subject,
+    text: [greet(name), ...parts, "Trilha Celeste"].join("\n\n"),
+  });
+  switch (kind) {
+    case "password_reset":
+      return write(
+        "Crie outra senha",
+        `Abra este link para criar outra senha: ${page}/nova-senha#codigo=${code}`,
+        "Ele vale por 1 hora e só pode ser usado uma vez.",
+        "Não foi você? Pode ignorar este e-mail: a sua senha continua a mesma.",
+      );
+    case "password_changed":
+      return write(
+        "Sua senha foi trocada",
+        "A senha da sua conta acabou de ser trocada, e todos os navegadores foram desconectados.",
+        `Não foi você? Crie outra agora: ${page}/esqueci-a-senha`,
+      );
+    case "email_confirmation":
+      return write(
+        "Confirme o seu e-mail",
+        `Abra este link para confirmar que este e-mail é seu: ${page}/confirmar-email#codigo=${code}`,
+        "Ele vale por 24 horas.",
+        "Não criou uma conta na Trilha Celeste? Pode ignorar este e-mail.",
+      );
+  }
 }

@@ -23,6 +23,10 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `POST /v1/auth/sign-in` | Entra. Na conta com o código do celular, responde `{ "needsCode": true }` e ainda não entra. |
 | `POST /v1/auth/two-factor/verify` | Termina de entrar, com o código do celular ou um código reserva |
 | `POST /v1/auth/demo` | Entra na demonstração, sem cadastro. Envie `{ "role": "customer" }`, `guide` ou `owner`. |
+| `POST /v1/auth/forgot-password` | Pede por e-mail o link de criar outra senha. Responde `{ "canSend": false }` se o site não envia e-mails. |
+| `POST /v1/auth/reset-password` | Troca a senha, com o código do link. Não entra na conta. |
+| `POST /v1/auth/confirm-email` | Confirma o e-mail, com o código do link |
+| `POST /v1/me/confirmation` | Pede outro link de confirmação |
 | `POST /v1/auth/sign-out` | Sai |
 | `POST /v1/auth/two-factor/setup` | O QR Code e os códigos reserva. Esta e as duas seguintes são só para a dona. |
 | `POST /v1/auth/two-factor/activate` | Ativa, com o primeiro código |

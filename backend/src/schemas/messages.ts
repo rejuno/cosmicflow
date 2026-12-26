@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { MessageKind } from "../generated/prisma/enums.ts";
 
 export const messageSchema = z.object({
   id: z.uuid(),
-  kind: z.enum(MessageKind),
+  kind: z.enum(["booking_confirmed", "booking_cancelled"]),
   status: z
     .enum(["pending", "sent", "simulated", "failed"])
     .describe("Esperando, enviada, só mostrada aqui, ou não foi possível enviar"),

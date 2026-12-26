@@ -54,6 +54,19 @@ export async function signIn(data: { email: string; password: string }): Promise
   return ((await response.json()) as { user?: Person }).user ?? null;
 }
 
+// Pede um link por e-mail. false: este site ainda não envia e-mails
+const askLink = async (path: string, data?: object) =>
+  ((await (await send(path, data)).json()) as { canSend: boolean }).canSend;
+
+export const askNewPassword = (email: string) => askLink("/v1/auth/forgot-password", { email });
+export const askConfirmation = () => askLink("/v1/me/confirmation");
+
+// O código vem do link que chegou no e-mail
+export const resetPassword = async (data: { code: string; password: string }) =>
+  void (await send("/v1/auth/reset-password", data));
+export const confirmEmail = async (code: string) =>
+  void (await send("/v1/auth/confirm-email", { code }));
+
 // Uma cópia particular dos dados de exemplo. Pedir de novo com outro papel continua na mesma
 export const enterDemo = async (role: Person["role"]) =>
   readPerson(await send("/v1/auth/demo", { role }));

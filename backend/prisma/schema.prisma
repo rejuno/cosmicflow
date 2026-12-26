@@ -50,6 +50,10 @@ enum CancelReason {
 enum MessageKind {
   booking_confirmed
   booking_cancelled
+  /// Os três da conta. Os links secretos nascem na hora do envio e nunca ficam nesta tabela
+  password_reset
+  password_changed
+  email_confirmation
 
   @@map("message_kind")
 }
@@ -109,7 +113,7 @@ model User {
   notifyByWhatsapp      Boolean   @default(false) @map("notify_by_whatsapp")
   termsAcceptedAt       DateTime? @map("terms_accepted_at") @db.Timestamptz(3)
 
-  // O Better Auth exige estes dois. A confirmação do e-mail entra na melhoria 21
+  // O Better Auth exige estes dois. emailVerified vira true quando a pessoa abre o link que chegou no e-mail
   emailVerified Boolean @default(false) @map("email_verified")
   image         String?
 
@@ -327,7 +331,8 @@ model Message {
   id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   kind          MessageKind
   userId        String        @map("user_id") @db.Uuid
-  bookingId     String        @map("booking_id") @db.Uuid
+  /// Só nas mensagens de reserva
+  bookingId     String?       @map("booking_id") @db.Uuid
   status        MessageStatus @default(pending)
   attempts      Int           @default(0)
   /// Quando tentar de novo. Durante uma tentativa, é até quando ela está reservada
@@ -340,7 +345,7 @@ model Message {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [workspaceId, userId], references: [workspaceId, id], onDelete: Cascade)
-  booking   Booking   @relation(fields: [workspaceId, bookingId], references: [workspaceId, id], onDelete: Cascade)
+  booking   Booking?  @relation(fields: [workspaceId, bookingId], references: [workspaceId, id], onDelete: Cascade)
 
   // Uma reserva é confirmada uma vez e cancelada uma vez
   @@unique([bookingId, kind])

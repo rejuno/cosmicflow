@@ -154,6 +154,16 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o cliente abre as mensagens, **então** ele vê só as dele. A equipe não tem esta tela.
 - **Dado** que uma mensagem perdeu o sentido e não foi enviada, **então** ela não aparece.
 
+## 19. Esqueci minha senha e confirmar o e-mail
+- **Dado** um e-mail com ou sem conta, **quando** alguém pede o link, **então** a resposta é a mesma.
+- **Dado** que a pessoa abre o link em até 1 hora, **quando** cria outra senha, **então** a antiga para de valer, todos os navegadores saem da conta e um e-mail avisa a troca.
+- **Dado** que o link já foi usado ou passou do prazo, **então** ele é recusado.
+- **Dado** que a pessoa pediu dois links e usou um, **então** o outro também para de valer.
+- **Dado** que a dona trocou a senha, **quando** ela entra, **então** o código do celular continua obrigatório.
+- **Dado** que alguém pediu 5 links para o mesmo e-mail em uma hora, **então** o sexto pedido espera.
+- **Dado** que a pessoa ainda não confirmou o e-mail, **então** ela pode reservar, e a tela Conta oferece outro link.
+- **Dado** que o site não tem serviço de e-mail, **quando** alguém pede um link, **então** a tela diz isso.
+
 ## O que ainda não está na demonstração
 
 Dois casos da regra 5 foram descobertos ao escrever este documento e entram na versão com banco de dados:

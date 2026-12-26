@@ -5,7 +5,7 @@
 import type { MessageStatus } from "../generated/prisma/enums.ts";
 import type { Db } from "./db.ts";
 import { FIVE_MINUTES } from "./time.ts";
-import { workspaceDb } from "./workspaces.ts";
+import { MAIN_WORKSPACE, workspaceDb } from "./workspaces.ts";
 
 const BATCH = 10;
 
@@ -34,7 +34,7 @@ const MESSAGE = {
   workspaceId: true,
   createdAt: true,
   finishedAt: true,
-  user: { select: { name: true, email: true } },
+  user: { select: { id: true, name: true, email: true, active: true, emailVerified: true } },
   booking: {
     select: {
       id: true,
@@ -56,6 +56,14 @@ const MESSAGE = {
 export const readMessage = (db: Db, id: string) =>
   db.message.findUnique({ where: { id }, select: MESSAGE });
 export type MessageRow = NonNullable<Awaited<ReturnType<typeof readMessage>>>;
+
+// O e-mail existe ou não, é sempre uma consulta só: o tempo da resposta não conta quem é cliente
+export async function askPasswordReset(db: Db, email: string): Promise<void> {
+  await db.$executeRaw`
+    INSERT INTO messages (kind, user_id, workspace_id)
+    SELECT 'password_reset', id, workspace_id FROM users
+    WHERE email = ${email} AND active AND workspace_id = ${MAIN_WORKSPACE}::uuid`;
+}
 
 // updateMany não reclama se a cópia de demonstração se apagou no meio do caminho
 export async function finishMessage(
@@ -80,10 +88,11 @@ export async function nextDelivery(db: Db): Promise<Date | null> {
   return next?.nextAttemptAt ?? null;
 }
 
-// As de uma pessoa só, da mais nova para a mais antiga
+// As de reserva de uma pessoa, da mais nova para a mais antiga. As da conta ficam de fora: quem
+// achasse um computador aberto não pode ler ali um link de trocar a senha
 export const findMessages = (workspaceId: string, userId: string) =>
   workspaceDb(workspaceId).message.findMany({
-    where: { userId },
+    where: { userId, bookingId: { not: null } },
     orderBy: { createdAt: "desc" },
     take: 50,
     select: MESSAGE,

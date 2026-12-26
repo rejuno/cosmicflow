@@ -54,6 +54,9 @@ describe("Rotas", () => {
         children: [
           { path: "trilha-celeste/entrar", file: "pages/SignIn/index.tsx" },
           { path: "trilha-celeste/criar-conta", file: "pages/SignUp/index.tsx" },
+          { path: "trilha-celeste/esqueci-a-senha", file: "pages/ForgotPassword/index.tsx" },
+          { path: "trilha-celeste/nova-senha", file: "pages/NewPassword/index.tsx" },
+          { path: "trilha-celeste/confirmar-email", file: "pages/ConfirmEmail/index.tsx" },
         ],
       },
     ]);

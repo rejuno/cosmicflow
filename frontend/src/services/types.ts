@@ -137,6 +137,7 @@ export type Person = {
   name: string;
   email: string;
   role: "customer" | "guide" | "owner";
+  emailConfirmed: boolean; // a pessoa abriu o link que chegou no e-mail
   twoFactor: boolean; // o código do celular está ativo
   demoUntil: string | null; // quando a demonstração se apaga; null em uma conta de verdade
 };

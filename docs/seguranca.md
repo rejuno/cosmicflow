@@ -30,6 +30,9 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Um visitante da demonstração ver ou mudar a cópia de outro | O filtro fica em um lugar só, o banco recusa misturar cópias, e testes tentam atravessar ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)) | ✅ Existe |
 | Alguém inventar que o céu está ruim para cancelar fora do prazo | O pedido não leva motivo: o servidor busca a previsão, calcula a nota e confere o prazo no relógio dele | ✅ Existe |
 | Um cliente ver, cancelar ou mudar a reserva de outro | A consulta sempre pede o cliente junto com o id, e a resposta é a mesma de uma reserva que não existe. Há teste | ✅ Existe |
+| Alguém trocar a senha de outra pessoa | O link chega só no e-mail dela, vale 1 hora e uma vez. No banco fica só o hash dele ([decisão 0015](decisoes/0015-links-por-e-mail.md)). Há testes | ✅ Existe |
+| Descobrir quem é cliente por "Esqueci minha senha" | A resposta e a consulta são as mesmas com ou sem conta. Há teste | ✅ Existe |
+| Encher a caixa de e-mail de alguém | 5 pedidos por hora para cada endereço. Há teste | ✅ Existe |
 | Um e-mail de verdade sair da demonstração | O carteiro marca as mensagens das cópias como simuladas, sem enviar. Há teste | ✅ Existe |
 | O endereço de alguém parar no log de um e-mail que falhou | O log mostra só o número da mensagem. Há teste | ✅ Existe |
 | Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança | Planejado |
