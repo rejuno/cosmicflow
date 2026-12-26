@@ -61,6 +61,8 @@ Login ([decisão 0010](docs/decisoes/0010-login.md)): as rotas prontas do Better
 
 Ponta a ponta ([decisão 0016](docs/decisoes/0016-testes-de-ponta-a-ponta.md)): `npm run test:e2e`, em `frontend`, liga o servidor (3100) e o site pronto (4273) com o banco `trilha_e2e`. Outro banco: `E2E_DATABASE_URL`. Tela nova da Trilha Celeste entra em `e2e/accessibility.test.ts` ou no caminho da reserva, com `checkScreen`. Importe `test` de `e2e/visitor.ts`, nunca direto do Playwright. Serviço de fora novo precisa de resposta fixa em `e2e/fixedForecast.ts`.
 
+README: os prints ficam em `docs/imagens` e saem do projeto rodando no computador, com dados de exemplo. Mudou uma tela que aparece neles, tire outro.
+
 No frontend, as chamadas à API ficam em `src/services`, e os dados do servidor passam pelo TanStack Query.
 
 As páginas públicas são geradas na publicação ([decisão 0007](docs/decisoes/0007-paginas-geradas-na-publicacao.md)). Página nova entra em `src/routes.ts` e na lista `prerender` de `react-router.config.ts`. O que só existe no navegador (`localStorage`, `navigator`, data de hoje) não pode ser lido direto na primeira montagem: veja `useLanguage`. Não use `style={{ }}` em página pronta: a CSP recusa, e o build falha.

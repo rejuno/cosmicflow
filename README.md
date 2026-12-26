@@ -1,22 +1,89 @@
-# 🌌 CosmicDay
+# 🔭 Trilha Celeste
 
-Um painel sobre o céu: a imagem do dia da NASA, o mapa das estrelas do seu lugar, a fase da Lua e a astronauta do dia.
+Site e sistema de uma agência **fictícia** de passeios para ver estrelas. A pessoa vê a nota do céu de cada noite, reserva e acompanha a viagem.
 
-**[Abrir o CosmicDay](https://cosmicflow-eta.vercel.app)** · [Reportar um problema](https://www.linkedin.com/in/renatajnovais/)
+O projeto começou como o **CosmicDay**, um painel de astronomia, e está virando um produto completo: site, servidor e banco de dados.
 
-> O servidor usa um plano gratuito e pode demorar um pouco para responder na primeira visita.
+**[Testar a demonstração](https://trilha-celeste.vercel.app)** · [Abrir o CosmicDay](https://cosmicflow-eta.vercel.app) · [Falar comigo](https://www.linkedin.com/in/renatajnovais/)
 
-## 🌠 Próxima fase: Trilha Celeste
+## ✨ Antes e depois
 
-O CosmicDay está virando a **Trilha Celeste**, o site e o sistema de uma agência **fictícia** de passeios para ver estrelas.
+| Antes: CosmicDay, fevereiro de 2026 | Depois: Trilha Celeste, dezembro de 2026 |
+|---|---|
+| ![Painel do CosmicDay, com a imagem do dia, o calendário, a Lua e o mapa das estrelas](docs/imagens/antes-cosmicday.webp) | ![Início da Trilha Celeste: céu roxo sobre montanhas, com o título Acima das nuvens, o céu inteiro](docs/imagens/depois-trilha-celeste.webp) |
+| Um painel que mostra dados de astronomia | Um sistema com contas, reservas e regras de negócio |
 
-- **[Abrir a demonstração](https://trilha-celeste.vercel.app)**: entre como cliente, dona ou guia. A cópia é só sua, então mexa à vontade.
-- **[Como foi feito](https://trilha-celeste.vercel.app/#/bastidores)**: as decisões técnicas e as regras com testes.
-- **[Testar no seu computador](demo/README.md)**: sem instalar dependências.
+## 🌙 O problema
 
-Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com banco de dados está em construção.
+Um passeio para ver estrelas depende do céu, e o céu muda. Quem reserva não sabe se a noite vai estar aberta, e a agência só descobre o problema em cima da hora.
 
-### Para quem está avaliando
+A Trilha Celeste dá uma **nota de 0 a 10** para cada noite, com base nas nuvens e na Lua durante as horas escuras. Ela aparece a partir de 7 dias antes, na hora de escolher, e continua na área do cliente até o passeio.
+
+## 📸 As telas
+
+| Escolher pela nota do céu | Montar a reserva |
+|---|---|
+| ![Lista das próximas saídas, com data, nota do céu, fase da Lua, preço e vagas](docs/imagens/proximas-saidas.webp) | ![Página de um passeio, com a escolha do grupo e da noite, e o total](docs/imagens/escolher-a-noite.webp) |
+| **Acompanhar a viagem** | **Ler os e-mails da agência** |
+| ![Área do cliente, com a próxima viagem, a nota do céu, o calendário e o que falta preparar](docs/imagens/area-do-cliente.webp) | ![Tela Mensagens, com o e-mail de confirmação da reserva](docs/imagens/mensagens.webp) |
+
+**No celular**
+
+<p>
+  <img src="docs/imagens/celular-escolher-a-noite.webp" width="30%" alt="Escolha da noite no celular">
+  <img src="docs/imagens/celular-comprovante.webp" width="30%" alt="Comprovante da reserva no celular, com o código">
+  <img src="docs/imagens/celular-viagem.webp" width="30%" alt="Página da viagem no celular">
+</p>
+
+Os nomes, as reservas e as notas destas telas são de exemplo.
+
+## 🧭 O que já funciona
+
+| Parte | Situação |
+|---|---|
+| Site: início, passeios e reserva | ✅ Pronto, com servidor e banco |
+| Conta: cadastro, entrada, troca de senha e código do celular | ✅ Pronto |
+| Área do cliente: viagens, previsão, cancelamento e mensagens | ✅ Pronta |
+| E-mails | ✅ Chegam a uma caixa de teste, no computador. No site no ar, o envio ainda não está ligado |
+| Área da dona e área do guia | 🚧 Em construção. As telas já podem ser vistas na demonstração |
+
+A [demonstração](https://trilha-celeste.vercel.app) mostra **todas** as telas planejadas, mas roda só no navegador, com dados de exemplo. Entre como cliente, dona ou guia: a cópia é só sua. A versão com servidor e banco é a deste repositório, e dá para [rodar no seu computador](#1-instale).
+
+## 🏗️ Como as partes conversam
+
+```mermaid
+flowchart LR
+  pessoa(["Pessoa<br>no navegador"])
+  site["Site<br>React, na Vercel"]
+  api["Servidor<br>Node.js e Express, no Render"]
+  banco[("Banco<br>PostgreSQL, no Neon")]
+  previsao["Previsão de nuvens<br>MET Norway"]
+  ceu["Dados do céu<br>NASA, Wikidata, AstronomyAPI"]
+  email["Caixa de e-mails de teste<br>Mailpit, só no computador"]
+
+  pessoa --> site
+  site -->|"pedidos"| api
+  api -->|"contas, noites e reservas"| banco
+  api -->|"nota do céu"| previsao
+  api -->|"CosmicDay"| ceu
+  api -.->|"depois da resposta"| email
+```
+
+- **O navegador nunca usa uma chave.** Só o servidor fala com os serviços que pedem uma.
+- **As regras ficam no servidor.** A tela orienta, o servidor decide, e o banco recusa o impossível.
+- **Um serviço de fora pode falhar.** Sem a previsão, a reserva continua funcionando, só que sem a nota.
+- **O e-mail não atrasa a reserva.** Ele é gravado junto com ela e enviado depois.
+
+Dentro do servidor, cada pedido passa por camadas:
+
+```mermaid
+flowchart LR
+  rota["routes<br>recebe e valida"] --> servico["services<br>junta as partes"]
+  servico --> dominio["domain<br>regras puras"]
+  servico --> lib["lib<br>banco e serviços de fora"]
+```
+
+## 🔎 Para quem está avaliando
 
 | O que procurar | Como foi feito | Onde ver |
 |---|---|---|
@@ -36,33 +103,31 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
 | [A API](docs/api.md) | Como pedir os passeios, as noites, as reservas e a nota do céu |
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
-| [Decisão: uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
-| [Decisão: TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
-| [Decisão: a nota do céu](docs/decisoes/0003-nota-do-ceu.md) | Como a nota é calculada e o que fica de fora |
-| [Decisão: PostgreSQL com Prisma](docs/decisoes/0004-postgresql-com-prisma.md) | Por que as regras importantes ficam também no banco |
-| [Decisão: banco no Neon](docs/decisoes/0005-banco-no-neon.md) | Onde o banco fica na internet e como ele é atualizado |
-| [Decisão: a previsão é um extra](docs/decisoes/0006-previsao-e-um-extra.md) | Por que a lista de noites funciona mesmo sem a previsão |
-| [Decisão: páginas geradas na publicação](docs/decisoes/0007-paginas-geradas-na-publicacao.md) | Por que o site público chega pronto, sem esperar o JavaScript |
-| [Decisão: cenas 3D e fotos](docs/decisoes/0008-cenas-3d-e-fotos.md) | Como o 3D entra sem travar a página, e de onde vêm as fotos |
-| [Decisão: noites que se renovam](docs/decisoes/0009-noites-que-se-renovam.md) | Como a agenda de exemplo nunca fica vazia |
-| [Decisão: login](docs/decisoes/0010-login.md) | Por que usar o Better Auth, e só com as nossas rotas |
-| [Decisão: código do celular](docs/decisoes/0011-codigo-do-celular.md) | Por que a senha da dona não basta |
-| [Decisão: cópia particular](docs/decisoes/0012-demonstracao-com-copia-particular.md) | Como cada visitante da demonstração tem os próprios dados |
-| [Decisão: a última vaga](docs/decisoes/0013-a-ultima-vaga.md) | O que acontece quando duas pessoas reservam ao mesmo tempo |
-| [Decisão: caixa de saída](docs/decisoes/0014-caixa-de-saida.md) | Por que um e-mail que falha não atrapalha a reserva |
-| [Decisão: links por e-mail](docs/decisoes/0015-links-por-e-mail.md) | Como trocar a senha sem guardar o link secreto |
-| [Decisão: testes de ponta a ponta](docs/decisoes/0016-testes-de-ponta-a-ponta.md) | Como um robô confere a reserva inteira a cada mudança |
-| [Decisão: número de cada pedido](docs/decisoes/0017-numero-de-cada-pedido.md) | Como achar, no registro, o erro que alguém viu na tela |
 
-## 🚀 O que o CosmicDay faz
+<details>
+<summary><b>As 17 decisões técnicas</b>, com o problema, as opções e o que se perde</summary>
 
-- **Imagem do dia:** a imagem astronômica do dia da NASA, com a explicação.
-- **Calendário:** a imagem de uma data especial, desde 1995.
-- **Céu local:** o mapa das estrelas do lugar onde você está, se você permitir o acesso à localização.
-- **Lua:** a fase e a parte iluminada, calculadas pelo próprio servidor.
-- **Astronauta do dia:** uma mulher astronauta diferente a cada dia, a mesma para todos os visitantes.
-- **Quatro idiomas:** a explicação da imagem aparece em português, inglês, espanhol ou japonês, conforme o navegador.
-- **Nota do céu:** a API dá uma nota de 0 a 10 para cada noite, com base nas nuvens e na Lua. Será usada na Trilha Celeste.
+| Decisão | O que explica |
+|---|---|
+| [Uma agência só](docs/decisoes/0001-uma-agencia-so.md) | Por que o sistema não atende várias agências |
+| [TypeScript direto no Node](docs/decisoes/0002-typescript-direto-no-node.md) | Por que o backend não tem etapa de build |
+| [A nota do céu](docs/decisoes/0003-nota-do-ceu.md) | Como a nota é calculada e o que fica de fora |
+| [PostgreSQL com Prisma](docs/decisoes/0004-postgresql-com-prisma.md) | Por que as regras importantes ficam também no banco |
+| [Banco no Neon](docs/decisoes/0005-banco-no-neon.md) | Onde o banco fica na internet e como ele é atualizado |
+| [A previsão é um extra](docs/decisoes/0006-previsao-e-um-extra.md) | Por que a lista de noites funciona mesmo sem a previsão |
+| [Páginas geradas na publicação](docs/decisoes/0007-paginas-geradas-na-publicacao.md) | Por que o site público chega pronto, sem esperar o JavaScript |
+| [Cenas 3D e fotos](docs/decisoes/0008-cenas-3d-e-fotos.md) | Como o 3D entra sem travar a página, e de onde vêm as fotos |
+| [Noites que se renovam](docs/decisoes/0009-noites-que-se-renovam.md) | Como a agenda de exemplo nunca fica vazia |
+| [Login](docs/decisoes/0010-login.md) | Por que usar o Better Auth, e só com as nossas rotas |
+| [Código do celular](docs/decisoes/0011-codigo-do-celular.md) | Por que a senha da dona não basta |
+| [Cópia particular](docs/decisoes/0012-demonstracao-com-copia-particular.md) | Como cada visitante da demonstração tem os próprios dados |
+| [A última vaga](docs/decisoes/0013-a-ultima-vaga.md) | O que acontece quando duas pessoas reservam ao mesmo tempo |
+| [Caixa de saída](docs/decisoes/0014-caixa-de-saida.md) | Por que um e-mail que falha não atrapalha a reserva |
+| [Links por e-mail](docs/decisoes/0015-links-por-e-mail.md) | Como trocar a senha sem guardar o link secreto |
+| [Testes de ponta a ponta](docs/decisoes/0016-testes-de-ponta-a-ponta.md) | Como um robô confere a reserva inteira a cada mudança |
+| [Número de cada pedido](docs/decisoes/0017-numero-de-cada-pedido.md) | Como achar, no registro, o erro que alguém viu na tela |
+
+</details>
 
 ## 🛠️ Tecnologias
 
@@ -84,14 +149,6 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Wikidata](https://www.wikidata.org) | Astronautas | Não |
 | Google Apps Script | Tradução dos textos | Sim |
 | [SunCalc](https://github.com/mourner/suncalc) | Lua e horário da noite, calculados no servidor | Não |
-
-### Como o código se organiza
-
-```text
-navegador → frontend → backend → serviços de fora
-```
-
-O navegador nunca fala direto com um serviço que usa chave. O backend faz isso, valida cada pedido e guarda respostas em cache. Se um serviço falha, o site tenta uma alternativa ou mostra um aviso.
 
 ## ⚙️ Rodar no seu computador
 
@@ -197,9 +254,19 @@ Comece por `npm run check`. Se não resolver:
 | `Virtual Machine Platform` ou erro de virtualização, no Windows | Em **Ativar ou desativar recursos do Windows**, marque **Plataforma de Máquina Virtual** e reinicie. |
 | O site abre, mas os dados não carregam | Veja se o backend está rodando e se `frontend/.env` aponta para `http://localhost:3000`. |
 
-## 🎨 Visual
+## 🌌 O CosmicDay
 
-Tema claro e escuro, com as fontes Cinzel e Cormorant.
+O painel continua [no ar](https://cosmicflow-eta.vercel.app) enquanto a Trilha Celeste fica pronta. O servidor usa um plano gratuito e pode demorar um pouco na primeira visita.
+
+- **Imagem do dia:** a imagem astronômica do dia da NASA, com a explicação.
+- **Calendário:** a imagem de uma data especial, desde 1995.
+- **Céu local:** o mapa das estrelas do lugar onde você está, se você permitir o acesso à localização.
+- **Lua:** a fase e a parte iluminada, calculadas pelo próprio servidor.
+- **Astronauta do dia:** uma mulher astronauta diferente a cada dia, a mesma para todos os visitantes.
+- **Quatro idiomas:** a explicação da imagem aparece em português, inglês, espanhol ou japonês, conforme o navegador.
+- **Nota do céu:** a API dá uma nota de 0 a 10 para cada noite, com base nas nuvens e na Lua. É a mesma da Trilha Celeste.
+
+**Visual:** tema claro e escuro, com as fontes Cinzel e Cormorant.
 
 | Cor | Código |
 |---|---|
@@ -214,4 +281,4 @@ O projeto usa IA (Claude Code) como apoio. As instruções que ela segue estão 
 
 ## 📝 Licença
 
-O código está sob a [licença MIT](LICENSE): pode usar e mudar, mantendo o aviso de autoria. Ela não vale para as fotos, que têm licenças próprias, listadas nos [créditos da demonstração](https://trilha-celeste.vercel.app/#/bastidores#creditos).
+O código está sob a [licença MIT](LICENSE): pode usar e mudar, mantendo o aviso de autoria. Ela não vale para as fotos, que têm licenças próprias, listadas nos [créditos da demonstração](https://trilha-celeste.vercel.app/#/bastidores#creditos). Algumas aparecem nos prints.
