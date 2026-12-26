@@ -46,6 +46,28 @@ enum CancelReason {
   @@map("cancel_reason")
 }
 
+/// O que cada mensagem conta. O texto é montado na hora do envio (src/domain/messages.ts)
+enum MessageKind {
+  booking_confirmed
+  booking_cancelled
+
+  @@map("message_kind")
+}
+
+enum MessageStatus {
+  /// Esperando o carteiro
+  pending
+  sent
+  /// Não saiu de verdade: é da demonstração, ou não há serviço de e-mail ligado
+  simulated
+  /// Perdeu o sentido antes de sair, como a confirmação de uma reserva já cancelada
+  skipped
+  /// Todas as tentativas falharam
+  failed
+
+  @@map("message_status")
+}
+
 /// Uma cópia dos dados da agência. A principal é a de verdade e nunca vence.
 /// As outras são demonstrações: cada visitante tem a sua, e apagar a linha apaga tudo dela
 model Workspace {
@@ -58,6 +80,7 @@ model Workspace {
   nights    Night[]
   bookings  Booking[]
   travelers Traveler[]
+  messages  Message[]
 
   @@index([expiresAt])
   @@map("workspaces")
@@ -99,6 +122,7 @@ model User {
   accounts  Account[]
   twoFactor TwoFactor?
   bookings  Booking[]
+  messages  Message[]
 
   // Para as noites apontarem para alguém da mesma cópia
   @@unique([workspaceId, id])
@@ -269,6 +293,7 @@ model Booking {
   customer  User      @relation(fields: [workspaceId, customerId], references: [workspaceId, id], onDelete: NoAction)
 
   travelers Traveler[]
+  messages  Message[]
 
   @@unique([workspaceId, id])
   @@unique([customerId, idempotencyKey])
@@ -294,4 +319,33 @@ model Traveler {
   @@unique([bookingId, position])
   @@index([workspaceId])
   @@map("travelers")
+}
+
+/// A caixa de saída: gravada junto com a reserva, entregue depois pelo carteiro (decisão 0014).
+/// Guarda só para quem e sobre o quê: o nome, o e-mail e o texto não são copiados para cá
+model Message {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind          MessageKind
+  userId        String        @map("user_id") @db.Uuid
+  bookingId     String        @map("booking_id") @db.Uuid
+  status        MessageStatus @default(pending)
+  attempts      Int           @default(0)
+  /// Quando tentar de novo. Durante uma tentativa, é até quando ela está reservada
+  nextAttemptAt DateTime      @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Quando deixou de esperar, com qualquer resultado
+  finishedAt    DateTime?     @map("finished_at") @db.Timestamptz(3)
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId   String        @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [workspaceId, userId], references: [workspaceId, id], onDelete: Cascade)
+  booking   Booking   @relation(fields: [workspaceId, bookingId], references: [workspaceId, id], onDelete: Cascade)
+
+  // Uma reserva é confirmada uma vez e cancelada uma vez
+  @@unique([bookingId, kind])
+  // O carteiro só procura entre as que esperam, que são poucas
+  @@index([nextAttemptAt], where: raw("(status = 'pending'::message_status)"), map: "messages_waiting")
+  @@index([workspaceId, userId])
+  @@map("messages")
 }
