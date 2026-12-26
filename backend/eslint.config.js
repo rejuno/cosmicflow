@@ -15,6 +15,12 @@ export default defineConfig([
     },
   },
   {
+    // Tudo passa por lib/log.ts, que põe o número do pedido em cada linha
+    files: ["src/**"],
+    ignores: ["src/lib/log.ts"],
+    rules: { "no-console": "error" },
+  },
+  {
     // O filtro por cópia dos dados fica em um lugar só: quem esquece dele não passa no lint
     files: ["src/routes/**", "src/services/**", "src/lib/catalog.ts"],
     rules: {

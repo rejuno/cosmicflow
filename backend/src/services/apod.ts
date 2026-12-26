@@ -8,6 +8,7 @@ import { fetchApod, nasaDate, type Apod } from "../lib/nasa.ts";
 import { translate, SUPPORTED_LANGUAGES } from "../lib/translator.ts";
 import { setWithLimit, type CacheEntry } from "../lib/cache.ts";
 import { FIVE_MINUTES, FIFTEEN_MINUTES, ONE_HOUR } from "../lib/time.ts";
+import { log } from "../lib/log.ts";
 
 // APOD reserva, salvo no repositório: usado só se a NASA falhar e o servidor
 // ainda não tiver nenhum APOD bom na memória (ex.: o Render acabou de acordar)
@@ -23,11 +24,11 @@ async function getApod(date?: string): Promise<Apod | null> {
   const key = date ?? "today";
   const cached = apodCache.get(key);
   if (cached && Date.now() < cached.expiresAt) {
-    console.log(`APOD: cache HIT (${key})`);
+    log.info(`APOD: cache HIT (${key})`);
     return cached.data;
   }
 
-  console.log(`APOD: cache MISS (${key}), buscando na NASA`);
+  log.info(`APOD: cache MISS (${key}), buscando na NASA`);
   let json: Apod | null;
   let ttl: number;
 
@@ -40,7 +41,7 @@ async function getApod(date?: string): Promise<Apod | null> {
     json = await fetchApod(nasaDate(0));
     ttl = ONE_HOUR;
     if (!json) {
-      console.log("APOD: hoje falhou, usando ontem");
+      log.info("APOD: hoje falhou, usando ontem");
       json = await fetchApod(nasaDate(1));
       ttl = FIFTEEN_MINUTES;
     }
@@ -53,7 +54,7 @@ async function getApod(date?: string): Promise<Apod | null> {
     // Hoje: stale-if-error. Melhor o último APOD bom (mesmo vencido) do que nada;
     // se não houver nenhum, o reserva. Tenta a NASA de novo em 5 minutos.
     const stale = cached?.data ?? FALLBACK_APOD;
-    console.log(
+    log.info(
       cached
         ? "APOD: NASA falhou, servindo o último APOD bom"
         : "APOD: NASA falhou, usando o reserva",
@@ -90,11 +91,11 @@ export async function getApodInLanguage(
   const key = `${apod.date}:${lang}`;
   const cached = translationCache.get(key);
   if (cached) {
-    console.log(`Tradução: cache HIT (${key})`);
+    log.info(`Tradução: cache HIT (${key})`);
     return cached;
   }
 
-  console.log(`Tradução: cache MISS (${key})`);
+  log.info(`Tradução: cache MISS (${key})`);
   const [title, explanation] = await Promise.all([
     translate(apod.title, lang),
     translate(apod.explanation, lang),

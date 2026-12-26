@@ -2,6 +2,7 @@
  * A CAIXA DE RESERVA: quantas pessoas, qual noite e quanto dá.
  * Aqui a pessoa só escolhe. A confirmação é na página Reservar, e quem confere a vaga é o servidor.
  */
+import LoadError from "../../components/agency/LoadError";
 import { useState } from "react";
 import type { ReactNode, Ref } from "react";
 import Moon from "../../components/agency/Moon";
@@ -34,6 +35,7 @@ type Props = {
   people: number;
   maxPeople: number;
   status: "loading" | "error" | "ready";
+  error: Error | null;
   onRetry: () => void;
   onChoose: (choice: Choice) => void;
 };
@@ -196,7 +198,7 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
 }
 
 export default function Booking(props: Props) {
-  const { ref, price, status, onRetry } = props;
+  const { ref, price, status, error, onRetry } = props;
   return (
     <aside ref={ref} id="reservar" className="booking" aria-label="Reservar">
       <p>{price}</p>
@@ -213,10 +215,11 @@ export default function Booking(props: Props) {
       )}
       {status === "error" && (
         <div className="booking__empty" role="alert">
-          <p>Não conseguimos buscar as noites agora.</p>
-          <button type="button" className="btn" onClick={onRetry}>
-            Tentar de novo
-          </button>
+          <LoadError
+            message="Não conseguimos buscar as noites agora."
+            error={error}
+            onRetry={onRetry}
+          />
         </div>
       )}
     </aside>

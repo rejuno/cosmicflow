@@ -74,7 +74,9 @@ const BOOKING_ID = [
 const NEEDS_LOGIN = { security: [{ session: [] }] };
 const NO_LOGIN = { 401: error("Falta entrar na conta") };
 const TOO_MANY = { 429: error("Muitos pedidos: o limite é de 60 por minuto") };
-const INTERNAL = { 500: error("Erro interno no servidor") };
+const INTERNAL = {
+  500: error("Erro interno no servidor. Informe o número do cabeçalho X-Request-Id"),
+};
 
 export const openapi = {
   openapi: "3.1.0",

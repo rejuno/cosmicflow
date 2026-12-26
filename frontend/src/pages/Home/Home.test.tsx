@@ -88,11 +88,15 @@ describe("Início: nota do céu", () => {
   });
 
   it("se a leitura falha, avisa e deixa tentar de novo", async () => {
-    backend({ sky: () => new HttpResponse(null, { status: 503 }) });
+    backend({
+      sky: () =>
+        new HttpResponse(null, { status: 503, headers: { "X-Request-Id": "a1b2c3d4e5f6" } }),
+    });
     openHome();
 
     await userEvent.click(await scoreTab());
     const retry = await within(panel()).findByRole("button", { name: "Tentar de novo" });
+    expect(panel()).toHaveTextContent("Código do erro: a1b2c3d4e5f6");
     backend();
     await userEvent.click(retry);
     await waitFor(() => expect(panel()).toHaveTextContent("4,2de 10"));

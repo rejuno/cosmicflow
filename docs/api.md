@@ -84,6 +84,8 @@ Exemplo de uma noite em `/v1/nights?tour=observacao&pageSize=1`:
 
 ## Quando algo dá errado
 
+Toda resposta traz o cabeçalho `X-Request-Id`, com o número do pedido. Em um erro 500, informe esse número: com ele, achamos o que aconteceu ([decisão 0017](decisoes/0017-numero-de-cada-pedido.md)).
+
 ```json
 { "error": "Parâmetros inválidos", "details": { "page": "A página deve ser 1 ou mais" } }
 ```

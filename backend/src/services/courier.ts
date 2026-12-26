@@ -17,6 +17,7 @@ import {
 import { FIVE_MINUTES, ONE_HOUR } from "../lib/time.ts";
 import { MAIN_WORKSPACE } from "../lib/workspaces.ts";
 import { writeEmail } from "./messages.ts";
+import { log, outsideRequest } from "../lib/log.ts";
 
 export interface Email {
   /** Igual em todas as tentativas: o serviço de e-mail usa para não entregar duas vezes */
@@ -45,9 +46,7 @@ async function deliverOne(db: Db, id: string, send: SendEmail | null, now: Date)
   } catch (err) {
     const retryAt = nextAttempt(message.attempts, now);
     const then = retryAt ? "vamos tentar de novo" : "foi a última tentativa";
-    console.error(
-      `E-mail ${id}: tentativa ${message.attempts} falhou, ${then}: ${errorMessage(err)}`,
-    );
+    log.error(`E-mail ${id}: tentativa ${message.attempts} falhou, ${then}: ${errorMessage(err)}`);
     return retryAt ? postponeMessage(db, id, retryAt) : finishMessage(db, id, "failed", now);
   }
   await finishMessage(db, id, "sent", now);
@@ -83,7 +82,7 @@ async function work(send: SendEmail | null): Promise<void> {
       next = await deliverMessages(getDb(), send);
     } while (calledAgain);
   } catch (err) {
-    console.error(`O carteiro parou, e volta em 5 minutos: ${errorMessage(err)}`);
+    log.error(`O carteiro parou, e volta em 5 minutos: ${errorMessage(err)}`);
     next = new Date(Date.now() + FIVE_MINUTES);
   } finally {
     working = false;
@@ -96,9 +95,11 @@ async function work(send: SendEmail | null): Promise<void> {
 
 // Quem chama não espera: a resposta da reserva sai antes do e-mail
 export function wakeCourier(): void {
-  if (sender === undefined) return;
+  const send = sender;
+  if (send === undefined) return;
   if (working) calledAgain = true;
-  else void work(sender);
+  // O carteiro leva as mensagens de todos: o número de quem o acordou só confundiria
+  else outsideRequest(() => void work(send));
 }
 
 // Sem um serviço de e-mail, um link secreto não teria como chegar: quem pede precisa saber

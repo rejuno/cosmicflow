@@ -5,6 +5,7 @@
  * Termos de uso: https://api.met.no/doc/TermsOfService
  */
 import { errorMessage } from "./errors.ts";
+import { log } from "./log.ts";
 
 const FORECAST_API = "https://api.met.no/weatherapi/locationforecast/2.0/compact";
 const TIMEOUT_MS = 15000;
@@ -43,7 +44,7 @@ export async function fetchCloudCover(lat: number, lon: number): Promise<Forecas
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
-      console.error(`MET Norway respondeu ${response.status}`);
+      log.error(`MET Norway respondeu ${response.status}`);
       return null;
     }
 
@@ -57,7 +58,7 @@ export async function fetchCloudCover(lat: number, lon: number): Promise<Forecas
       expiresAt: Number.isNaN(expiresAt) ? null : expiresAt,
     };
   } catch (err) {
-    console.error(`Falha ao buscar a previsão no MET Norway: ${errorMessage(err)}`);
+    log.error(`Falha ao buscar a previsão no MET Norway: ${errorMessage(err)}`);
     return null;
   }
 }

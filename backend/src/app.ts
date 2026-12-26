@@ -22,10 +22,13 @@ import { neverStore, onlyFromOurSite } from "./middlewares/auth.ts";
 import { notFound, errorHandler } from "./middlewares/errors.ts";
 import { corsMiddleware } from "./middlewares/cors.ts";
 import { createApiLimiter } from "./middlewares/rateLimit.ts";
+import { requestNumber } from "./middlewares/requestNumber.ts";
 
 const app = express();
 // O Render fica atrás de um proxy: sem isto, todo visitante pareceria ter o mesmo IP
 app.set("trust proxy", 1);
+// Antes de todos: até um pedido recusado logo na entrada tem número
+app.use(requestNumber);
 // Cabeçalhos de segurança em toda resposta (e esconde o "X-Powered-By: Express")
 app.use(helmet());
 // Só o nosso site (e os previews) lê as respostas no navegador

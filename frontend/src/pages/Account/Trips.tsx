@@ -64,7 +64,7 @@ function TripRow({ booking }: { booking: Booking }) {
 
 export default function Trips() {
   const { me } = useAccount();
-  const { data: bookings, isError, isFetching, refetch } = useBookingsQuery(me);
+  const { data: bookings, error, isError, isFetching, refetch } = useBookingsQuery(me);
   const [list, setList] = useState<"next" | "previous">("next");
   if (me.role !== "customer") return <Navigate to={LINKS.account} replace />;
 
@@ -78,7 +78,7 @@ export default function Trips() {
           <p>Próximas noites e tudo o que você já viveu com a gente.</p>
         </header>
         {!bookings ? (
-          <BookingsState failed={isError && !isFetching} onRetry={refetch} />
+          <BookingsState failed={isError && !isFetching} error={error} onRetry={refetch} />
         ) : (
           <>
             <Tabs

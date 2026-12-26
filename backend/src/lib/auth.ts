@@ -10,6 +10,7 @@ import { generateRandomString } from "better-auth/crypto";
 import { twoFactor } from "better-auth/plugins";
 import { z } from "zod";
 import { getDb, type Db } from "./db.ts";
+import { log } from "./log.ts";
 
 const DAY_S = 24 * 60 * 60;
 const MIN_SECRET_LENGTH = 32;
@@ -158,7 +159,7 @@ function createAuth(db: Db, secret: string) {
       level: "error",
       log: (_level, message, ...details: unknown[]) => {
         const codes = details.map((d) => (d as { code?: unknown } | null)?.code).filter(Boolean);
-        console.error("Login:", message, ...codes);
+        log.error("Login:", message, ...codes);
       },
     },
   });

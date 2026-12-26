@@ -2,6 +2,7 @@
  * A NOTA DO CÉU de hoje, na lateral da tela, e o painel com as próximas noites.
  * O servidor grátis dorme e pode levar 1 minuto para acordar: o painel explica a espera.
  */
+import { ErrorCode } from "../../components/agency/LoadError";
 import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "../../components/agency/Logo";
 import Moon from "../../components/agency/Moon";
@@ -97,7 +98,7 @@ function SkyPanel({ today }: { today: SkyScore }) {
 
 export default function SkyScoreTab() {
   const [open, setOpen] = useState(false);
-  const { data, isError, isFetching, refetch } = useSkyScoreQuery(SAO_JORGE);
+  const { data, error, isError, isFetching, refetch } = useSkyScoreQuery(SAO_JORGE);
   const panel = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -160,6 +161,7 @@ export default function SkyScoreTab() {
               {isError && !isFetching ? (
                 <>
                   <p className="sky__phrase">Não conseguimos ler o céu agora.</p>
+                  <ErrorCode error={error} />
                   <button
                     type="button"
                     className="btn justify-self-start"

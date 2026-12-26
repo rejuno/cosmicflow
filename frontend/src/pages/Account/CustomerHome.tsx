@@ -77,7 +77,7 @@ function TripPicker({ list, selected, empty, onSelect }: PickerProps) {
 }
 
 export default function CustomerHome({ me }: { me: Person }) {
-  const { data: bookings, isError, isFetching, refetch } = useBookingsQuery(me);
+  const { data: bookings, error, isError, isFetching, refetch } = useBookingsQuery(me);
   const { data: nights = [] } = useNextNightsQuery();
   const [list, setList] = useState<"next" | "previous">("next");
   const [picked, setPicked] = useState<string>();
@@ -142,7 +142,7 @@ export default function CustomerHome({ me }: { me: Person }) {
           </SiteLink>
         </header>
         {!bookings ? (
-          <BookingsState failed={isError && !isFetching} onRetry={refetch} />
+          <BookingsState failed={isError && !isFetching} error={error} onRetry={refetch} />
         ) : (
           <>
             {upcoming && detail && (

@@ -106,6 +106,7 @@ function Details({ tour }: { tour: TourContent }) {
                   ? "error"
                   : "loading"
             }
+            error={nightsQuery.error}
             onRetry={() => {
               nightsQuery.refetch();
               if (tours.isError) tours.refetch();

@@ -52,6 +52,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: caixa de saída](docs/decisoes/0014-caixa-de-saida.md) | Por que um e-mail que falha não atrapalha a reserva |
 | [Decisão: links por e-mail](docs/decisoes/0015-links-por-e-mail.md) | Como trocar a senha sem guardar o link secreto |
 | [Decisão: testes de ponta a ponta](docs/decisoes/0016-testes-de-ponta-a-ponta.md) | Como um robô confere a reserva inteira a cada mudança |
+| [Decisão: número de cada pedido](docs/decisoes/0017-numero-de-cada-pedido.md) | Como achar, no registro, o erro que alguém viu na tela |
 
 ## 🚀 O que o CosmicDay faz
 

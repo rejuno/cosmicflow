@@ -3,6 +3,7 @@
  * O servidor grátis dorme e pode levar 1 minuto para acordar: enquanto isso, a lista guarda o lugar
  * das linhas e explica a espera.
  */
+import LoadError from "../../components/agency/LoadError";
 import { useRef } from "react";
 import type { Dispatch, Ref, SetStateAction } from "react";
 import Moon from "../../components/agency/Moon";
@@ -193,7 +194,7 @@ function Results({ nights, view, onChange, onClear }: Omit<Props, "ref"> & { nig
 }
 
 export default function Departures({ ref, ...props }: Props) {
-  const { data, isError, isFetching, refetch } = useNextNightsQuery();
+  const { data, error, isError, isFetching, refetch } = useNextNightsQuery();
 
   return (
     <section ref={ref} className="departures" aria-labelledby="departures-title">
@@ -206,10 +207,11 @@ export default function Departures({ ref, ...props }: Props) {
             <Results nights={data} {...props} />
           ) : isError && !isFetching ? (
             <div className="departures__empty" role="alert">
-              <p>Não conseguimos buscar as datas agora.</p>
-              <button type="button" className="btn" onClick={() => refetch()}>
-                Tentar de novo
-              </button>
+              <LoadError
+                message="Não conseguimos buscar as datas agora."
+                error={error}
+                onRetry={() => refetch()}
+              />
             </div>
           ) : (
             <Waiting />

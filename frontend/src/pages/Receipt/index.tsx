@@ -2,6 +2,7 @@
  * O COMPROVANTE de uma reserva. O endereço só tem o id: quem abre precisa ter entrado,
  * e o servidor só mostra a reserva da própria pessoa.
  */
+import LoadError from "../../components/agency/LoadError";
 import { Navigate, useLocation } from "react-router";
 import Footer from "../../components/agency/Footer";
 import SiteLink from "../../components/agency/SiteLink";
@@ -117,10 +118,11 @@ export default function Receipt() {
   } else if (error && !isFetching) {
     content = (
       <div role="alert">
-        <p>Não conseguimos abrir o comprovante agora.</p>
-        <button type="button" className="btn" onClick={() => refetch()}>
-          Tentar de novo
-        </button>
+        <LoadError
+          message="Não conseguimos abrir o comprovante agora."
+          error={error}
+          onRetry={() => refetch()}
+        />
       </div>
     );
   } else {
