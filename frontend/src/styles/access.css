@@ -141,6 +141,18 @@
   border-top: 1px solid var(--line);
 }
 
+.trilha .access__done {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--good) 16%, transparent);
+}
+.trilha .access__email {
+  overflow-wrap: anywhere;
+}
+.trilha .access__panel > .btn {
+  justify-self: start;
+}
+
 /* ---------- demonstração ---------- */
 .trilha .demo {
   display: grid;

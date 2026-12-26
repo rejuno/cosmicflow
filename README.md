@@ -32,7 +32,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | Documento | O que responde |
 |---|---|
 | [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
-| [As regras](docs/regras.md) | As 18 regras, em frases que dá para testar |
+| [As regras](docs/regras.md) | As 19 regras, em frases que dá para testar |
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
 | [A API](docs/api.md) | Como pedir os passeios, as noites, as reservas e a nota do céu |
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
@@ -50,6 +50,7 @@ Na demonstração, tudo roda no navegador, com dados de exemplo. A versão com b
 | [Decisão: cópia particular](docs/decisoes/0012-demonstracao-com-copia-particular.md) | Como cada visitante da demonstração tem os próprios dados |
 | [Decisão: a última vaga](docs/decisoes/0013-a-ultima-vaga.md) | O que acontece quando duas pessoas reservam ao mesmo tempo |
 | [Decisão: caixa de saída](docs/decisoes/0014-caixa-de-saida.md) | Por que um e-mail que falha não atrapalha a reserva |
+| [Decisão: links por e-mail](docs/decisoes/0015-links-por-e-mail.md) | Como trocar a senha sem guardar o link secreto |
 
 ## 🚀 O que o CosmicDay faz
 

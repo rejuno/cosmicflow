@@ -48,7 +48,7 @@ Pensamos em pedir o e-mail do visitante da demonstração e enviar de verdade. F
 
 O carteiro fala com o Mailpit por HTTP, sem biblioteca nova. O CI confere o envio em um Mailpit de verdade.
 
-**Cuidado ao criar outros tipos de mensagem:** o link de trocar a senha não pode aparecer na tela de uma conta de verdade.
+As mensagens com link secreto não aparecem na tela e seguem regras próprias: veja a [decisão 0015](0015-links-por-e-mail.md).
 
 ## O que perdemos
 

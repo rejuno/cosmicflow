@@ -5,6 +5,7 @@ import { LINKS } from "../../content/links";
 import { photoUrl } from "../../content/photos";
 import { useAccount } from "../../hooks/useAccount";
 import { agencyMeta } from "../../lib/meta";
+import EmailConfirmation from "./EmailConfirmation";
 import TwoFactor from "./TwoFactor";
 import "./account.css";
 
@@ -50,6 +51,8 @@ export default function Details() {
             </button>
           </div>
         </section>
+        {/* Na demonstração, a pessoa é inventada */}
+        {me.emailConfirmed === false && !me.demoUntil && <EmailConfirmation email={me.email} />}
         {me.role === "owner" && !me.demoUntil && <TwoFactor active={me.twoFactor} />}
       </div>
     </div>

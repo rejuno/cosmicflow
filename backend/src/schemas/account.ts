@@ -80,6 +80,19 @@ export const passwordBody = z.object({ password: currentPassword });
 export const codeBody = z.object({ code });
 export const removeTwoFactorBody = z.object({ password: currentPassword, code });
 
+export const emailBody = z.object({ email });
+
+// O código que chega no link do e-mail
+const linkCode = z
+  .string({ error: "Abra o link que chegou no seu e-mail" })
+  .regex(/^[\w-]{32}$/, "Este link está incompleto. Abra de novo o que chegou no seu e-mail");
+export const linkBody = z.object({ code: linkCode });
+export const newPasswordBody = z.object({ code: linkCode, password: newPassword });
+
+export const emailRequest = z.object({
+  canSend: z.boolean().describe("false: este site ainda não envia e-mails, e nada foi pedido"),
+});
+
 export const role = z.enum(["customer", "guide", "owner"]);
 
 export const demoBody = z.object({
@@ -92,6 +105,7 @@ export const me = z.object({
     name: z.string(),
     email: z.string(),
     role,
+    emailConfirmed: z.boolean().describe("A pessoa abriu o link que chegou no e-mail"),
     twoFactor: z.boolean().describe("O código do celular está ativo"),
     demoUntil: z.iso
       .datetime()
@@ -124,6 +138,7 @@ export const team = z.object({
 export type SignUpBody = z.infer<typeof signUpBody>;
 export type SignInBody = z.infer<typeof signInBody>;
 export type RemoveTwoFactorBody = z.infer<typeof removeTwoFactorBody>;
+export type NewPasswordBody = z.infer<typeof newPasswordBody>;
 export type DemoBody = z.infer<typeof demoBody>;
 export type SignInResult = z.infer<typeof signInResult>;
 export type TwoFactorSetup = z.infer<typeof twoFactorSetup>;

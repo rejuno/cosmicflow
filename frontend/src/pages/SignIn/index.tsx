@@ -4,6 +4,7 @@
  */
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useLocation } from "react-router";
 import DemoButtons from "../../components/agency/DemoButtons";
 import Field from "../../components/agency/Field";
 import SiteLink from "../../components/agency/SiteLink";
@@ -79,10 +80,10 @@ function CodeForm({ startAgain }: { startAgain: (message?: string) => void }) {
 
 export default function SignIn() {
   const choice = useBookingChoice();
+  const { state } = useLocation();
   const { mutate, isPending, error } = useSignIn();
   const [needsCode, setNeedsCode] = useState(false);
   const [notice, setNotice] = useState("");
-  const [forgot, setForgot] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -110,6 +111,11 @@ export default function SignIn() {
         </SiteLink>
         <SiteLink to={withChoice(LINKS.signUp, choice)}>Criar conta</SiteLink>
       </nav>
+      {(state as { newPassword?: boolean } | null)?.newPassword && (
+        <p className="access__done" role="status">
+          Senha trocada. Entre com a nova.
+        </p>
+      )}
       {choice && <p>Depois de entrar, você volta para a noite que escolheu.</p>}
       <form className="form" method="post" onSubmit={submit}>
         <Field
@@ -127,20 +133,9 @@ export default function SignIn() {
           autoComplete="current-password"
           required
         />
-        <button
-          type="button"
-          className="access__link"
-          aria-expanded={forgot}
-          onClick={() => setForgot(!forgot)}
-        >
+        <SiteLink to={LINKS.forgot} className="access__link">
           Esqueci minha senha
-        </button>
-        {forgot && (
-          <p className="access__note" role="status">
-            Ainda não enviamos o link para criar outra senha. Essa parte chega junto com os e-mails
-            do site.
-          </p>
-        )}
+        </SiteLink>
         {(error || notice) && (
           <p className="form__error" role="alert">
             {error?.message ?? notice}

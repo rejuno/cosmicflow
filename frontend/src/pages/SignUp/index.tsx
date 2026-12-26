@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Field from "../../components/agency/Field";
+import PasswordRules from "../../components/agency/PasswordRules";
 import SiteLink from "../../components/agency/SiteLink";
 import SubmitButton from "../../components/agency/SubmitButton";
 import { CheckIcon } from "../../components/agency/icons";
@@ -17,7 +18,6 @@ import {
   checkSignUp,
   firstStepWithError,
   formatPhone,
-  PASSWORD_RULES,
   STEPS,
   type Field as FieldName,
   type Fields,
@@ -191,15 +191,7 @@ export default function SignUp() {
               autoComplete="new-password"
             />
           </div>
-          <ul className="password-rules" id="password-rules">
-            {PASSWORD_RULES.map(({ text, ok }) => (
-              <li key={text} className={ok(password) ? "password-rules__ok" : undefined}>
-                <CheckIcon />
-                {text}
-                {ok(password) && <span className="sr-only">: certo</span>}
-              </li>
-            ))}
-          </ul>
+          <PasswordRules password={password} />
         </section>
 
         <section data-step="2" hidden={step !== 2}>

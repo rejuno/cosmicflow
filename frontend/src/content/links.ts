@@ -16,6 +16,10 @@ export const LINKS = {
   questions: `${DEMO}/#/sobre#perguntas`,
   signIn: "/trilha-celeste/entrar",
   signUp: "/trilha-celeste/criar-conta",
+  forgot: "/trilha-celeste/esqueci-a-senha",
+  // Os dois abaixo são abertos pelo e-mail. Quem escreve o link é o servidor (domain/messages.ts)
+  newPassword: "/trilha-celeste/nova-senha",
+  confirmEmail: "/trilha-celeste/confirmar-email",
   account: "/trilha-celeste/conta",
   trips: "/trilha-celeste/conta/viagens",
   // part: a aba que já vem aberta

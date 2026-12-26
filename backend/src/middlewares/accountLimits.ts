@@ -66,6 +66,21 @@ export const twoFactorLimit = limiter(
 // Na entrada, a conta só é conhecida pelo cookie: quem conta os erros dela é o Better Auth
 export const codeLimit = limiter(15 * MINUTE, 20, visitorIp, TOO_MANY_TRIES);
 
+// Pedir links por e-mail. Aqui todos os pedidos contam, porque cada um pode virar uma mensagem na
+// caixa de alguém. Roda depois da validação
+const TOO_MANY_EMAILS = { error: "Muitos pedidos para este e-mail. Tente de novo em uma hora." };
+export const emailLimits = [
+  limiter(60 * MINUTE, 20, visitorIp, TOO_MANY_EMAILS),
+  limiter(60 * MINUTE, 5, (req) => String(req.res?.locals.body.email), TOO_MANY_EMAILS),
+];
+export const confirmationLimit = limiter(
+  60 * MINUTE,
+  5,
+  (req) => String(req.res?.locals.user.id),
+  TOO_MANY_EMAILS,
+);
+export const linkLimit = limiter(15 * MINUTE, 20, visitorIp, TOO_MANY_TRIES);
+
 // Cada demonstração cria umas 35 linhas no banco
 const TOO_MANY_DEMOS = { error: "Muitas demonstrações abertas. Tente de novo em uma hora." };
 export const demoLimits = [

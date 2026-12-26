@@ -39,7 +39,7 @@ Com isso, o servidor vê os pedidos chegando da Vercel, e não do visitante. O I
 - Funções novas do Better Auth precisam de uma rota nossa.
 - Quem erra 10 vezes a senha de alguém bloqueia as entradas naquela conta por até 15 minutos. Quem já entrou continua conectado.
 - O cadastro diz que o e-mail já tem conta. Ajuda o cliente, mas revela que a conta existe. Há um limite de cadastros por endereço.
-- O e-mail ainda não é confirmado, e não dá para recuperar a senha: isso depende do envio de e-mails (melhoria 21).
+- Recuperar a senha e confirmar o e-mail dependem do envio de e-mails: veja a [decisão 0015](0015-links-por-e-mail.md).
 
 ## Quando rever
 

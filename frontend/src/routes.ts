@@ -33,5 +33,8 @@ export default [
   layout("layouts/AccessLayout.tsx", [
     route("trilha-celeste/entrar", "pages/SignIn/index.tsx"),
     route("trilha-celeste/criar-conta", "pages/SignUp/index.tsx"),
+    route("trilha-celeste/esqueci-a-senha", "pages/ForgotPassword/index.tsx"),
+    route("trilha-celeste/nova-senha", "pages/NewPassword/index.tsx"),
+    route("trilha-celeste/confirmar-email", "pages/ConfirmEmail/index.tsx"),
   ]),
 ] satisfies RouteConfig;

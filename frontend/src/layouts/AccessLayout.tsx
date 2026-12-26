@@ -2,8 +2,9 @@
  * MOLDURA DE ENTRAR E CRIAR CONTA: a foto de um lado, o formulário do outro.
  * Quem já entrou não precisa destas telas e segue para a conta. É assim também que a pessoa
  * sai daqui depois de entrar. Quem veio no meio de uma reserva volta para ela.
+ * As páginas abertas pelo e-mail são a exceção: servem também para quem já entrou.
  */
-import { Navigate, Outlet, ScrollRestoration } from "react-router";
+import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { LogoMark } from "../components/agency/Logo";
 import Photo from "../components/agency/Photo";
 import SiteLink from "../components/agency/SiteLink";
@@ -17,10 +18,15 @@ import "../styles/access.css";
 
 export { handle, links } from "./AgencyLayout";
 
+const FROM_EMAIL = [LINKS.newPassword, LINKS.confirmEmail];
+
 export default function AccessLayout() {
+  const fromEmail = FROM_EMAIL.includes(useLocation().pathname.replace(/\/$/, ""));
   const { data: me } = useMe();
   const choice = useBookingChoice();
-  if (me) return <Navigate to={choice ? withChoice(LINKS.book, choice) : LINKS.account} replace />;
+  if (me && !fromEmail) {
+    return <Navigate to={choice ? withChoice(LINKS.book, choice) : LINKS.account} replace />;
+  }
 
   return (
     <div className="trilha access">
