@@ -161,6 +161,7 @@ type ResultProps = { result: NightsResult; sent: NewNights; guide: string; onClo
 function Result({ result: { created, skipped }, sent, guide, onClose }: ResultProps) {
   const reasons = {
     guide_busy: `${guide} já tem um passeio`,
+    guide_day_off: `${guide} marcou folga`,
     tour_repeated: "este passeio já tem uma saída",
   };
   return (

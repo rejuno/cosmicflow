@@ -99,6 +99,12 @@ enum MessageKind {
   /// O vigia do céu: para a equipe, e para o cliente que pediu
   sky_alert
   sky_improved
+  /// Para a equipe: o pedido de troca, a resposta, a noite nova e a noite que mudou
+  swap_requested
+  swap_accepted
+  swap_refused
+  night_assigned
+  night_updated
   /// Os da conta. Os links secretos nascem na hora do envio e nunca ficam nesta tabela
   password_reset
   password_changed
@@ -128,8 +134,34 @@ enum AuditKind {
   link_sent
   alert_limit_changed
   alert_email_changed
+  swap_requested
+  swap_withdrawn
+  swap_refused
+  day_off_marked
+  day_off_removed
+  report_sent
 
   @@map("audit_kind")
+}
+
+/// O céu que fez de verdade, contado pelo guia
+enum RealSky {
+  clear
+  some_clouds
+  many_clouds
+  closed
+
+  @@map("real_sky")
+}
+
+/// Como terminou um pedido de troca de guia
+enum SwapOutcome {
+  accepted
+  refused
+  withdrawn
+  night_cancelled
+
+  @@map("swap_outcome")
 }
 
 enum MessageStatus {
@@ -168,6 +200,10 @@ model Workspace {
   rescheduleLinks RescheduleLink[]
   skyAlerts       SkyAlert[]
   skyWatches      SkyWatch[]
+  nightReports    NightReport[]
+  prepItems       PrepItem[]
+  daysOff         DayOff[]
+  swapRequests    SwapRequest[]
 
   @@index([expiresAt])
   @@map("workspaces")
@@ -206,7 +242,7 @@ model User {
   /// Ligado só depois que a pessoa digita um código certo. Obrigatório para a dona
   twoFactorEnabled Boolean @default(false) @map("two_factor_enabled")
 
-  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   nights    Night[]
   sessions  Session[]
   accounts  Account[]
@@ -214,9 +250,12 @@ model User {
   bookings  Booking[]
   messages  Message[]
   auditLog  AuditLog[]
-  received  Payment[]  @relation("received")
-  undone    Payment[]  @relation("undone")
+  received  Payment[]     @relation("received")
+  undone    Payment[]     @relation("undone")
   watches   SkyWatch[]
+  reports   NightReport[]
+  daysOff   DayOff[]
+  swaps     SwapRequest[]
 
   // Para as noites apontarem para alguém da mesma cópia
   @@unique([workspaceId, id])
@@ -359,6 +398,10 @@ model Night {
   offeredBy RescheduleLink[] @relation("to")
   alerts    SkyAlert[]
   watches   SkyWatch[]
+  report    NightReport?
+  prep      PrepItem[]
+  swaps     SwapRequest[]
+  messages  Message[]
 
   // Só entre as noites abertas: uma cancelada não impede marcar de novo
   @@unique([guideId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_guide")
@@ -519,6 +562,83 @@ model SkyWatch {
   @@map("sky_watches")
 }
 
+/// O relatório da noite, escrito por quem guiou. Corrigir muda a mesma linha
+model NightReport {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nightId     String   @map("night_id") @db.Uuid
+  authorId    String   @map("author_id") @db.Uuid
+  sky         RealSky
+  /// O que o grupo viu
+  seen        String
+  /// Algo que a dona precisa saber
+  issue       String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String   @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  night     Night     @relation(fields: [workspaceId, nightId], references: [workspaceId, id], onDelete: NoAction)
+  author    User      @relation(fields: [workspaceId, authorId], references: [workspaceId, id], onDelete: NoAction)
+
+  @@unique([nightId])
+  @@unique([workspaceId, nightId])
+  @@map("night_reports")
+}
+
+/// O material já conferido. Existe a linha: está pronto. A lista fica em src/domain/fieldWork.ts
+model PrepItem {
+  nightId     String @map("night_id") @db.Uuid
+  item        String
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  night     Night     @relation(fields: [workspaceId, nightId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@id([nightId, item])
+  @@index([workspaceId])
+  @@map("night_prep_items")
+}
+
+/// Um dia em que o guia não trabalha
+model DayOff {
+  guideId     String   @map("guide_id") @db.Uuid
+  date        DateTime @db.Date
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String   @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  guide     User      @relation(fields: [workspaceId, guideId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@id([guideId, date])
+  @@index([workspaceId])
+  @@map("days_off")
+}
+
+/// O guia pediu para trocar. Até a dona responder, a noite continua com ele
+model SwapRequest {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nightId     String       @map("night_id") @db.Uuid
+  guideId     String       @map("guide_id") @db.Uuid
+  reason      String
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  closedAt    DateTime?    @map("closed_at") @db.Timestamptz(3)
+  outcome     SwapOutcome?
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String       @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  night     Night     @relation(fields: [workspaceId, nightId], references: [workspaceId, id], onDelete: Cascade)
+  guide     User      @relation(fields: [workspaceId, guideId], references: [workspaceId, id], onDelete: NoAction)
+  messages  Message[]
+
+  @@unique([workspaceId, id])
+  @@unique([nightId], where: raw("(closed_at IS NULL)"), map: "swap_requests_one_open")
+  @@index([workspaceId, nightId])
+  @@map("swap_requests")
+}
+
 /// A caixa de saída: gravada junto com a reserva, entregue depois pelo carteiro (decisão 0014).
 /// Guarda só para quem e sobre o quê: o nome, o e-mail e o texto não são copiados para cá
 model Message {
@@ -530,6 +650,9 @@ model Message {
   /// Só nas do vigia do céu: uma ou outra
   alertId       String?       @map("alert_id") @db.Uuid
   watchId       String?       @unique @map("watch_id") @db.Uuid
+  /// Só nas da troca de guia, e na da noite que alguém ganhou
+  swapId        String?       @map("swap_id") @db.Uuid
+  nightId       String?       @map("night_id") @db.Uuid
   status        MessageStatus @default(pending)
   attempts      Int           @default(0)
   /// Quando tentar de novo. Durante uma tentativa, é até quando ela está reservada
@@ -547,9 +670,14 @@ model Message {
   alert SkyAlert? @relation(fields: [workspaceId, alertId], references: [workspaceId, id], onDelete: Cascade)
   watch SkyWatch? @relation(fields: [workspaceId, watchId], references: [workspaceId, id], onDelete: Cascade)
 
+  swap  SwapRequest? @relation(fields: [workspaceId, swapId], references: [workspaceId, id], onDelete: Cascade)
+  night Night?       @relation(fields: [workspaceId, nightId], references: [workspaceId, id], onDelete: Cascade)
+
   @@unique([userId, alertId])
+  @@unique([swapId, userId, kind])
   // Uma reserva é confirmada uma vez e cancelada uma vez. O aviso de horário novo substitui o anterior
   @@unique([bookingId, kind])
+  @@index([workspaceId, nightId])
   // O carteiro só procura entre as que esperam, que são poucas
   @@index([nextAttemptAt], where: raw("(status = 'pending'::message_status)"), map: "messages_waiting")
   @@index([workspaceId, userId])

@@ -233,6 +233,7 @@ describe("retirar e devolver o acesso", () => {
     );
     const past = addDays(agencyToday(new Date()), -10);
     await clearBookings(copy);
+    await mine.nightReport.deleteMany();
     await mine.night.deleteMany({ where: { guideId: id } });
     const tour = (await mine.tour.findFirst())!;
     await mine.night.create({

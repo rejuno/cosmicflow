@@ -106,6 +106,11 @@ export const attendanceBody = z.object({
     .describe("null apaga a marca. Só a dona pode"),
 });
 
+// O guia troca "chegou" por "faltou", mas não apaga
+export const fieldAttendanceBody = z.object({
+  attendance: z.enum(Attendance, { error: "Diga se a pessoa veio ou faltou" }),
+});
+
 /* CLIENTES */
 
 export const customersFilter = z.object({

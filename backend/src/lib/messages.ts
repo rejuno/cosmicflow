@@ -37,6 +37,7 @@ const NIGHT = {
 const SKY_NIGHT = {
   select: {
     id: true,
+    guideId: true,
     status: true,
     nightDate: true,
     startsAt: true,
@@ -56,6 +57,10 @@ const MESSAGE = {
     select: { id: true, name: true, email: true, active: true, emailVerified: true, role: true },
   },
   alert: { select: { score: true, people: true, night: SKY_NIGHT } },
+  night: SKY_NIGHT,
+  swap: {
+    select: { reason: true, closedAt: true, guide: { select: { name: true } }, night: SKY_NIGHT },
+  },
   watch: { select: { scoreBefore: true, scoreAfter: true, night: SKY_NIGHT } },
   booking: {
     select: {

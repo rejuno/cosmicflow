@@ -209,6 +209,70 @@
   margin-top: 16px;
 }
 
+.trilha .arrivals-note {
+  padding: 14px 40px;
+  color: var(--night);
+  background: var(--fair);
+}
+
+/* ---------- a luz vermelha do guia ---------- */
+.trilha .red-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* só na tela: no papel, a lista sai com a letra preta de sempre */
+@media screen {
+  /* uma camada que multiplica: de cada cor sobra só o vermelho. Não atrapalha o toque */
+  .trilha.system--red::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: #f00;
+    mix-blend-mode: multiply;
+  }
+  /* só com vermelho, os tons de texto ficariam apagados: aqui todo texto usa o mais forte */
+  .trilha.system--red {
+    --night: #000;
+    --indigo: #000;
+    --line: #6a5a5a;
+    --good: #fff;
+    --fair: #fff;
+    --poor: #fff;
+    --pink: #fff;
+    --lilac: #fff;
+    --star: #fff;
+  }
+  .trilha.system--red
+    :is(p, small, dt, span, a, button):not(
+      .btn--primary,
+      .next-night__when,
+      .arrivals-note,
+      .arrivals-note *,
+      [aria-pressed="true"]
+    ) {
+    color: #fff;
+  }
+  .trilha.system--red :is(.screen--office, .screen__side) {
+    background: #000;
+  }
+  .trilha.system--red :is(.screen__banner, .next-night > img) {
+    display: none;
+  }
+  .trilha.system--red :is(.card, .guest, .numbers, .office-table, .next-night, .system__demo) {
+    background: #1c1c1c;
+  }
+  .trilha.system--red .office-dialog {
+    background: #111;
+    filter: url("#red-light");
+  }
+  .trilha.system--red .office-dialog::backdrop {
+    background: #000;
+  }
+}
+
 /* ---------- uma tela ---------- */
 .trilha .screen {
   position: relative;
@@ -499,6 +563,7 @@
     display: none;
   }
   .trilha .system__demo,
+  .trilha .arrivals-note,
   .trilha .system__error {
     padding-inline: 24px;
   }
@@ -523,6 +588,7 @@
   }
   .trilha .system__rail,
   .trilha .system__demo,
+  .trilha .arrivals-note,
   .trilha .system__error {
     padding-inline: 20px;
   }

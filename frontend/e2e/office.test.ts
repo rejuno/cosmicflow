@@ -25,7 +25,7 @@ test("a dona vê a visão geral e a agenda. O guia recebe 403", async ({ page, i
 
   // Trocar de papel no mesmo endereço: a tela some, e o servidor também recusa
   await page.getByRole("button", { name: "Guia", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Olá, Caio" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Bo[am] .+, Caio$/ })).toBeVisible();
   const answer = await page.request.get("/v1/agenda?month=2026-12");
   expect(answer.status()).toBe(403);
 });
@@ -62,7 +62,7 @@ test("a dona repete uma noite, e a data ocupada é pulada", async ({ page, isMob
   // O guia não abre noites, nem falando direto com o servidor
   if (isMobile) return;
   await page.getByRole("button", { name: "Guia", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Olá, Caio" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Bo[am] .+, Caio$/ })).toBeVisible();
   const answer = await page.request.post("/v1/agenda/nights", {
     data: {},
     headers: { Origin: new URL(page.url()).origin },

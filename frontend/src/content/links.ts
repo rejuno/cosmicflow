@@ -43,6 +43,8 @@ export const LINKS = {
   team: "/trilha-celeste/conta/equipe",
   sky: "/trilha-celeste/conta/ceu",
   activities: "/trilha-celeste/conta/atividades",
+  nightsDone: "/trilha-celeste/conta/noites-feitas",
+  daysOff: "/trilha-celeste/conta/folgas",
   office: `${DEMO}/#/painel`,
   backstage: `${DEMO}/#/bastidores`,
   forecast: `${DEMO}/#/explorar/local`,

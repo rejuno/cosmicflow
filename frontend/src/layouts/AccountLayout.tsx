@@ -14,8 +14,10 @@ import SiteLink from "../components/agency/SiteLink";
 import { LINKS } from "../content/links";
 import { runsAgency, useOverviewQuery } from "../hooks/agenda";
 import { useMe, useSignOut } from "../hooks/session";
+import { useRedLight } from "../hooks/redLight";
 import type { AccountContext } from "../hooks/useAccount";
 import { formatDemoEnd } from "../lib/format";
+import ArrivalsNote from "../pages/Guide/ArrivalsNote";
 import type { Person } from "../services/types";
 import "../styles/agency.css";
 import "../styles/access.css";
@@ -35,7 +37,12 @@ const MENUS: Record<Person["role"], MenuItem[]> = {
     { to: LINKS.messages, label: "Mensagens", icon: "mail" },
     DETAILS,
   ],
-  guide: [HOME, DETAILS],
+  guide: [
+    HOME,
+    { to: LINKS.nightsDone, label: "Feitas", icon: "clock" },
+    { to: LINKS.daysOff, label: "Folgas", icon: "date" },
+    DETAILS,
+  ],
   owner: [HOME, DETAILS], // sem o código do celular. Com ele, vale o OFFICE
 };
 
@@ -84,7 +91,9 @@ function OfficeRail({ me, signOut }: AccountContext) {
     link?.scrollIntoView?.({ block: "nearest", inline: "center" });
   }, [current]);
   const overview = useOverviewQuery(me).data;
-  const waiting = overview ? overview.decisions.length + (overview.toCheck > 0 ? 1 : 0) : 0;
+  const waiting = overview
+    ? overview.decisions.length + overview.swaps.length + (overview.toCheck > 0 ? 1 : 0)
+    : 0;
 
   return (
     <div className="system__rail">
@@ -138,8 +147,12 @@ function OfficeRail({ me, signOut }: AccountContext) {
 
 function Rail({ me, signOut }: AccountContext) {
   const pathname = useCurrentPath();
-  // A página de uma viagem faz parte de Viagens
-  const current = pathname === LINKS.trip("").split("?")[0] ? LINKS.trips : pathname;
+  // A página de uma viagem faz parte de Viagens, e a de uma noite, do início do guia
+  const PARENTS: Record<string, string> = {
+    [LINKS.trip("").split("?")[0]!]: LINKS.trips,
+    [LINKS.night("").split("?")[0]!]: LINKS.account,
+  };
+  const current = PARENTS[pathname] ?? pathname;
 
   return (
     <div className="system__rail">
@@ -169,6 +182,16 @@ function Rail({ me, signOut }: AccountContext) {
   );
 }
 
+// Deixa só o vermelho de cada cor. A janela fica por cima da página, e usa o filtro; o resto usa a
+// camada de system.css, porque um filtro na moldura soltaria o menu fixo do lugar
+const RedFilter = () => (
+  <svg className="red-filter" aria-hidden="true">
+    <filter id="red-light" colorInterpolationFilters="sRGB">
+      <feColorMatrix values="0.6 0.3 0.1 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+    </filter>
+  </svg>
+);
+
 function System({ me, signOut }: AccountContext) {
   return (
     <>
@@ -187,6 +210,7 @@ function System({ me, signOut }: AccountContext) {
             <DemoButtons current={me.role} />
           </aside>
         )}
+        {me.role === "guide" && <ArrivalsNote me={me} />}
         {signOut.isError && (
           <p className="system__error form__error" role="alert">
             Não deu para sair agora. Você continua conectado neste navegador. Tente de novo.
@@ -204,11 +228,15 @@ function System({ me, signOut }: AccountContext) {
 export default function AccountLayout() {
   const { data: me, error, isError, isFetching, refetch } = useMe({ always: true });
   const signOut = useSignOut();
+  const redLight = useRedLight().on && me?.role === "guide";
   // Quem acabou de sair volta ao site. Quem chegou sem login vai entrar
   if (me === null) return <Navigate to={signOut.isIdle ? LINKS.signIn : LINKS.home} replace />;
 
   return (
-    <div className={`trilha system${me && runsAgency(me) ? " system--office" : ""}`}>
+    <div
+      className={`trilha system${me && runsAgency(me) ? " system--office" : ""}${redLight ? " system--red" : ""}`}
+    >
+      {redLight && <RedFilter />}
       {me ? (
         <System me={me} signOut={signOut} />
       ) : (

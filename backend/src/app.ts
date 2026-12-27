@@ -18,6 +18,7 @@ import openapiRouter from "./routes/openapi.ts";
 import accountRouter from "./routes/account.ts";
 import bookingsRouter from "./routes/bookings.ts";
 import agendaRouter from "./routes/agenda.ts";
+import guideRouter from "./routes/guide.ts";
 import rescheduleRouter from "./routes/reschedule.ts";
 import jobsRouter from "./routes/jobs.ts";
 import watchesRouter from "./routes/watches.ts";
@@ -50,6 +51,7 @@ app.use(
     "/v1/team",
     "/v1/activities",
     "/v1/agenda",
+    "/v1/guide",
     "/v1/bookings",
     "/v1/messages",
     "/v1/reschedule",
@@ -77,6 +79,7 @@ app.use("/v1", accountRouter);
 app.use("/v1", teamRouter);
 app.use("/v1/agenda", deskRouter);
 app.use("/v1/agenda", agendaRouter);
+app.use("/v1/guide", guideRouter);
 app.use("/v1/bookings", bookingsRouter);
 app.use("/v1/reschedule", rescheduleRouter);
 app.use("/v1/messages", messagesRouter);

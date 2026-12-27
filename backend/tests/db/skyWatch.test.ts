@@ -162,7 +162,7 @@ describe("alerta de céu ruim (regra 6)", () => {
     expect((await mail("sky_alert")).map(({ user }) => user.role)).toEqual(["owner"]);
   });
 
-  it("o e-mail da dona leva à noite; o do guia, não", async () => {
+  it("os dois e-mails levam à noite", async () => {
     const { sky, night, owner, guide } = await scene();
     sky(2.1);
     await check();
@@ -171,7 +171,7 @@ describe("alerta de céu ruim (regra 6)", () => {
     const to = (email: string) => sent.find((message) => message.to === email)?.text ?? "";
     expect(to(owner.email)).toContain("está em 2,1. Há 2 pessoas reservadas");
     expect(to(owner.email)).toContain(`/conta/noite?noite=${night.id}`);
-    expect(to(guide.email)).not.toContain("/conta/noite");
+    expect(to(guide.email)).toContain(`/conta/noite?noite=${night.id}`);
   });
 
   it("noite cancelada antes do envio: o alerta não sai", async () => {

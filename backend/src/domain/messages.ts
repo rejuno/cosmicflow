@@ -24,16 +24,19 @@ export function nextAttempt(attempts: number, now: Date): Date | null {
 interface Situation {
   kind: MessageKind;
   createdAt: Date;
-  user: { active: boolean; emailVerified: boolean };
+  user: { id: string; active: boolean; emailVerified: boolean };
   booking: { status: BookingStatus; waitsAnswer: boolean } | null;
-  /** Só nas do vigia do céu */
-  night: { status: NightStatus; startsAt: Date } | null;
+  /** Só nas da equipe e do vigia do céu */
+  night: { status: NightStatus; startsAt: Date; guideId: string } | null;
+  /** Só nas da troca de guia */
+  swap: { waiting: boolean } | null;
 }
 
 // Entre o pedido e o envio, algo pode ter mudado. Avisar que uma reserva cancelada
 // está confirmada seria mentira
 export function stillMakesSense(message: Situation, now: Date): boolean {
-  const { kind, createdAt, user, booking, night } = message;
+  const { kind, createdAt, user, booking, night, swap } = message;
+  const ahead = user.active && night?.status === "open" && night.startsAt > now;
   switch (kind) {
     case "booking_confirmed":
     case "date_confirmed":
@@ -52,7 +55,17 @@ export function stillMakesSense(message: Situation, now: Date): boolean {
     // A noite pode ter sido cancelada, ou já ter começado
     case "sky_alert":
     case "sky_improved":
-      return user.active && night?.status === "open" && night.startsAt > now;
+    case "swap_accepted":
+    case "swap_refused":
+      return ahead;
+    case "swap_requested":
+      return ahead && swap?.waiting === true;
+    // A dona pode ter mudado de ideia antes de o aviso sair
+    case "night_assigned":
+      return ahead && night?.guideId === user.id;
+    // Vale também para a noite cancelada: é essa a notícia
+    case "night_updated":
+      return user.active && night !== null && night.startsAt > now;
     case "password_reset":
       // Depois de uma hora, um link que a pessoa já esqueceu só assusta
       return user.active && now.getTime() - createdAt.getTime() < HOUR;
@@ -75,7 +88,15 @@ export const BOOKING_KINDS = [
 ] as const satisfies MessageKind[];
 export type BookingKind = (typeof BOOKING_KINDS)[number];
 export type SkyKind = "sky_alert" | "sky_improved";
-export type AccountKind = Exclude<MessageKind, BookingKind | SkyKind>;
+export const TEAM_KINDS = [
+  "swap_requested",
+  "swap_accepted",
+  "swap_refused",
+  "night_assigned",
+  "night_updated",
+] as const satisfies MessageKind[];
+export type TeamKind = (typeof TEAM_KINDS)[number];
+export type AccountKind = Exclude<MessageKind, BookingKind | SkyKind | TeamKind>;
 
 // As que o cliente lê no site
 export const SITE_KINDS = [...BOOKING_KINDS, "sky_improved"] as const satisfies MessageKind[];
@@ -268,6 +289,76 @@ export function skyEmail(
       "Trilha Celeste",
     ].join("\n\n"),
   };
+}
+
+export interface TeamFacts {
+  name: string;
+  tourName: string;
+  startsAt: Date;
+  nightUrl: string;
+  /** Como a noite está para quem recebe, na hora do envio */
+  now: "yours" | "not_yours" | "cancelled";
+  /** Só no pedido para a dona */
+  asker?: string | undefined;
+  reason?: string | undefined;
+}
+
+export function teamEmail(
+  kind: TeamKind,
+  { name, tourName, startsAt, nightUrl, now, asker = "", reason = "" }: TeamFacts,
+): { subject: string; text: string } {
+  const night = `${tourName}, ${when(startsAt)}`;
+  const day = SHORT_DAY.format(startsAt);
+  const write = (subject: string, ...parts: string[]) => ({
+    subject,
+    text: [greet(name), ...parts, "Trilha Celeste"].join("\n\n"),
+  });
+  switch (kind) {
+    case "swap_requested":
+      return write(
+        `${asker} pediu troca em ${day}`,
+        `${asker} pediu para trocar de guia nesta noite: ${night}.`,
+        `Motivo: ${reason}`,
+        `Escolha quem vai no lugar, ou mantenha: ${nightUrl}`,
+        "Enquanto você não responder, a noite continua com quem pediu.",
+      );
+    case "swap_accepted":
+      return write(
+        `Troca aceita: ${day}`,
+        `A dona encontrou outra pessoa para guiar esta noite: ${night}. Ela saiu da sua agenda.`,
+      );
+    case "swap_refused":
+      return write(
+        `Sobre a troca de ${day}`,
+        `Desta vez não deu para trocar. Esta noite continua com você: ${night}.`,
+        `Se precisar, fale com a dona. A noite está aqui: ${nightUrl}`,
+      );
+    case "night_assigned":
+      return write(
+        `Uma noite nova para você: ${day}`,
+        `Você vai guiar esta noite: ${night}.`,
+        `Veja o grupo e o material: ${nightUrl}`,
+      );
+    // Um tipo só: o texto conta como a noite ficou, mesmo que ela tenha mudado duas vezes
+    case "night_updated":
+      if (now === "cancelled") {
+        return write(
+          `Noite cancelada: ${day}`,
+          `A agência cancelou esta noite: ${night}. Os clientes já foram avisados.`,
+        );
+      }
+      if (now === "not_yours") {
+        return write(
+          `Mudança na sua agenda: ${day}`,
+          `Outra pessoa vai guiar esta noite: ${night}. Ela saiu da sua agenda.`,
+        );
+      }
+      return write(
+        `Mudança na sua noite: ${day}`,
+        `O horário mudou. Agora é assim: ${night}.`,
+        `Veja a noite: ${nightUrl}`,
+      );
+  }
 }
 
 // O código vai depois do "#": essa parte o navegador não manda para servidor nenhum,

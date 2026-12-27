@@ -5,6 +5,8 @@ import { validateBody, validateQuery } from "../middlewares/validate.ts";
 import { HttpError } from "../lib/errors.ts";
 import { agendaQuery, nightBody, nightsBody, tourBody } from "../schemas/agenda.ts";
 import type { Me } from "../schemas/account.ts";
+import { prepBody, reportBody, swapBody } from "../schemas/fieldWork.ts";
+import { cancelSwap, keepGuide, markPrep, requestSwap, sendReport } from "../services/fieldWork.ts";
 import { cancelNightBody } from "../schemas/reschedule.ts";
 import { cancelWholeNight, listTargets } from "../services/reschedule.ts";
 import { getAgendaMonth, getNightOptions, getOverview, openWeeks } from "../services/agenda.ts";
@@ -15,6 +17,10 @@ import { editTour, listOfficeTours } from "../services/agendaTours.ts";
 
 const router = Router();
 const copyOf = (res: { locals: object }) => (res.locals as { workspaceId: string }).workspaceId;
+const staffOf = (res: { locals: object }) => ({
+  workspaceId: copyOf(res),
+  actor: (res.locals as { user: Me }).user,
+});
 const personOf = (res: { locals: object }) => (res.locals as { user: { id: string } }).user.id;
 
 // A permissão vem antes de conferir o pedido: quem não pode nem descobre se ele estava certo
@@ -26,6 +32,10 @@ router.use("/sky", ...requirePermission("alerts:manage"));
 // O guia também, só nas noites dele. Qual noite é, o serviço confere
 router.get("/nights/:id/targets", ...requireNightPermission("nights:change"));
 router.post("/nights/:id/cancel", ...requireNightPermission("nights:change"));
+router.put(["/nights/:id/prep", "/nights/:id/report"], ...requireNightPermission("nights:field"));
+router.post("/nights/:id/swap", ...requireNightPermission("swaps:ask"));
+router.delete("/nights/:id/swap", ...requireNightPermission("swaps:ask"));
+router.post("/nights/:id/swap/refuse", ...requirePermission("swaps:answer"));
 
 // GET /v1/agenda/options → o que o formulário de nova noite já traz preenchido
 router.get("/options", async (_req, res) => {
@@ -46,12 +56,35 @@ function nightId(value: unknown): string {
 
 // PUT /v1/agenda/nights/:id → muda horário, guia e vagas, e avisa os clientes do novo horário
 router.put("/nights/:id", validateBody(nightBody), async (req, res) => {
-  res.json(await editNight(copyOf(res), personOf(res), nightId(req.params.id), res.locals.body));
+  res.json(await editNight(staffOf(res), nightId(req.params.id), res.locals.body));
 });
 
-const staffOf = (res: { locals: object }) => ({
-  workspaceId: copyOf(res),
-  actor: (res.locals as { user: Me }).user,
+// GET /v1/agenda/nights/:id → uma noite, com quem reservou. O guia abre as dele
+router.get("/nights/:id", ...requireNightPermission("travelers:read"), async (req, res) => {
+  res.json(await getNightDetail(staffOf(res), nightId(req.params.id)));
+});
+
+// PUT /v1/agenda/nights/:id/prep → um item do material: pronto ou não
+router.put("/nights/:id/prep", validateBody(prepBody), async (req, res) => {
+  res.json(await markPrep(staffOf(res), nightId(req.params.id), res.locals.body));
+});
+
+// PUT /v1/agenda/nights/:id/report → envia ou corrige o relatório
+router.put("/nights/:id/report", validateBody(reportBody), async (req, res) => {
+  res.json(await sendReport(staffOf(res), nightId(req.params.id), res.locals.body));
+});
+
+// POST /v1/agenda/nights/:id/swap → pede troca de guia. DELETE desiste
+router.post("/nights/:id/swap", validateBody(swapBody), async (req, res) => {
+  res.json(await requestSwap(staffOf(res), nightId(req.params.id), res.locals.body.reason));
+});
+router.delete("/nights/:id/swap", async (req, res) => {
+  res.json(await cancelSwap(staffOf(res), nightId(req.params.id)));
+});
+
+// POST /v1/agenda/nights/:id/swap/refuse → a noite continua com quem pediu. Aceitar é mudar o guia
+router.post("/nights/:id/swap/refuse", async (req, res) => {
+  res.json(await keepGuide(staffOf(res), nightId(req.params.id)));
 });
 
 // GET /v1/agenda/nights/:id/targets → as noites que podem receber este grupo
@@ -108,11 +141,6 @@ router.get("/", validateQuery(agendaQuery), async (_req, res) => {
 // GET /v1/agenda/overview → os números, a próxima saída e o que pede uma decisão
 router.get("/overview", async (_req, res) => {
   res.json(await getOverview(copyOf(res)));
-});
-
-// GET /v1/agenda/nights/:id → uma noite, com quem reservou
-router.get("/nights/:id", async (req, res) => {
-  res.json(await getNightDetail(copyOf(res), nightId(req.params.id)));
 });
 
 export default router;

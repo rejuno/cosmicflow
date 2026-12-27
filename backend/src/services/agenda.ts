@@ -6,6 +6,7 @@ import { countPeople, DAYS_AHEAD, listDecisions, toReceive } from "../domain/age
 import { MAX_DAYS_AHEAD, planWeeks } from "../domain/newNights.ts";
 import { countToCheck, countWaiting } from "../lib/desk.ts";
 import { findAgenda, findNightOptions, openNights, type AgendaRow } from "../lib/agenda.ts";
+import { findIssues, findOpenSwaps } from "../lib/fieldWork.ts";
 import { HttpError } from "../lib/errors.ts";
 import { isLate } from "../domain/skyWatch.ts";
 import { MAIN_WORKSPACE, readSkySettings } from "../lib/workspaces.ts";
@@ -15,11 +16,14 @@ import type {
   NightsBody,
   NightsResult,
   Overview,
+  SkipReason,
 } from "../schemas/agenda.ts";
 import { getNightSky } from "./nightSky.ts";
 import { renewSampleNights } from "./sampleNights.ts";
 
-export async function toNight(row: AgendaRow, now: Date): Promise<AgendaNight> {
+type NightRow = Omit<AgendaRow, "bookings"> & { bookings: { people: number }[] };
+
+export async function toNight(row: NightRow, now: Date): Promise<AgendaNight> {
   const { nightDate, startsAt, bookings, tour, ...night } = row;
   const { place, ...tourInfo } = tour;
   const date = nightDate.toISOString().slice(0, 10);
@@ -46,14 +50,22 @@ export async function getAgendaMonth(workspaceId: string, month: string): Promis
   return Promise.all(rows.map((row) => toNight(row, now)));
 }
 
+const labelOf = (night: { id: string; nightDate: Date; tour: { name: string } }) => ({
+  id: night.id,
+  date: night.nightDate.toISOString().slice(0, 10),
+  tour: night.tour.name,
+});
+
 export async function getOverview(workspaceId: string): Promise<Overview> {
   const now = new Date();
   const today = agencyToday(now);
-  const [all, toCheck, waiting, sky] = await Promise.all([
+  const [all, toCheck, waiting, sky, swaps, reports] = await Promise.all([
     readNights(workspaceId, today, addDays(today, DAYS_AHEAD)),
     countToCheck(workspaceId, now),
     countWaiting(workspaceId),
     readSkySettings(workspaceId),
+    findOpenSwaps(workspaceId, now),
+    findIssues(workspaceId, addDays(today, -7)),
   ]);
   const rows = all.filter(({ status, startsAt }) => status === "open" && startsAt > now);
   const nights = await Promise.all(rows.map((row) => toNight(row, now)));
@@ -73,6 +85,10 @@ export async function getOverview(workspaceId: string): Promise<Overview> {
     toCheck,
     waiting,
     skyLate: workspaceId === MAIN_WORKSPACE && isLate(sky.checkedAt, now),
+    swaps: swaps.map(({ guide, night }) => ({ guide: guide.name, night: labelOf(night) })),
+    issues: reports.flatMap(({ issue, author, night }) =>
+      issue ? [{ guide: author.name, text: issue, night: labelOf(night) }] : [],
+    ),
     next: nights.find(({ takenSeats }) => takenSeats > 0) ?? null,
     week,
     decisions: listDecisions(nights, now, sky.limit),
@@ -98,6 +114,12 @@ const DATE_PROBLEMS = {
 export const wrong = (field: string, message: string) =>
   new HttpError(400, "Confira os campos", { [field]: message });
 
+const SKIPPED: Record<SkipReason, string> = {
+  guide_busy: "Quem guia já tem um passeio",
+  guide_day_off: "Quem guia marcou folga",
+  tour_repeated: "Este passeio já tem uma saída",
+};
+
 // Abre o que dá e diz o que pulou. Só é erro quando nenhuma noite entrou
 export async function openWeeks(
   workspaceId: string,
@@ -114,7 +136,6 @@ export async function openWeeks(
 
   const { created, skipped } = result;
   if (created.length > 0) return { created, skipped };
-  const busy = skipped[0]?.reason === "guide_busy";
-  const reason = busy ? "Quem guia já tem um passeio" : "Este passeio já tem uma saída";
+  const reason = SKIPPED[skipped[0]?.reason ?? "tour_repeated"];
   throw new HttpError(409, `${reason} ${nights.length > 1 ? "nestas datas" : "nesta noite"}`);
 }

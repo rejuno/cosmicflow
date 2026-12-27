@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   accountEmail,
+  teamEmail,
   bookingEmail,
   nextAttempt,
   stillMakesSense,
@@ -64,8 +65,8 @@ it("espera cada vez mais entre as tentativas, e para na sexta", () => {
 });
 
 describe("a mensagem ainda faz sentido?", () => {
-  const user = { active: true, emailVerified: false };
-  const base = { createdAt: NOW, user, booking: null, night: null };
+  const user = { id: "caio", active: true, emailVerified: false };
+  const base = { createdAt: NOW, user, booking: null, night: null, swap: null };
   const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 
   it.each([
@@ -85,11 +86,60 @@ describe("a mensagem ainda faz sentido?", () => {
     expect(stillMakesSense({ ...reset, user: { ...user, active: false } }, NOW)).toBe(false);
   });
 
+  const night = { status: "open" as const, startsAt: later(60), guideId: "caio" };
+  it("o pedido de troca não sai depois de respondido", () => {
+    const asked = { ...base, night, kind: "swap_requested" as const };
+    expect(stillMakesSense({ ...asked, swap: { waiting: true } }, NOW)).toBe(true);
+    expect(stillMakesSense({ ...asked, swap: { waiting: false } }, NOW)).toBe(false);
+  });
+
+  it("a noite nova só é anunciada a quem ainda vai guiar", () => {
+    const assigned = { ...base, kind: "night_assigned" as const };
+    expect(stillMakesSense({ ...assigned, night }, NOW)).toBe(true);
+    expect(stillMakesSense({ ...assigned, night: { ...night, guideId: "bia" } }, NOW)).toBe(false);
+  });
+
+  it("a noite que mudou é notícia mesmo cancelada, até a hora de começar", () => {
+    const cancelled = { ...night, status: "cancelled" as const };
+    const updated = { ...base, kind: "night_updated" as const, night: cancelled };
+    expect(stillMakesSense(updated, NOW)).toBe(true);
+    expect(stillMakesSense(updated, later(60))).toBe(false);
+  });
+
   it("não pede para confirmar um e-mail já confirmado", () => {
     const confirm = { ...base, kind: "email_confirmation" as const };
     expect(stillMakesSense(confirm, later(600))).toBe(true);
     const done = { ...user, emailVerified: true };
     expect(stillMakesSense({ ...confirm, user: done }, NOW)).toBe(false);
+  });
+});
+
+describe("os avisos da equipe", () => {
+  const facts = {
+    name: "Caio Reis",
+    tourName: "Observação guiada no cerrado",
+    startsAt: new Date("2027-01-09T23:30:00.000Z"),
+    nightUrl: `${SITE}/noite`,
+    now: "yours" as const,
+  };
+
+  it("o pedido leva o motivo e o caminho para responder", () => {
+    const { subject, text } = teamEmail("swap_requested", {
+      ...facts,
+      asker: "Bia Santos",
+      reason: "Tenho uma prova",
+    });
+    expect(subject).toContain("Bia Santos pediu troca");
+    expect(text).toContain("Motivo: Tenho uma prova");
+    expect(text).toContain(facts.nightUrl);
+  });
+
+  it.each([
+    ["yours", "O horário mudou"],
+    ["not_yours", "Outra pessoa vai guiar"],
+    ["cancelled", "A agência cancelou"],
+  ] as const)("a mudança conta como a noite ficou: %s", (now, expected) => {
+    expect(teamEmail("night_updated", { ...facts, now }).text).toContain(expected);
   });
 });
 

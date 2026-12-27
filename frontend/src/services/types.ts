@@ -203,6 +203,8 @@ export type Overview = {
   waiting: number; // clientes que não responderam a uma remarcação
   skyLate: boolean; // o robô que confere o céu não aparece há mais de um dia
   toCheck: number; // noites que passaram sem pagamento nem falta
+  swaps: { guide: string; night: NightLabel }[]; // guias esperando a resposta da dona
+  issues: { guide: string; text: string; night: NightLabel }[]; // o que os relatórios contam
   next: AgendaNight | null;
   week: AgendaNight[];
   decisions: { kind: "closed_sky" | "few_bookings"; night: AgendaNight }[];
@@ -231,11 +233,12 @@ export type NewNights = {
 };
 export type NightsResult = {
   created: string[];
-  skipped: { date: string; reason: "guide_busy" | "tour_repeated" }[];
+  skipped: { date: string; reason: "guide_busy" | "guide_day_off" | "tour_repeated" }[];
 };
 
 // GET /v1/agenda/nights/:id
 export type NightDetail = AgendaNight & {
+  work: NightWork;
   place: { name: string; city: string };
   toReceiveCents: number;
   cancelReason: NightCancelReason | null;
@@ -439,5 +442,42 @@ export type SkyOffice = {
     people: number;
     night: { id: string; date: string; tour: string };
     to: string[];
+  }[];
+};
+
+/* O TRABALHO DO GUIA */
+
+export type NightLabel = { id: string; date: string; tour: string };
+export type RealSky = "clear" | "some_clouds" | "many_clouds" | "closed";
+
+// Dentro da página da noite
+export type NightWork = {
+  prep: { item: string; label: string; done: boolean }[];
+  reportOpen: boolean; // a partir do início do passeio
+  report: { sky: RealSky; seen: string; issue: string | null; author: string; date: string } | null;
+  swap: { status: "waiting" | "refused"; guide: string; reason: string; date: string } | null;
+};
+export type NewReport = { sky: RealSky; seen: string; issue?: string };
+
+// GET /v1/guide
+export type GuideNight = AgendaNight & {
+  durationMinutes: number;
+  prep: { done: number; total: number };
+  swapWaiting: boolean;
+  skyAlert: boolean; // há gente reservada, e a nota está abaixo do limite da dona
+};
+export type GuideHome = { nights: GuideNight[]; toReport: NightLabel[] };
+
+// GET /v1/guide/nights-done
+export type NightsDone = {
+  numbers: { nights: number; came: number; presence: number | null; toReport: number };
+  data: {
+    id: string;
+    date: string;
+    startsAt: string;
+    tour: { slug: string; name: string };
+    people: number;
+    came: number;
+    sky: RealSky | null; // null: falta o relatório
   }[];
 };

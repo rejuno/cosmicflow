@@ -36,6 +36,8 @@ export default [
     route("trilha-celeste/conta/equipe", "pages/Office/Team.tsx"),
     route("trilha-celeste/conta/ceu", "pages/Office/Sky.tsx"),
     route("trilha-celeste/conta/atividades", "pages/Office/Activities.tsx"),
+    route("trilha-celeste/conta/noites-feitas", "pages/Guide/NightsDone.tsx"),
+    route("trilha-celeste/conta/folgas", "pages/Guide/DaysOff.tsx"),
     route("trilha-celeste/conta/dados", "pages/Account/Details.tsx"),
   ]),
   // Entrar e criar conta ocupam a tela toda, sem o menu do site

@@ -125,13 +125,17 @@ type DecisionsProps = {
   toCheck: number;
   waiting: number;
   skyLate: boolean;
+  swaps: Data["swaps"];
+  issues: Data["issues"];
 };
 
-function Decisions({ list, toCheck, waiting, skyLate }: DecisionsProps) {
+function Decisions(props: DecisionsProps) {
+  const { list, toCheck, waiting, skyLate, swaps, issues } = props;
+  const others = toCheck + waiting + swaps.length + issues.length;
   return (
     <section className="card">
       <h2>Precisa de você</h2>
-      {list.length === 0 && toCheck === 0 && waiting === 0 && !skyLate && (
+      {list.length === 0 && others === 0 && !skyLate && (
         <p className="empty">Tudo em dia: nenhuma decisão esperando por você.</p>
       )}
       <ul className="decisions">
@@ -147,6 +151,20 @@ function Decisions({ list, toCheck, waiting, skyLate }: DecisionsProps) {
             </SiteLink>
           </li>
         )}
+        {swaps.map(({ guide, night }) => (
+          <li key={`swap-${night.id}`}>
+            <SiteLink to={LINKS.night(night.id)}>
+              <i className="dot-poor" aria-hidden="true" />
+              <span>
+                <b>
+                  {guide.split(" ")[0]} pediu troca em {formatShortDate(night.date)}
+                </b>
+                <small>{night.tour}</small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </SiteLink>
+          </li>
+        ))}
         {waiting > 0 && (
           <li>
             <SiteLink to={LINKS.bookingsWaiting}>
@@ -189,6 +207,20 @@ function Decisions({ list, toCheck, waiting, skyLate }: DecisionsProps) {
             </li>
           );
         })}
+        {issues.map(({ guide, text, night }) => (
+          <li key={`issue-${night.id}`}>
+            <SiteLink to={LINKS.night(night.id)}>
+              <i className="dot-fair" aria-hidden="true" />
+              <span>
+                <b>
+                  {guide.split(" ")[0]} contou de {formatShortDate(night.date)}
+                </b>
+                <small>{text}</small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </SiteLink>
+          </li>
+        ))}
       </ul>
       {list.length > SHOWN && <p className="empty">E mais {list.length - SHOWN}.</p>}
     </section>
@@ -253,6 +285,8 @@ export default function Overview({ me }: { me: Person }) {
               toCheck={data.toCheck}
               waiting={data.waiting}
               skyLate={data.skyLate}
+              swaps={data.swaps}
+              issues={data.issues}
             />
           </div>
           <Week nights={data.week} />

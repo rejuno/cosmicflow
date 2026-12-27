@@ -11,6 +11,7 @@ import { text } from "./account.ts";
 import { isoDate, slug } from "./common.ts";
 import { payment } from "./bookings.ts";
 import { nightSchema, nightSky } from "./catalog.ts";
+import { nightWork } from "./fieldWork.ts";
 
 export const agendaQuery = z.object({
   month: z
@@ -33,6 +34,7 @@ export type AgendaNight = z.infer<typeof agendaNight>;
 
 export const agendaMonth = z.object({ data: z.array(agendaNight) });
 
+const nightLabel = z.object({ id: z.uuid(), date: z.iso.date(), tour: z.string() });
 export const overview = z.object({
   numbers: z.object({
     nights: z.int().min(0).describe("Noites abertas nos próximos 30 dias"),
@@ -47,6 +49,12 @@ export const overview = z.object({
   skyLate: z.boolean().describe("O robô que confere o céu não aparece há mais de um dia"),
   next: agendaNight.nullable().describe("A próxima noite que já tem reserva"),
   week: z.array(agendaNight).describe("As noites dos próximos 7 dias"),
+  swaps: z
+    .array(z.object({ guide: z.string(), night: nightLabel }))
+    .describe("Guias que pediram troca e esperam a sua resposta"),
+  issues: z
+    .array(z.object({ guide: z.string(), text: z.string(), night: nightLabel }))
+    .describe("O que os guias contaram nos relatórios dos últimos 7 dias"),
   decisions: z
     .array(z.object({ kind: z.enum(DECISIONS), night: agendaNight }))
     .describe("O que pede uma decisão: céu abaixo do limite com reservas, ou poucas reservas"),
@@ -55,7 +63,7 @@ export type Overview = z.infer<typeof overview>;
 
 /* ABRIR NOITES */
 
-export const SKIP_REASONS = ["guide_busy", "tour_repeated"] as const;
+export const SKIP_REASONS = ["guide_busy", "guide_day_off", "tour_repeated"] as const;
 export type SkipReason = (typeof SKIP_REASONS)[number];
 
 const guideId = z.uuid({ error: "Escolha quem vai guiar" });
@@ -88,7 +96,7 @@ export const nightsResult = z.object({
   created: z.array(z.iso.date()).describe("As datas abertas"),
   skipped: z
     .array(z.object({ date: z.iso.date(), reason: z.enum(SKIP_REASONS) }))
-    .describe("As datas puladas: o guia já tem passeio, ou o passeio já tem noite"),
+    .describe("As datas puladas: o guia tem passeio ou folga, ou o passeio já tem noite"),
 });
 export type NightsResult = z.infer<typeof nightsResult>;
 
@@ -110,6 +118,7 @@ export type NightOptions = z.infer<typeof nightOptions>;
 /* UMA NOITE */
 
 export const nightDetail = agendaNight.extend({
+  work: nightWork,
   place: z.object({ name: z.string(), city: z.string() }),
   toReceiveCents: z.int().min(0).describe("Quanto falta receber. Quem faltou não conta"),
   receivedCents: z.int().min(0).describe("Quanto já foi pago no local"),

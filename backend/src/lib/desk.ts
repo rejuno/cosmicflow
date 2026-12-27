@@ -155,6 +155,13 @@ export function findDeskBooking(workspaceId: string, id: string) {
 }
 export type DeskDetailRow = NonNullable<Awaited<ReturnType<typeof findDeskBooking>>>;
 
+export async function findNightOfBooking(workspaceId: string, id: string): Promise<string | null> {
+  const select = { nightId: true };
+  return (
+    (await workspaceDb(workspaceId).booking.findFirst({ where: { id }, select }))?.nightId ?? null
+  );
+}
+
 /* AS AÇÕES. Cada uma tranca a noite antes de ler: receber e marcar falta juntos não passam os dois */
 
 export type DeskResult =

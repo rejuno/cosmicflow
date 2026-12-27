@@ -10,6 +10,7 @@ import { Prisma } from "../generated/prisma/client.ts";
 import type { NightBody } from "../schemas/agenda.ts";
 import { CAN_GUIDE, VALID_PAYMENT } from "./agenda.ts";
 import { record } from "./audit.ts";
+import { closeSwap, isDayOff, tellGuide } from "./fieldWork.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
 export function findAgendaNight(workspaceId: string, id: string) {
@@ -27,7 +28,29 @@ export function findAgendaNight(workspaceId: string, id: string) {
         select: {
           slug: true,
           name: true,
+          durationMinutes: true,
           place: { select: { name: true, city: true, latitude: true, longitude: true } },
+        },
+      },
+      prep: { select: { item: true } },
+      report: {
+        select: {
+          sky: true,
+          seen: true,
+          issue: true,
+          updatedAt: true,
+          author: { select: { name: true } },
+        },
+      },
+      swaps: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: {
+          guideId: true,
+          reason: true,
+          createdAt: true,
+          outcome: true,
+          guide: { select: { name: true } },
         },
       },
       bookings: {
@@ -63,6 +86,7 @@ export type NightChange =
   | { status: "past_time" }
   | { status: "guide_not_found" }
   | { status: "guide_busy" }
+  | { status: "guide_day_off" }
   | { status: "seats_taken"; taken: number }
   | { status: "done"; notified: number };
 
@@ -82,6 +106,7 @@ function tryToChange(
         startsAt: true,
         seats: true,
         status: true,
+        guideId: true,
         tour: { select: { name: true } },
         guide: { select: { name: true } },
         bookings: {
@@ -104,6 +129,8 @@ function tryToChange(
     await lockPerson(guideId); // retirar o acesso dela agora espera a nossa vez
     const guide = await db.user.findFirst({ select: { name: true }, where });
     if (!guide) return { status: "guide_not_found" };
+    const newGuide = guideId !== night.guideId;
+    if (newGuide && (await isDayOff(db, guideId, date))) return { status: "guide_day_off" };
 
     await db.night.update({ where: { id }, data: { startsAt, guideId, seats } });
     const changes = changesBetween([
@@ -114,6 +141,12 @@ function tryToChange(
     if (changes.length > 0) {
       const details = { tour: night.tour.name, date, changes };
       await record(db, actorId, { kind: "night_changed", details });
+    }
+    // Escolher outra pessoa é dizer sim a quem pediu a troca. Quem não pediu também fica sabendo
+    const accepted = newGuide && (await closeSwap(db, id, "accepted", now));
+    if (newGuide) await tellGuide(db, "night_assigned", { nightId: id, guideId, actorId });
+    if ((newGuide && !accepted) || (!newGuide && !sameTime)) {
+      await tellGuide(db, "night_updated", { nightId: id, guideId: night.guideId, actorId });
     }
     if (sameTime) return { status: "done", notified: 0 };
 

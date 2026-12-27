@@ -88,10 +88,12 @@ async function scene({ targetSeats = 6 } = {}) {
   return { from, to, other, ana, bia, first, second, actor, guide, cancel, key, read, book };
 }
 
+// O aviso ao guia tem os testes dele, em fieldWork.test.ts
+const isForGuide = (subject: string) => subject.startsWith("Noite cancelada");
 async function deliver(now = new Date()): Promise<Email[]> {
   const sent: Email[] = [];
   await deliverMessages(db, async (email) => void sent.push(email), now);
-  return sent;
+  return sent.filter(({ subject }) => !isForGuide(subject));
 }
 const codeIn = ({ text }: Email) => /remarcar#codigo=([\w-]+)/.exec(text)?.[1] ?? "";
 const linkCodeFor = async (emails: Email[], userEmail: string) =>
@@ -274,6 +276,7 @@ describe("responder pelo link", () => {
     const codes: string[] = [];
     vi.spyOn(console, "error").mockImplementation(() => {});
     const failing = async (email: Email) => {
+      if (isForGuide(email.subject)) return;
       if (codes.push(codeIn(email)) <= 2) throw new Error("fora do ar");
     };
     await deliverMessages(db, failing);

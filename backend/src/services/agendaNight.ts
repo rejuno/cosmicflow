@@ -1,6 +1,9 @@
 /*
  * SERVIÇO DA PÁGINA DA NOITE: quem vai, e o que a dona pode mudar. Não conhece o Express.
  */
+import { guideSeesContacts, listPrep, reportOpen } from "../domain/fieldWork.ts";
+import { can } from "../domain/permissions.ts";
+import type { Me } from "../schemas/account.ts";
 import { checkInOpen } from "../domain/checkIn.ts";
 import { received, toReceive } from "../domain/agenda.ts";
 import { changeNight, findAgendaNight } from "../lib/agendaNight.ts";
@@ -10,12 +13,22 @@ import { toNight, wrong } from "./agenda.ts";
 import { wakeCourier } from "./courier.ts";
 import { toPayment } from "./desk.ts";
 
+const notYours = () => new HttpError(403, "Esta noite não é sua");
 const notFound = () => new HttpError(404, "Noite não encontrada");
 
-export async function getNightDetail(workspaceId: string, id: string): Promise<NightDetail> {
+export interface Staff {
+  workspaceId: string;
+  actor: Me;
+}
+
+export async function getNightDetail(
+  { workspaceId, actor }: Staff,
+  id: string,
+): Promise<NightDetail> {
   const row = await findAgendaNight(workspaceId, id);
   if (!row) throw notFound();
-  const { bookings, tour, cancelReason, ...rest } = row;
+  if (!can(actor, "travelers:read", { guideId: row.guide.id })) throw notYours();
+  const { bookings, tour, cancelReason, prep, report, swaps, ...rest } = row;
   const { name, city, latitude, longitude } = tour.place;
   const now = new Date();
   const night = await toNight(
@@ -26,8 +39,25 @@ export async function getNightDetail(workspaceId: string, id: string): Promise<N
     },
     now,
   );
+  const [swap] = swaps;
+  const contacts = actor.role === "owner" || guideSeesContacts(night.date, now);
   return {
     ...night,
+    work: {
+      prep: listPrep(
+        tour.slug,
+        prep.map(({ item }) => item),
+      ),
+      reportOpen: reportOpen(row, now),
+      report: report && {
+        sky: report.sky,
+        seen: report.seen,
+        issue: report.issue,
+        author: report.author.name,
+        date: report.updatedAt.toISOString(),
+      },
+      swap: toSwap(swap?.guideId === row.guide.id ? swap : undefined),
+    },
     place: { name, city },
     cancelReason,
     toReceiveCents: toReceive(bookings),
@@ -42,13 +72,13 @@ export async function getNightDetail(workspaceId: string, id: string): Promise<N
         status: booking.status,
         people: booking.people,
         totalCents: booking.people * booking.unitPriceCents,
-        customer: { id: customer.id, name: customer.name, phone: customer.phone },
+        customer: { id: customer.id, name: customer.name, phone: contacts ? customer.phone : null },
         travelers: travelers.map((traveler) => traveler.name),
         guideNote: booking.guideNote,
         attendance: booking.attendance,
         payment: toPayment(payments[0]),
         emergencyContact:
-          emergencyContactName && emergencyContactPhone
+          contacts && emergencyContactName && emergencyContactPhone
             ? { name: emergencyContactName, phone: emergencyContactPhone }
             : null,
       };
@@ -56,13 +86,21 @@ export async function getNightDetail(workspaceId: string, id: string): Promise<N
   };
 }
 
-export async function editNight(
-  workspaceId: string,
-  actorId: string,
-  id: string,
-  body: NightBody,
-): Promise<NightChanged> {
-  const result = await changeNight(workspaceId, actorId, id, body);
+type SwapRow = NonNullable<Awaited<ReturnType<typeof findAgendaNight>>>["swaps"][number];
+
+// Uma troca aceita ou desfeita não diz mais nada a quem guia agora
+function toSwap(swap: SwapRow | undefined): NightDetail["work"]["swap"] {
+  if (!swap || (swap.outcome !== null && swap.outcome !== "refused")) return null;
+  return {
+    status: swap.outcome ?? "waiting",
+    guide: swap.guide.name,
+    reason: swap.reason,
+    date: swap.createdAt.toISOString(),
+  };
+}
+
+export async function editNight(staff: Staff, id: string, body: NightBody): Promise<NightChanged> {
+  const result = await changeNight(staff.workspaceId, staff.actor.id, id, body);
   switch (result.status) {
     case "not_found":
       throw notFound();
@@ -74,6 +112,8 @@ export async function editNight(
       throw wrong("guideId", "Escolha quem vai guiar");
     case "guide_busy":
       throw new HttpError(409, "Quem guia já tem um passeio nesta noite");
+    case "guide_day_off":
+      throw new HttpError(409, "Quem você escolheu marcou folga nesta data");
     case "seats_taken": {
       const { taken } = result;
       const already =
@@ -81,7 +121,7 @@ export async function editNight(
       throw new HttpError(409, `${already}: as vagas não podem ficar abaixo disso`);
     }
     case "done":
-      if (result.notified > 0) wakeCourier();
-      return { night: await getNightDetail(workspaceId, id), notified: result.notified };
+      wakeCourier();
+      return { night: await getNightDetail(staff, id), notified: result.notified };
   }
 }

@@ -9,7 +9,7 @@ import Score from "../../components/agency/Score";
 import SiteLink from "../../components/agency/SiteLink";
 import { LINKS } from "../../content/links";
 import { TOURS } from "../../content/tours";
-import { runsAgency, useAgendaNightQuery } from "../../hooks/agenda";
+import { useAgendaNightQuery, worksHere } from "../../hooks/agenda";
 import { useAccount } from "../../hooks/useAccount";
 import { phoneLink } from "../../lib/desk";
 import { capitalize, formatHour, formatLongDate, formatPrice, plural } from "../../lib/format";
@@ -18,6 +18,8 @@ import { REASONS } from "../../lib/reschedule";
 import { ApiError } from "../../services/api";
 import type { NightCancelled, NightDetail, Person } from "../../services/types";
 import TripSky from "../Account/TripSky";
+import FieldWork from "../Guide/FieldWork";
+import GuideNight from "../Guide/GuideNight";
 import CancelNight from "./CancelNight";
 import CheckInPanel from "./CheckInPanel";
 import EditNight from "./EditNight";
@@ -287,6 +289,7 @@ function NightView({ me, night }: { me: Person; night: NightDetail }) {
         <Bookings me={me} night={night} />
         <div className="office-stack">
           <Summary night={night} />
+          <FieldWork me={me} night={night} onChooseGuide={() => setEditing(true)} />
           {tour && night.sky?.status === "available" && (
             <div className="card">
               <TripSky place={tour.place} date={night.date} />
@@ -302,16 +305,23 @@ function NightOf({ me }: { me: Person }) {
   const [params] = useSearchParams();
   const id = params.get("noite") ?? "";
   const { data: night, error, isError, isFetching, refetch } = useAgendaNightQuery(me, id);
-  if (night) return <NightView key={night.id} me={me} night={night} />;
+  if (night) {
+    const View = me.role === "guide" ? GuideNight : NightView;
+    return <View key={night.id} me={me} night={night} />;
+  }
 
-  if (!id || (error instanceof ApiError && error.status === 404)) {
+  const guide = me.role === "guide";
+  const status = error instanceof ApiError ? error.status : 0;
+  if (!id || status === 404 || status === 403) {
     return (
       <OfficePage
-        title="Noite não encontrada"
-        subtitle="O endereço pode estar errado."
+        title={status === 403 ? "Esta noite não é sua" : "Noite não encontrada"}
+        subtitle={
+          status === 403 ? "Outra pessoa vai guiar esta noite." : "O endereço pode estar errado."
+        }
         action={
-          <SiteLink to={LINKS.agenda} className="btn btn--primary">
-            Ir para a agenda
+          <SiteLink to={guide ? LINKS.account : LINKS.agenda} className="btn btn--primary">
+            {guide ? "Ver as suas noites" : "Ir para a agenda"}
           </SiteLink>
         }
       />
@@ -326,6 +336,6 @@ function NightOf({ me }: { me: Person }) {
 
 export default function Night() {
   const { me } = useAccount();
-  if (!runsAgency(me)) return <Navigate to={LINKS.account} replace />;
+  if (!worksHere(me)) return <Navigate to={LINKS.account} replace />;
   return <NightOf me={me} />;
 }
