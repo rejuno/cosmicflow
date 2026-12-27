@@ -4,7 +4,7 @@ import Photo from "../../components/agency/Photo";
 import { photoUrl } from "../../content/photos";
 import "./office.css";
 
-type Props = { title: string; subtitle: string; action?: ReactNode; children: ReactNode };
+type Props = { title: string; subtitle: string; action?: ReactNode; children?: ReactNode };
 
 export default function OfficePage({ title, subtitle, action, children }: Props) {
   return (

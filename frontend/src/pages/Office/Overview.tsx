@@ -84,7 +84,9 @@ function NextNight({ night }: { night: AgendaNight | null }) {
       </div>
       <div>
         <p>Próxima saída</p>
-        <h2 id="next-night">{night.tour.name}</h2>
+        <h2 id="next-night">
+          <SiteLink to={LINKS.night(night.id)}>{night.tour.name}</SiteLink>
+        </h2>
         <p>
           {formatShortDate(night.date)}, às {formatHour(night.startsAt)}.
           {tour && ` ${tour.meeting.place}.`}
@@ -130,7 +132,7 @@ function Decisions({ list }: { list: Data["decisions"] }) {
           const { title, text } = decisionText(decision);
           return (
             <li key={decision.night.id}>
-              <SiteLink to={LINKS.agendaOf(decision.night)}>
+              <SiteLink to={LINKS.night(decision.night.id)}>
                 <i
                   className={decision.kind === "closed_sky" ? "dot-poor" : "dot-fair"}
                   aria-hidden="true"
@@ -168,7 +170,7 @@ function Week({ nights }: { nights: AgendaNight[] }) {
               <small>{formatHour(startsAt)}</small>
             </span>
             <span className="two-lines">
-              <b>{tour.name}</b>
+              <SiteLink to={LINKS.night(id)}>{tour.name}</SiteLink>
               <small>{guide.name}</small>
             </span>
             {sky && <Score sky={sky} />}

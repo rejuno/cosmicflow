@@ -14,6 +14,7 @@ const RULES = {
   "messages:own": { customer: "always" },
   "agenda:read": { owner: "always" },
   "nights:open": { owner: "always" },
+  "nights:edit": { owner: "always" }, // horário, guia e vagas. Cancelar é "nights:change"
   "travelers:read": { guide: "ownNights", owner: "always" },
   "nights:change": { guide: "ownNights", owner: "always" },
   "attendance:record": { guide: "ownNights", owner: "always" },

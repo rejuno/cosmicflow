@@ -28,6 +28,7 @@ export function stillMakesSense(message: Situation, now: Date): boolean {
   const { kind, createdAt, user, booking } = message;
   switch (kind) {
     case "booking_confirmed":
+    case "night_changed":
       return booking !== null && booking.status !== "cancelled";
     case "booking_cancelled":
       return booking?.status === "cancelled";
@@ -41,7 +42,7 @@ export function stillMakesSense(message: Situation, now: Date): boolean {
   }
 }
 
-export type BookingKind = "booking_confirmed" | "booking_cancelled";
+export type BookingKind = "booking_confirmed" | "booking_cancelled" | "night_changed";
 export type AccountKind = Exclude<MessageKind, BookingKind>;
 
 export interface BookingFacts {
@@ -89,6 +90,21 @@ export function bookingEmail(
   }
 
   const deadline = freeCancelUntil(startsAt);
+  if (kind === "night_changed") {
+    return {
+      subject: `Novo horário: ${tourName}`,
+      text: [
+        hello,
+        `O horário do seu passeio mudou. Agora ele começa ${when(startsAt)}.`,
+        `A reserva ${code} continua valendo, com o mesmo preço e o mesmo ponto de encontro: ${facts.placeName}.`,
+        deadline > now
+          ? `Não dá para você nesse horário? Cancele sem custo até ${when(deadline)}: ${trip}`
+          : `Não dá para você nesse horário? Fale com a agência. Os detalhes estão aqui: ${trip}`,
+        "Trilha Celeste",
+      ].join("\n\n"),
+    };
+  }
+
   return {
     subject: `Reserva confirmada: ${tourName}`,
     text: [

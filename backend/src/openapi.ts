@@ -30,10 +30,16 @@ import {
 import {
   agendaMonth,
   agendaQuery,
+  nightBody,
+  nightChanged,
+  nightDetail,
   nightOptions,
   nightsBody,
   nightsResult,
+  officeTour,
+  officeTours,
   overview,
+  tourBody,
 } from "./schemas/agenda.ts";
 import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
@@ -429,6 +435,74 @@ export const openapi = {
         },
       },
     },
+    "/v1/agenda/nights/{id}": {
+      parameters: [
+        { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+      ],
+      get: {
+        operationId: "getAgendaNight",
+        summary: "Uma noite, com quem reservou. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A noite", nightDetail),
+          ...NO_LOGIN,
+          403: error("Só a dona vê a agenda inteira"),
+          404: error("Noite não encontrada"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+      put: {
+        operationId: "changeNight",
+        summary: "Muda horário, guia e vagas. Só para a dona",
+        description: "Se o horário mudar, cada cliente com reserva recebe um aviso.",
+        ...NEEDS_LOGIN,
+        requestBody: body(nightBody),
+        responses: {
+          200: ok("A noite como ficou, e quantos clientes serão avisados", nightChanged),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona muda a agenda"),
+          404: error("Noite não encontrada"),
+          409: error("Já começou, o guia está ocupado ou há mais pessoas do que as vagas pedidas"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/tours": {
+      get: {
+        operationId: "listOfficeTours",
+        summary: "Os passeios, com o que a dona pode mudar. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("Os passeios", officeTours),
+          ...NO_LOGIN,
+          403: error("Só a dona muda os passeios"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/tours/{slug}": {
+      parameters: [{ name: "slug", in: "path", required: true, schema: toSchema(slug) }],
+      put: {
+        operationId: "changeTour",
+        summary: "Muda preço, vagas de costume e resumo. Só para a dona",
+        description: "O preço novo vale só para as reservas novas.",
+        ...NEEDS_LOGIN,
+        requestBody: body(tourBody),
+        responses: {
+          200: ok("O passeio como ficou", officeTour),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona muda os passeios"),
+          404: error("Passeio não encontrado"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
     "/v1/bookings": {
       post: {
         operationId: "createBooking",
@@ -444,7 +518,9 @@ export const openapi = {
           ...NO_LOGIN,
           403: error("Só clientes reservam"),
           404: error("Noite não encontrada"),
-          409: error("Lotou, já começou, foi cancelada ou a pessoa já reservou esta noite"),
+          409: error(
+            "Lotou, já começou, foi cancelada, o preço mudou ou a pessoa já reservou esta noite",
+          ),
           ...TOO_MANY,
           ...INTERNAL,
         },

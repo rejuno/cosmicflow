@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const messageSchema = z.object({
   id: z.uuid(),
-  kind: z.enum(["booking_confirmed", "booking_cancelled"]),
+  kind: z.enum(["booking_confirmed", "booking_cancelled", "night_changed"]),
   status: z
     .enum(["pending", "sent", "simulated", "failed"])
     .describe("Esperando, enviada, só mostrada aqui, ou não foi possível enviar"),

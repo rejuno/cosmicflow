@@ -45,6 +45,7 @@ const OFFICE: { name: string; items: MenuItem[] }[] = [
     items: [
       { to: LINKS.account, label: "Visão geral", icon: "overview" },
       { to: LINKS.agenda, label: "Agenda", icon: "date" },
+      { to: LINKS.officeTours, label: "Passeios", icon: "star" },
     ],
   },
   { name: "Sistema", items: [{ to: LINKS.details, label: "Minha conta", icon: "person" }] },
@@ -54,6 +55,8 @@ const useCurrentPath = () => useLocation().pathname.replace(/(.)\/$/, "$1");
 
 function OfficeRail({ me, signOut }: AccountContext) {
   const pathname = useCurrentPath();
+  // A página de uma noite faz parte da Agenda
+  const current = pathname === LINKS.night("").split("?")[0] ? LINKS.agenda : pathname;
   const waiting = useOverviewQuery(me).data?.decisions.length ?? 0;
 
   return (
@@ -70,7 +73,7 @@ function OfficeRail({ me, signOut }: AccountContext) {
           <div key={name}>
             <p>{name}</p>
             {items.map(({ to, label, icon }) => (
-              <SiteLink key={to} to={to} aria-current={to === pathname ? "page" : undefined}>
+              <SiteLink key={to} to={to} aria-current={to === current ? "page" : undefined}>
                 <LineIcon name={icon} />
                 {label}{" "}
                 {to === LINKS.account && waiting > 0 && (

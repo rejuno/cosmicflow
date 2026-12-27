@@ -28,8 +28,22 @@
   min-width: 0;
 }
 .trilha .two-lines b,
-.trilha .office-table td > b {
+.trilha .two-lines a,
+.trilha .office-table td > a {
   font-weight: 600;
+}
+/* o nome do passeio leva à página da noite */
+.trilha .two-lines a,
+.trilha .office-table td > a,
+.trilha .next-night h2 a {
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.trilha .two-lines a:hover,
+.trilha .office-table td > a:hover,
+.trilha .next-night h2 a:hover {
+  color: var(--pink);
 }
 .trilha .two-lines small {
   font-size: 14px;
@@ -315,6 +329,10 @@
   border-radius: 9px;
   line-height: 1.25;
   background: color-mix(in oklab, var(--star) 9%, transparent);
+  text-decoration: none;
+}
+.trilha .event:hover {
+  background: color-mix(in oklab, var(--star) 17%, transparent);
 }
 .trilha .event i {
   width: 8px;
@@ -365,6 +383,111 @@
 }
 .trilha .office-table :is(th, td):last-child {
   padding-right: 24px;
+}
+
+/* ---------- uma noite ---------- */
+.trilha .night-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+/* sem mensagem, não ocupa lugar. Continua na página para o leitor de tela avisar a mudança */
+.trilha .saved:not(:empty) {
+  padding: 14px 20px;
+  border-radius: 14px;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--good) 18%, transparent);
+}
+.trilha .saved:empty {
+  position: absolute;
+}
+.trilha .office-stack {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+.trilha .office-stack .panel {
+  display: grid;
+  gap: 12px;
+}
+.trilha .office-stack .panel p {
+  font-size: 14px;
+  color: #cbc1da;
+}
+.trilha .office-stack .rows .night-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trilha .office-stack .rows > div {
+  align-items: center;
+}
+.trilha .guests > li {
+  padding: 18px 0;
+}
+.trilha .guests > li + li {
+  border-top: 1px solid var(--line);
+}
+.trilha .guests > li:last-child {
+  padding-bottom: 0;
+}
+.trilha .guests__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin-bottom: 6px;
+}
+.trilha .guests h3 {
+  font-size: 23px;
+}
+.trilha .guests__head span {
+  font-weight: 600;
+}
+.trilha .guests .rows {
+  font-size: 15px;
+}
+.trilha .guests .rows > div {
+  padding: 7px 0;
+  border: 0;
+}
+
+/* ---------- passeios ---------- */
+.trilha .office-tours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+.trilha .screen--office .office-tour {
+  display: grid;
+  grid-template-rows: 170px 1fr;
+  padding: 0;
+  overflow: clip;
+}
+.trilha .office-tour > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.trilha .office-tour > div {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 12px;
+  padding: 20px 22px 22px;
+}
+.trilha .office-tour h2 {
+  font-size: 26px;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.trilha .office-tour p {
+  font-size: 15px;
+  color: #cbc1da;
+}
+.trilha .office-tour .rows {
+  font-size: 15px;
 }
 
 /* ---------- janela ---------- */

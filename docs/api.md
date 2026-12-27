@@ -38,6 +38,10 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/agenda/overview` | Os números, a próxima saída e o que pede uma decisão. Só para a dona. |
 | `GET /v1/agenda/options` | O que o formulário de nova noite já traz preenchido. Só para a dona. |
 | `POST /v1/agenda/nights` | Abre uma noite, ou uma por semana, e diz quais datas pulou. Só para a dona. |
+| `GET /v1/agenda/nights/:id` | Uma noite, com quem reservou e os contatos. Só para a dona. |
+| `PUT /v1/agenda/nights/:id` | Muda horário, guia e vagas. Se o horário mudar, avisa quem reservou. Só para a dona. |
+| `GET /v1/agenda/tours` | Os passeios, com o que a dona pode mudar. Só para a dona. |
+| `PUT /v1/agenda/tours/:slug` | Muda preço, vagas de costume e resumo. O preço vale só para reservas novas. Só para a dona. |
 | `POST /v1/bookings` | Reserva. Só para clientes. |
 | `GET /v1/bookings` | As reservas de quem pede |
 | `GET /v1/bookings/{id}` | Uma reserva de quem pede, com a nota do céu e se dá para cancelar |
@@ -99,7 +103,7 @@ Toda resposta traz o cabeçalho `X-Request-Id`, com o número do pedido. Em um e
 | 400 | Um filtro ou campo está errado. `details` diz qual. |
 | 401 | Falta entrar na conta, ou o e-mail, a senha ou o código não conferem |
 | 403 | Sua conta não pode fazer isso, ou o pedido veio de outro site |
-| 409 | O e-mail já tem conta, o código do celular já está ativo, ou a noite não aceita a reserva: lotou, já começou, foi cancelada ou a pessoa já reservou. Também quando não dá mais para cancelar ou mudar a reserva |
+| 409 | O e-mail já tem conta, o código do celular já está ativo, ou a noite não aceita a reserva: lotou, já começou, foi cancelada, o preço mudou ou a pessoa já reservou. Também quando não dá mais para cancelar ou mudar a reserva |
 | 404 | O passeio, a noite, a reserva ou o endereço não existe |
 | 429 | Pedidos demais em um minuto, ou senhas e códigos errados demais |
 | 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |

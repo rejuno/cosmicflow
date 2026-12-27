@@ -13,6 +13,11 @@ export const bookingBody = z.object({
   idempotencyKey: z
     .uuid({ error: "Falta o número da tentativa" })
     .describe("Sorteado a cada tentativa. Repetir o mesmo não cria outra reserva"),
+  seenPriceCents: z
+    .int({ error: "O preço visto deve ser um número" })
+    .positive("O preço visto deve ser maior que zero")
+    .optional()
+    .describe("O preço por pessoa que a tela mostrou. Se ele mudou, a reserva é recusada"),
 });
 export type BookingBody = z.infer<typeof bookingBody>;
 

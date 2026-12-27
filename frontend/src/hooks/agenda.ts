@@ -1,6 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAgenda, getNightOptions, getOverview, getTeam, openNights } from "../services/agenda";
-import type { Person } from "../services/types";
+import {
+  changeNight,
+  changeTour,
+  getAgenda,
+  getAgendaNight,
+  getNightOptions,
+  getOfficeTours,
+  getOverview,
+  getTeam,
+  openNights,
+} from "../services/agenda";
+import type { NightChange, Person, TourChange } from "../services/types";
 
 // Sem o código do celular, o servidor recusaria. Na demonstração, ele não é pedido
 export const runsAgency = (me: Person) =>
@@ -40,14 +50,41 @@ export function useNightOptionsQuery(me: Person) {
   });
 }
 
-export function useOpenNights(me: Person) {
+export function useAgendaNightQuery(me: Person, id: string) {
+  return useQuery({
+    queryKey: [...keyOf(me), "night", id],
+    queryFn: () => getAgendaNight(id),
+    enabled: runsAgency(me) && Boolean(id),
+    staleTime: FRESH,
+  });
+}
+
+export function useOfficeToursQuery(me: Person) {
+  return useQuery({
+    queryKey: [...keyOf(me), "tours"],
+    queryFn: getOfficeTours,
+    enabled: runsAgency(me),
+  });
+}
+
+// Toda mudança da dona aparece nas telas dela e no site
+function useOfficeAction<T, R>(me: Person, action: (data: T) => Promise<R>) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: openNights,
+    mutationFn: action,
     // Também quando dá errado: a tela podia estar desatualizada
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: keyOf(me) });
-      queryClient.invalidateQueries({ queryKey: ["nights"] }); // as noites do site
+      queryClient.invalidateQueries({ queryKey: ["nights"] });
+      queryClient.invalidateQueries({ queryKey: ["tours"] });
     },
   });
 }
+
+export const useOpenNights = (me: Person) => useOfficeAction(me, openNights);
+
+export const useChangeNight = (me: Person, id: string) =>
+  useOfficeAction(me, (data: NightChange) => changeNight(id, data));
+
+export const useChangeTour = (me: Person, slug: string) =>
+  useOfficeAction(me, (data: TourChange) => changeTour(slug, data));

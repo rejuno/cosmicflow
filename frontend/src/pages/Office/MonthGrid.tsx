@@ -1,4 +1,6 @@
 // O MÊS NO CALENDÁRIO: cada noite com horário, vagas e a cor da nota do céu
+import SiteLink from "../../components/agency/SiteLink";
+import { LINKS } from "../../content/links";
 import { TOURS } from "../../content/tours";
 import { DAYS_AHEAD } from "../../lib/agenda";
 import {
@@ -29,14 +31,14 @@ function Event({ night }: { night: AgendaNight }) {
   ].filter(Boolean);
 
   return (
-    <div className={`event${cancelled ? " event--cancelled" : ""}`}>
+    <SiteLink to={LINKS.night(night.id)} className={`event${cancelled ? " event--cancelled" : ""}`}>
       <span className="sr-only">{full.join(", ")}</span>
       <i className={level ? LEVEL_DOTS[level.level] : "dot-unknown"} aria-hidden="true" />
       <b aria-hidden="true">{short}</b>
       <small aria-hidden="true">
         {cancelled ? "Cancelada" : `${formatHour(startsAt)}, ${takenSeats}/${seats}`}
       </small>
-    </div>
+    </SiteLink>
   );
 }
 
