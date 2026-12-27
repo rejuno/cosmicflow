@@ -27,6 +27,7 @@ export function checkVariables(env: NodeJS.ProcessEnv): Check[] {
       : error("ALLOWED_ORIGINS: falta. Copie a linha do .env.example"),
     checkAuthSecret(env.BETTER_AUTH_SECRET),
     checkMailpit(env.MAILPIT_URL),
+    checkJobSecret(env.JOB_SECRET),
   ];
 }
 
@@ -67,6 +68,13 @@ function checkMailpit(value?: string): Check {
   return /^https?:$/.test(URL.parse(value)?.protocol ?? "")
     ? ok("MAILPIT_URL: preenchida")
     : error("MAILPIT_URL: o endereço precisa começar com http://");
+}
+
+function checkJobSecret(value?: string): Check {
+  if (!value) return optional("JOB_SECRET: sem ela, só a dona confere o céu, pela tela");
+  return value.length >= 32
+    ? ok("JOB_SECRET: preenchida")
+    : error("JOB_SECRET: precisa ter 32 caracteres ou mais");
 }
 
 // O que cada erro do banco quer dizer, sem repetir a mensagem original

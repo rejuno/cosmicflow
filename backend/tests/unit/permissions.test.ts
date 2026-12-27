@@ -14,6 +14,7 @@ describe("quem pode o quê", () => {
   it.each([
     ["bookings:own", true, false, false, false],
     ["messages:own", true, false, false, false],
+    ["sky:watch", true, false, false, false],
     ["agenda:read", false, false, false, true],
     ["nights:open", false, false, false, true],
     ["nights:edit", false, false, false, true],
@@ -25,6 +26,7 @@ describe("quem pode o quê", () => {
     ["prices:change", false, false, false, true],
     ["team:manage", false, false, false, true],
     ["audit:read", false, false, false, true],
+    ["alerts:manage", false, false, false, true],
     ["finance:read", false, false, false, true],
   ])("%s", (action, asCustomer, asGuide, asOtherGuide, asOwner) => {
     expect([

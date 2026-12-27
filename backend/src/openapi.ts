@@ -70,6 +70,14 @@ import {
   team,
   teamMember,
 } from "./schemas/team.ts";
+import {
+  alertEmailBody,
+  dailyJob,
+  limitBody,
+  skyChecked,
+  skyOffice,
+  watchList,
+} from "./schemas/skyWatch.ts";
 import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
@@ -653,6 +661,69 @@ export const openapi = {
         },
       },
     },
+    "/v1/agenda/sky": {
+      get: {
+        operationId: "getSkyOffice",
+        summary: "A previsão, as noites em risco e quem recebe os alertas. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("O céu da agência", skyOffice),
+          ...NO_LOGIN,
+          403: error("Só a dona cuida dos alertas"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/sky/check": {
+      post: {
+        operationId: "checkSkyNow",
+        summary: "Confere o céu agora. Repetir não repete avisos. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("O que foi conferido e avisado", skyChecked),
+          ...NO_LOGIN,
+          403: error("Só a dona cuida dos alertas"),
+          503: error("A previsão do tempo não respondeu"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/sky/limit": {
+      put: {
+        operationId: "changeAlertLimit",
+        summary: "Muda a nota que gera um alerta. Só para a dona",
+        ...NEEDS_LOGIN,
+        requestBody: body(limitBody),
+        responses: {
+          200: ok("O céu da agência", skyOffice),
+          400: error("O limite vai de 1 a 9, de meio em meio"),
+          ...NO_LOGIN,
+          403: error("Só a dona cuida dos alertas"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/sky/people/{id}": {
+      parameters: PERSON_ID,
+      put: {
+        operationId: "changeAlertEmail",
+        summary: "Liga ou desliga os alertas de alguém da equipe. Só para a dona",
+        ...NEEDS_LOGIN,
+        requestBody: body(alertEmailBody),
+        responses: {
+          200: ok("O céu da agência", skyOffice),
+          400: error("Falta dizer se a pessoa recebe"),
+          ...NO_LOGIN,
+          403: error("Só a dona cuida dos alertas"),
+          404: error("Não é da equipe"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
     "/v1/agenda/bookings": {
       get: {
         operationId: "listDeskBookings",
@@ -1032,6 +1103,66 @@ export const openapi = {
         },
       },
     },
+    "/v1/watches": {
+      get: {
+        operationId: "listWatches",
+        summary: "As noites que a pessoa pediu para acompanhar",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("Os pedidos que ainda esperam", watchList),
+          ...NO_LOGIN,
+          403: error("Só clientes pedem este aviso"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/watches/{id}": {
+      parameters: [ID],
+      put: {
+        operationId: "watchNight",
+        summary: "Avise se o céu desta noite melhorar",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("Os pedidos que ainda esperam", watchList),
+          ...NO_LOGIN,
+          403: error("Só clientes pedem este aviso"),
+          404: error("A noite não existe, começou ou foi cancelada"),
+          409: error("O céu já está melhor, ou a previsão ainda não saiu"),
+          503: error("A previsão do tempo não respondeu"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+      delete: {
+        operationId: "stopWatching",
+        summary: "Não avise mais",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("Os pedidos que ainda esperam", watchList),
+          ...NO_LOGIN,
+          403: error("Só clientes pedem este aviso"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/jobs/sky-watch": {
+      post: {
+        operationId: "runSkyWatch",
+        summary:
+          "A tarefa do robô: confere o céu, avisa quem precisa e apaga as demonstrações vencidas",
+        description: "Só com o segredo combinado, no cabeçalho Authorization.",
+        security: [{ job: [] }],
+        responses: {
+          200: ok("O que foi feito", dailyJob),
+          401: error("O segredo não confere"),
+          503: error("A previsão não respondeu, ou falta configurar o segredo"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
     "/v1/sky-score": {
       get: {
         operationId: "getSkyScore",
@@ -1050,6 +1181,7 @@ export const openapi = {
   components: {
     schemas: { Error: toSchema(errorBody) },
     securitySchemes: {
+      job: { type: "http", scheme: "bearer" },
       session: {
         type: "apiKey",
         in: "cookie",

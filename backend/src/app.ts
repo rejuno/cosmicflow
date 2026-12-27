@@ -19,6 +19,8 @@ import accountRouter from "./routes/account.ts";
 import bookingsRouter from "./routes/bookings.ts";
 import agendaRouter from "./routes/agenda.ts";
 import rescheduleRouter from "./routes/reschedule.ts";
+import jobsRouter from "./routes/jobs.ts";
+import watchesRouter from "./routes/watches.ts";
 import messagesRouter from "./routes/messages.ts";
 import twoFactorRouter from "./routes/twoFactor.ts";
 import { accountLimits } from "./middlewares/accountLimits.ts";
@@ -51,6 +53,7 @@ app.use(
     "/v1/bookings",
     "/v1/messages",
     "/v1/reschedule",
+    "/v1/watches",
   ],
   ...accountLimits,
   onlyFromOurSite,
@@ -60,6 +63,8 @@ app.use(
   ["/api", "/v1/sky-score", "/v1/tours", "/v1/nights", "/v1/openapi.json"],
   createApiLimiter(),
 );
+// O robô chega direto aqui, duas vezes por dia. Quem tenta adivinhar o segredo para no limite
+app.use("/v1/jobs", createApiLimiter(10), neverStore, jobsRouter);
 app.use("/api/apod", apodRouter);
 app.use("/api/moon", moonRouter);
 app.use("/api/astronaut", astronautRouter);
@@ -75,6 +80,7 @@ app.use("/v1/agenda", agendaRouter);
 app.use("/v1/bookings", bookingsRouter);
 app.use("/v1/reschedule", rescheduleRouter);
 app.use("/v1/messages", messagesRouter);
+app.use("/v1/watches", watchesRouter);
 app.use("/v1/auth/two-factor", twoFactorRouter);
 app.use(notFound);
 app.use(errorHandler);

@@ -109,7 +109,7 @@ function decisionText({ kind, night }: Data["decisions"][number]) {
   const score = night.sky?.status === "available" ? formatScore(night.sky.score) : "";
   return kind === "closed_sky"
     ? {
-        title: `Céu fechado em ${day}`,
+        title: `Céu ruim em ${day}`,
         text: `${night.tour.name}, ${people(night.takenSeats)}. Nota do céu: ${score}.`,
       }
     : {
@@ -120,16 +120,33 @@ function decisionText({ kind, night }: Data["decisions"][number]) {
 
 const SHOWN = 5;
 
-type DecisionsProps = { list: Data["decisions"]; toCheck: number; waiting: number };
+type DecisionsProps = {
+  list: Data["decisions"];
+  toCheck: number;
+  waiting: number;
+  skyLate: boolean;
+};
 
-function Decisions({ list, toCheck, waiting }: DecisionsProps) {
+function Decisions({ list, toCheck, waiting, skyLate }: DecisionsProps) {
   return (
     <section className="card">
       <h2>Precisa de você</h2>
-      {list.length === 0 && toCheck === 0 && waiting === 0 && (
+      {list.length === 0 && toCheck === 0 && waiting === 0 && !skyLate && (
         <p className="empty">Tudo em dia: nenhuma decisão esperando por você.</p>
       )}
       <ul className="decisions">
+        {skyLate && (
+          <li>
+            <SiteLink to={LINKS.sky}>
+              <i className="dot-fair" aria-hidden="true" />
+              <span>
+                <b>O robô do céu está atrasado</b>
+                <small>Ele não confere a previsão há mais de um dia.</small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </SiteLink>
+          </li>
+        )}
         {waiting > 0 && (
           <li>
             <SiteLink to={LINKS.bookingsWaiting}>
@@ -231,7 +248,12 @@ export default function Overview({ me }: { me: Person }) {
           <Numbers numbers={data.numbers} />
           <div className="office-pair">
             <NextNight night={data.next} />
-            <Decisions list={data.decisions} toCheck={data.toCheck} waiting={data.waiting} />
+            <Decisions
+              list={data.decisions}
+              toCheck={data.toCheck}
+              waiting={data.waiting}
+              skyLate={data.skyLate}
+            />
           </div>
           <Week nights={data.week} />
         </>

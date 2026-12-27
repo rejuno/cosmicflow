@@ -36,7 +36,9 @@ async function deliverOne(db: Db, id: string, send: SendEmail | null, now: Date)
   if (!message) return; // a demonstração se apagou
   const { booking } = message;
   const waitsAnswer = booking?.links.some(({ outcome }) => outcome === null) ?? false;
-  if (!stillMakesSense({ ...message, booking: booking && { ...booking, waitsAnswer } }, now)) {
+  const night = (message.alert ?? message.watch)?.night ?? null;
+  const situation = { ...message, night, booking: booking && { ...booking, waitsAnswer } };
+  if (!stillMakesSense(situation, now)) {
     return finishMessage(db, id, "skipped", now);
   }
   // As pessoas da demonstração são inventadas: nada sai de verdade para elas

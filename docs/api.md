@@ -58,6 +58,10 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/agenda/customers/sheet` | A planilha (CSV) dos clientes. Só para a dona. |
 | `GET /v1/agenda/customers/:id` | A ficha de um cliente, com todas as reservas. Só para a dona. |
 | `PUT /v1/agenda/nights/:id` | Muda horário, guia e vagas. Se o horário mudar, avisa quem reservou. Só para a dona. |
+| `GET /v1/agenda/sky` | A previsão de cada lugar, as noites em risco, o limite e quem recebe os alertas. Só para a dona. |
+| `POST /v1/agenda/sky/check` | Confere o céu agora. Repetir não repete avisos. Só para a dona. |
+| `PUT /v1/agenda/sky/limit` | Muda a nota que gera um alerta, de 1 a 9. Só para a dona. |
+| `PUT /v1/agenda/sky/people/:id` | Liga ou desliga os alertas de alguém da equipe. Só para a dona. |
 | `GET /v1/agenda/tours` | Os passeios, com o que a dona pode mudar. Só para a dona. |
 | `PUT /v1/agenda/tours/:slug` | Muda preço, vagas de costume e resumo. O preço vale só para reservas novas. Só para a dona. |
 | `POST /v1/bookings` | Reserva. Só para clientes. |
@@ -69,6 +73,10 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `POST /v1/reschedule` | A mesma proposta, com o código do e-mail e sem login |
 | `POST /v1/reschedule/answer` | A mesma resposta, com o código. Vale uma vez. |
 | `GET /v1/messages` | Os e-mails da agência para quem pede, os 50 mais recentes. Só para clientes. |
+| `GET /v1/watches` | As noites de céu fechado que a pessoa acompanha. Só para clientes. |
+| `PUT /v1/watches/:id` | Avise se o céu desta noite melhorar. Só para clientes. |
+| `DELETE /v1/watches/:id` | Não avise mais. Só para clientes. |
+| `POST /v1/jobs/sky-watch` | A tarefa do robô: confere o céu e apaga as demonstrações vencidas. Só com o segredo dela ([decisão 0021](decisoes/0021-vigia-do-ceu.md)). |
 | `PUT /v1/bookings/{id}/travelers` | Diz quem vai, o recado para o guia e o contato de emergência. Substitui o que havia antes. |
 
 Para reservar, envie `{ "nightId": "...", "people": 2, "idempotencyKey": "..." }`. A chave é um UUID sorteado a cada tentativa. Se a resposta não chegar, repita o pedido com a mesma chave: o servidor devolve a reserva que já fez, com o código 200 em vez de 201.
@@ -129,5 +137,6 @@ Toda resposta traz o cabeçalho `X-Request-Id`, com o número do pedido. Em um e
 | 404 | O passeio, a noite, a reserva ou o endereço não existe |
 | 410 | O link de remarcação já foi usado, foi trocado por outro ou venceu |
 | 429 | Pedidos demais em um minuto, ou senhas e códigos errados demais |
+| 503 | A previsão não respondeu, e sem ela não dá para fazer o pedido |
 | 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |
 | 502 | Só em `/v1/sky-score`: a previsão não respondeu |

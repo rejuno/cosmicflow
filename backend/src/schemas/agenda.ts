@@ -44,11 +44,12 @@ export const overview = z.object({
   }),
   toCheck: z.int().min(0).describe("Reservas de noites passadas sem pagamento nem falta"),
   waiting: z.int().min(0).describe("Clientes que não responderam a uma remarcação"),
+  skyLate: z.boolean().describe("O robô que confere o céu não aparece há mais de um dia"),
   next: agendaNight.nullable().describe("A próxima noite que já tem reserva"),
   week: z.array(agendaNight).describe("As noites dos próximos 7 dias"),
   decisions: z
     .array(z.object({ kind: z.enum(DECISIONS), night: agendaNight }))
-    .describe("O que pede uma decisão: céu fechado com reservas, ou poucas reservas"),
+    .describe("O que pede uma decisão: céu abaixo do limite com reservas, ou poucas reservas"),
 });
 export type Overview = z.infer<typeof overview>;
 

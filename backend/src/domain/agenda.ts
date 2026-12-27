@@ -3,6 +3,7 @@
  * Regra pura: recebe as noites já lidas e a hora.
  */
 import type { Attendance } from "../generated/prisma/enums.ts";
+import { FAIR_SCORE } from "./skyScore.ts";
 import type { NightSky } from "../schemas/catalog.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -35,20 +36,20 @@ export const received = (bookings: Bill[]) =>
 export const countPeople = (bookings: { people: number }[]) =>
   bookings.reduce((sum, { people }) => sum + people, 0);
 
-// Sem previsão não há o que decidir ainda
-export function decisionFor(night: Night, now: Date): DecisionKind | null {
+// Sem previsão não há o que decidir ainda. O limite é o mesmo do alerta, escolhido pela dona
+export function decisionFor(night: Night, now: Date, limit = FAIR_SCORE): DecisionKind | null {
   const { sky, takenSeats, seats } = night;
   if (sky?.status !== "available") return null;
-  if (sky.level === "poor") return takenSeats > 0 ? "closed_sky" : null;
+  if (sky.score < limit) return takenSeats > 0 ? "closed_sky" : null;
   const hours = (Date.parse(night.startsAt) - now.getTime()) / HOUR;
   const few = takenSeats / seats < FEW_BOOKINGS_SHARE;
   return few && hours <= FEW_BOOKINGS_HOURS ? "few_bookings" : null;
 }
 
 // Céu fechado primeiro: há gente para avisar. Depois, da noite mais perto para a mais longe
-export function listDecisions<N extends Night>(nights: N[], now: Date) {
+export function listDecisions<N extends Night>(nights: N[], now: Date, limit?: number) {
   const found = nights.flatMap((night) => {
-    const kind = decisionFor(night, now);
+    const kind = decisionFor(night, now, limit);
     return kind ? [{ kind, night }] : [];
   });
   return found.sort(

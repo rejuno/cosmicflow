@@ -60,7 +60,7 @@ export default function SkyCard({ sky, date, children }: Props) {
           {moonName(phase)}. {moonHint(phase)}. {TIPS[level]}
         </p>
       </div>
-      {children}
+      {children && <div className="sky-card__actions">{children}</div>}
     </section>
   );
 }

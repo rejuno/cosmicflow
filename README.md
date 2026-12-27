@@ -55,7 +55,7 @@ Os nomes, as reservas e as notas destas telas são de exemplo.
 | Conta: cadastro, entrada, troca de senha e código do celular | ✅ Pronto |
 | Área do cliente: viagens, previsão, cancelamento e mensagens | ✅ Pronta |
 | E-mails | ✅ Chegam a uma caixa de teste, no computador. No site no ar, o envio ainda não está ligado |
-| Área da dona e área do guia | 🚧 Em construção. A dona já tem a visão geral e a agenda, abre, muda e cancela noites, remarca um grupo inteiro, cuida das reservas e dos clientes, registra pagamento e presença, reserva por alguém, baixa planilhas, muda preços, cuida da equipe e consulta quem mudou o quê. As outras telas podem ser vistas na demonstração |
+| Área da dona e área do guia | 🚧 Em construção. A dona já tem a visão geral e a agenda, abre, muda e cancela noites, remarca um grupo inteiro, cuida das reservas e dos clientes, registra pagamento e presença, reserva por alguém, baixa planilhas, muda preços, cuida da equipe, recebe alertas de céu ruim e consulta quem mudou o quê. As outras telas podem ser vistas na demonstração |
 
 A [demonstração](https://trilha-celeste.vercel.app) mostra **todas** as telas planejadas, mas roda só no navegador, com dados de exemplo. Entre como cliente, dona ou guia: a cópia é só sua. A versão com servidor e banco é a deste repositório, e dá para [rodar no seu computador](#1-instale).
 
@@ -139,6 +139,7 @@ flowchart LR
 | [Registro de mudanças](docs/decisoes/0018-registro-de-mudancas.md) | Como saber quem mudou o quê, sem ninguém poder apagar |
 | [Pagamento não se apaga](docs/decisoes/0019-pagamento-nao-se-apaga.md) | Como corrigir um pagamento errado sem o dinheiro sumir da história |
 | [Remarcar por link](docs/decisoes/0020-remarcar-por-link.md) | Como mover um grupo inteiro sem deixar ninguém no meio do caminho |
+| [O vigia do céu](docs/decisoes/0021-vigia-do-ceu.md) | Como uma tarefa agendada pode rodar duas vezes sem repetir avisos |
 
 </details>
 
@@ -232,6 +233,7 @@ O `backend/.env` fica só no seu computador e não vai para o Git. Os dois prime
 | `ALLOWED_ORIGINS` | Sites que podem usar a API. | Sim. Sem ela, o navegador bloqueia as respostas. |
 | `BETTER_AUTH_SECRET` | Chave que assina o login. O `.env.example` mostra como criar a sua. | Sim, para entrar em uma conta. O resto abre sem ela. |
 | `MAILPIT_URL` | Endereço do Mailpit. Já vem preenchido. | Não. Sem ela, os e-mails só aparecem em Mensagens, na conta. |
+| `JOB_SECRET` | Segredo do robô que confere o céu todo dia. | Não. Sem ela, a dona confere pela tela Céu e alertas. |
 | `ASTRONOMY_API_KEY` | Mapa das estrelas. Crie em [astronomyapi.com](https://astronomyapi.com). | Não. O mapa mostra um aviso de erro. |
 | `TRANSLATE_SCRIPT_URL` | Tradução, com um script seu no [Google Apps Script](https://script.google.com). | Não. O texto aparece em inglês. |
 

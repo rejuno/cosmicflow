@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { BOOKING_KINDS } from "../domain/messages.ts";
+import { SITE_KINDS } from "../domain/messages.ts";
 
 export const messageSchema = z.object({
   id: z.uuid(),
-  kind: z.enum(BOOKING_KINDS),
+  kind: z.enum(SITE_KINDS),
   status: z
     .enum(["pending", "sent", "simulated", "failed"])
     .describe("Esperando, enviada, só mostrada aqui, ou não foi possível enviar"),

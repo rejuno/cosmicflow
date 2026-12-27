@@ -82,6 +82,7 @@ describe("Visão geral", () => {
         },
         waiting: 0,
         toCheck: 2,
+        skyLate: false,
         next: night,
         week: [night],
         decisions: [{ kind: "closed_sky", night }],
@@ -93,7 +94,7 @@ describe("Visão geral", () => {
     expect(document.body).toHaveTextContent(/A receber em 30 dias\s*R\$\s*3\.600/);
     expect(document.body).toHaveTextContent("20 de 80 vagas, em 12 noites");
     expect(screen.getByRole("region", { name: night.tour.name })).toHaveTextContent("É amanhã");
-    const task = screen.getByRole("link", { name: /Céu fechado em .*4 pessoas/ });
+    const task = screen.getByRole("link", { name: /Céu ruim em .*4 pessoas/ });
     expect(task).toHaveAttribute("href", `${HOME}/noite?noite=n1`);
     // O menu avisa em qualquer tela
     const menu = screen.getByRole("navigation", { name: "Sistema da agência" });
@@ -101,6 +102,16 @@ describe("Visão geral", () => {
       "aria-current",
       "page",
     );
+  });
+
+  it("avisa quando o robô do céu não aparece", async () => {
+    server.use(answerOverview({ ...EMPTY_OVERVIEW, skyLate: true }));
+    open(HOME);
+    expect(await screen.findByRole("link", { name: /robô do céu está atrasado/ })).toHaveAttribute(
+      "href",
+      `${HOME}/ceu`,
+    );
+    expect(screen.queryByText(/Tudo em dia/)).not.toBeInTheDocument();
   });
 
   it("sem reservas, explica o que vai aparecer", async () => {

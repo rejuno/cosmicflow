@@ -22,6 +22,8 @@ export type WorkspaceDb = Pick<
   | "auditLog"
   | "payment"
   | "rescheduleLink"
+  | "skyAlert"
+  | "skyWatch"
 >;
 
 const FILTERED = new Set([
@@ -68,6 +70,8 @@ export interface WorkspaceTransaction {
   lockNights: (ids: string[]) => Promise<void>;
   lockTour: (slug: string) => Promise<void>;
   lockPerson: (id: string) => Promise<void>;
+  /** Guarda o limite novo do alerta e devolve o anterior */
+  swapAlertLimit: (limit: number) => Promise<number>;
 }
 
 // Tudo ou nada: se algo falhar no meio, nenhuma linha fica gravada
@@ -95,13 +99,35 @@ export function inTransaction<T>(
       const lockPerson = async (id: string) => {
         await db.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid AND workspace_id = ${workspaceId}::uuid FOR UPDATE`;
       };
-      return run({ db, lockNight, lockNights, lockTour, lockPerson });
+      // A linha da cópia não tem a etiqueta: ela é a própria cópia
+      const swapAlertLimit = async (limit: number) => {
+        const [row] = await db.$queryRaw<{ before: number }[]>`
+          SELECT alert_below::float8 AS before FROM workspaces WHERE id = ${workspaceId}::uuid FOR UPDATE`;
+        if (!row) throw new Error("A cópia não existe mais");
+        await db.$executeRaw`UPDATE workspaces SET alert_below = ${limit}::float8 WHERE id = ${workspaceId}::uuid`;
+        return row.before;
+      };
+      return run({ db, lockNight, lockNights, lockTour, lockPerson, swapAlertLimit });
     },
     { maxWait: 10_000, timeout: 10_000 },
   );
 }
 
 export const workspaceDb = (workspaceId: string) => forWorkspace(getDb(), workspaceId);
+
+/* O VIGIA DO CÉU guarda na linha da cópia o limite do alerta e a última verificação */
+
+export async function readSkySettings(id: string) {
+  const row = await getDb().workspace.findUniqueOrThrow({
+    where: { id },
+    select: { alertBelow: true, skyCheckedAt: true },
+  });
+  return { limit: Number(row.alertBelow), checkedAt: row.skyCheckedAt };
+}
+
+export async function markSkyChecked(id: string, now: Date): Promise<void> {
+  await getDb().workspace.updateMany({ where: { id }, data: { skyCheckedAt: now } });
+}
 
 export interface Demo {
   id: string;

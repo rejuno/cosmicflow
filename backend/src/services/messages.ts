@@ -1,7 +1,13 @@
 /*
  * O TEXTO DAS MENSAGENS: o que o carteiro envia e o que a pessoa lê no site.
  */
-import { accountEmail, BOOKING_KINDS, bookingEmail, type BookingKind } from "../domain/messages.ts";
+import {
+  accountEmail,
+  BOOKING_KINDS,
+  bookingEmail,
+  skyEmail,
+  type BookingKind,
+} from "../domain/messages.ts";
 import { answerBy } from "../domain/reschedule.ts";
 import type { MessageKind } from "../generated/prisma/enums.ts";
 import { getAuth } from "../lib/auth.ts";
@@ -65,8 +71,36 @@ function writeBooking({ kind, name, booking, writtenAt, now, secret }: Writing) 
 const isAboutBooking = (kind: MessageKind): kind is BookingKind =>
   (BOOKING_KINDS as readonly MessageKind[]).includes(kind);
 
+// O alerta da equipe e o aviso do cliente. null: a mensagem não é do vigia do céu
+function writeSky({ user, alert, watch }: MessageRow) {
+  const night = (alert ?? watch)?.night;
+  if (!night) return null;
+  const facts = {
+    name: user.name,
+    tour: night.tour,
+    date: night.nightDate.toISOString().slice(0, 10),
+    startsAt: night.startsAt,
+  };
+  if (alert) {
+    const nightUrl =
+      user.role === "owner"
+        ? `${siteUrl()}/trilha-celeste/conta/noite?noite=${night.id}`
+        : undefined;
+    const { people, score } = alert;
+    return skyEmail("sky_alert", { ...facts, people, nightUrl, score: Number(score) }, siteUrl());
+  }
+  const [before, score] = [Number(watch?.scoreBefore), Number(watch?.scoreAfter)];
+  return skyEmail("sky_improved", { ...facts, before, score }, siteUrl());
+}
+
 // Só o carteiro usa. Se a mensagem leva um link secreto, ele é criado aqui, a cada envio
-export async function writeEmail({ kind, user, booking, createdAt }: MessageRow, now: Date) {
+export async function writeEmail(message: MessageRow, now: Date) {
+  const { kind, user, booking, createdAt } = message;
+  if (kind === "sky_alert" || kind === "sky_improved") {
+    const email = writeSky(message);
+    if (!email) throw new Error("mensagem do céu sem a noite");
+    return email;
+  }
   if (isAboutBooking(kind)) {
     if (!booking) throw new Error("mensagem de reserva sem reserva");
     return writeBooking({
@@ -87,9 +121,11 @@ export async function listMessages(workspaceId: string, userId: string): Promise
   const rows = await findMessages(workspaceId, userId);
   return rows.flatMap((row) => {
     const { id, kind, status, user, booking } = row;
-    if (!booking || !isAboutBooking(kind)) return [];
     if (status === "skipped") return []; // nunca foi para ninguém
     const date = row.finishedAt ?? row.createdAt;
+    const sky = kind === "sky_improved" ? writeSky(row) : null;
+    if (sky) return { id, kind: "sky_improved" as const, status, date: date.toISOString(), ...sky };
+    if (!booking || !isAboutBooking(kind)) return [];
     return {
       id,
       kind,

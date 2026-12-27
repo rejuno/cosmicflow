@@ -7,7 +7,8 @@ import { MAX_DAYS_AHEAD, planWeeks } from "../domain/newNights.ts";
 import { countToCheck, countWaiting } from "../lib/desk.ts";
 import { findAgenda, findNightOptions, openNights, type AgendaRow } from "../lib/agenda.ts";
 import { HttpError } from "../lib/errors.ts";
-import { MAIN_WORKSPACE } from "../lib/workspaces.ts";
+import { isLate } from "../domain/skyWatch.ts";
+import { MAIN_WORKSPACE, readSkySettings } from "../lib/workspaces.ts";
 import type {
   AgendaNight,
   NightOptions,
@@ -48,10 +49,11 @@ export async function getAgendaMonth(workspaceId: string, month: string): Promis
 export async function getOverview(workspaceId: string): Promise<Overview> {
   const now = new Date();
   const today = agencyToday(now);
-  const [all, toCheck, waiting] = await Promise.all([
+  const [all, toCheck, waiting, sky] = await Promise.all([
     readNights(workspaceId, today, addDays(today, DAYS_AHEAD)),
     countToCheck(workspaceId, now),
     countWaiting(workspaceId),
+    readSkySettings(workspaceId),
   ]);
   const rows = all.filter(({ status, startsAt }) => status === "open" && startsAt > now);
   const nights = await Promise.all(rows.map((row) => toNight(row, now)));
@@ -70,9 +72,10 @@ export async function getOverview(workspaceId: string): Promise<Overview> {
     },
     toCheck,
     waiting,
+    skyLate: workspaceId === MAIN_WORKSPACE && isLate(sky.checkedAt, now),
     next: nights.find(({ takenSeats }) => takenSeats > 0) ?? null,
     week,
-    decisions: listDecisions(nights, now),
+    decisions: listDecisions(nights, now, sky.limit),
   };
 }
 

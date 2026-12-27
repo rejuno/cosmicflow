@@ -22,7 +22,7 @@ const NO_ANSWER = "Não conseguimos falar com o servidor. Tente de novo em insta
 export async function send(
   path: string,
   body: object = {},
-  method: "POST" | "PUT" = "POST",
+  method: "POST" | "PUT" | "DELETE" = "POST",
 ): Promise<Response> {
   let response: Response;
   try {

@@ -78,9 +78,14 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o prazo acabou, **quando** a dona envia outro link, **então** o cliente tem mais 7 dias para escolher.
 
 ## 6. Alerta de céu ruim
-- **Dado** que uma noite dos próximos 7 dias tem reservas e nota abaixo do limite, **quando** a verificação roda, **então** a equipe recebe um alerta.
+- **Dado** que uma noite dos próximos 7 dias tem reservas e nota abaixo do limite, **quando** a verificação roda, **então** a dona e o guia da noite recebem um alerta.
 - **Dado** que o alerta já foi enviado e a nota não mudou, **quando** a verificação roda de novo, **então** nada é enviado.
 - **Dado** que ninguém reservou a noite, **quando** a nota fica ruim, **então** nada é enviado.
+- **Dado** que a verificação roda três vezes, ou duas ao mesmo tempo, **quando** termina, **então** saiu um alerta só.
+- **Dado** que a previsão não respondeu, **quando** a verificação roda, **então** nada é enviado, e a noite espera a próxima.
+- **Dado** que a dona mudou o limite, de 1 a 9, **quando** a verificação roda, **então** vale o novo. O cancelamento do cliente (regra 2) continua usando 4.
+- **Dado** que alguém da equipe desligou os alertas, **quando** o céu fica ruim, **então** essa pessoa não recebe.
+- **Dado** que o robô não confere o céu há mais de 30 horas, **quando** a dona abre a visão geral, **então** ela é avisada.
 
 ## 7. Quem vai na viagem
 - **Dado** que a reserva é para 3 pessoas, **quando** o cliente informa só 2 nomes, **então** o sistema pede o nome de todas.
@@ -125,6 +130,9 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 ## 9. Avisar se o céu melhorar
 - **Dado** que o cliente pediu o aviso, **quando** a nota chega a 4 ou mais e ainda há vaga, **então** ele recebe um e-mail, uma vez só.
 - **Dado** que a noite está lotada e ele não tem reserva nela, **quando** o céu melhora, **então** nada é enviado até abrir uma vaga.
+- **Dado** que a noite não está com céu fechado, **quando** o cliente pede o aviso, **então** o pedido é recusado.
+- **Dado** que ele já foi avisado e o céu fechou de novo, **quando** ele pede outra vez, **então** o pedido vale.
+- **Dado** que a noite foi cancelada ou já começou, **quando** o aviso ia sair, **então** ele não sai.
 
 ## 10. Pagamento no local
 - **Dado** que o passeio é amanhã, **quando** a equipe tenta registrar o pagamento, **então** o sistema recusa.

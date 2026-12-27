@@ -34,6 +34,16 @@ const NIGHT = {
   },
 } as const;
 
+const SKY_NIGHT = {
+  select: {
+    id: true,
+    status: true,
+    nightDate: true,
+    startsAt: true,
+    tour: { select: { slug: true, name: true } },
+  },
+} as const;
+
 const MESSAGE = {
   id: true,
   kind: true,
@@ -42,7 +52,11 @@ const MESSAGE = {
   workspaceId: true,
   createdAt: true,
   finishedAt: true,
-  user: { select: { id: true, name: true, email: true, active: true, emailVerified: true } },
+  user: {
+    select: { id: true, name: true, email: true, active: true, emailVerified: true, role: true },
+  },
+  alert: { select: { score: true, people: true, night: SKY_NIGHT } },
+  watch: { select: { scoreBefore: true, scoreAfter: true, night: SKY_NIGHT } },
   booking: {
     select: {
       id: true,
@@ -101,11 +115,11 @@ export async function nextDelivery(db: Db): Promise<Date | null> {
   return next?.nextAttemptAt ?? null;
 }
 
-// As de reserva de uma pessoa, da mais nova para a mais antiga. As da conta ficam de fora: quem
-// achasse um computador aberto não pode ler ali um link de trocar a senha
+// As de reserva e do céu de uma pessoa, da mais nova para a mais antiga. As da conta ficam de
+// fora: quem achasse um computador aberto não pode ler ali um link de trocar a senha
 export const findMessages = (workspaceId: string, userId: string) =>
   workspaceDb(workspaceId).message.findMany({
-    where: { userId, bookingId: { not: null } },
+    where: { userId, OR: [{ bookingId: { not: null } }, { watchId: { not: null } }] },
     orderBy: { createdAt: "desc" },
     take: 50,
     select: MESSAGE,

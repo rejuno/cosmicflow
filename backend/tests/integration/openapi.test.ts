@@ -40,6 +40,10 @@ describe("GET /v1/openapi.json", () => {
       "/v1/agenda/nights/{id}/cancel",
       "/v1/agenda/tours",
       "/v1/agenda/tours/{slug}",
+      "/v1/agenda/sky",
+      "/v1/agenda/sky/check",
+      "/v1/agenda/sky/limit",
+      "/v1/agenda/sky/people/{id}",
       "/v1/agenda/bookings",
       "/v1/agenda/bookings/sheet",
       "/v1/agenda/bookings/{id}",
@@ -59,6 +63,9 @@ describe("GET /v1/openapi.json", () => {
       "/v1/reschedule/answer",
       "/v1/bookings/{id}/travelers",
       "/v1/messages",
+      "/v1/watches",
+      "/v1/watches/{id}",
+      "/v1/jobs/sky-watch",
       "/v1/sky-score",
     ]);
   });

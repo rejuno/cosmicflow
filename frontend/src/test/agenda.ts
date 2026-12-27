@@ -13,6 +13,7 @@ export const EMPTY_OVERVIEW: Overview = {
   },
   waiting: 0,
   toCheck: 0,
+  skyLate: false,
   next: null,
   week: [],
   decisions: [],

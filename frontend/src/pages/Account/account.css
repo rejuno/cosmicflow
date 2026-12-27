@@ -181,6 +181,39 @@
   text-anchor: middle;
   dominant-baseline: central;
 }
+.trilha .sky-card__actions {
+  display: grid;
+  justify-items: stretch;
+  gap: 10px;
+  max-width: 260px;
+}
+.trilha .watched ul {
+  margin-top: 8px;
+}
+.trilha .watched li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px 0;
+}
+.trilha .watched li + li {
+  border-top: 1px solid var(--line);
+}
+.trilha .watched li > span:first-child {
+  flex: 1 1 220px;
+  display: grid;
+  font-weight: 600;
+}
+.trilha .watched li small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--lilac);
+}
+.trilha .watched li button {
+  min-height: 44px;
+  cursor: pointer;
+}
 .trilha .sky-card small {
   font-size: 14px;
   font-weight: 600;
@@ -807,8 +840,9 @@
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
   }
-  .trilha .sky-card > .btn {
+  .trilha .sky-card > .sky-card__actions {
     grid-column: 1 / -1;
+    max-width: none;
   }
   .trilha .sky-card > div:first-child {
     grid-column: 1 / -1;

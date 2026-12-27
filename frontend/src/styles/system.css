@@ -490,6 +490,7 @@
     width: auto;
     min-height: 56px;
     font-size: 13px;
+    text-align: center;
   }
   .trilha .system__menu a[aria-current] {
     background: none;
