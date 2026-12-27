@@ -169,6 +169,32 @@ export type Overview = {
   decisions: { kind: "closed_sky" | "few_bookings"; night: AgendaNight }[];
 };
 
+// GET /v1/agenda/options: o que o formulário de nova noite já traz preenchido
+export type NightOptions = {
+  tours: {
+    slug: string;
+    name: string;
+    defaultSeats: number;
+    time: string | null; // o horário da última noite; null se nunca houve uma
+    guideId: string | null;
+  }[];
+  guides: { id: string; name: string }[];
+};
+
+// POST /v1/agenda/nights
+export type NewNights = {
+  tour: string;
+  guideId: string;
+  date: string;
+  time: string;
+  seats: number;
+  weeks: number; // uma noite por semana; 1 é só esta
+};
+export type NightsResult = {
+  created: string[];
+  skipped: { date: string; reason: "guide_busy" | "tour_repeated" }[];
+};
+
 // GET /v1/me, e a resposta de criar conta e de entrar
 export type Person = {
   id: string;

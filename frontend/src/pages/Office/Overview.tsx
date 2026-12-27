@@ -2,6 +2,7 @@
  * A VISÃO GERAL DA DONA: os números, a próxima saída e o que pede uma decisão.
  * As contas e o que precisa de decisão vêm prontos do servidor.
  */
+import { useState } from "react";
 import Face from "../../components/agency/Face";
 import Photo from "../../components/agency/Photo";
 import Score from "../../components/agency/Score";
@@ -25,6 +26,7 @@ import {
   todayInBrasilia,
 } from "../../lib/format";
 import type { AgendaNight, Overview as Data, Person } from "../../services/types";
+import NewNight from "./NewNight";
 import OfficePage from "./OfficePage";
 import OfficeState from "./OfficeState";
 import Seats from "./Seats";
@@ -180,13 +182,20 @@ function Week({ nights }: { nights: AgendaNight[] }) {
 
 export default function Overview({ me }: { me: Person }) {
   const { data, error, isError, isFetching, refetch } = useOverviewQuery(me);
+  const [opening, setOpening] = useState(false);
   const hour = Number(formatTime(new Date().toISOString()).slice(0, 2));
 
   return (
     <OfficePage
       title={`${greeting(hour)}, ${me.name.split(" ")[0]}`}
       subtitle={capitalize(formatLongDate(todayInBrasilia()))}
+      action={
+        <button type="button" className="btn btn--primary" onClick={() => setOpening(true)}>
+          Abrir nova noite
+        </button>
+      }
     >
+      {opening && <NewNight me={me} onClose={() => setOpening(false)} />}
       {!data ? (
         <OfficeState failed={isError && !isFetching} error={error} onRetry={refetch} />
       ) : (

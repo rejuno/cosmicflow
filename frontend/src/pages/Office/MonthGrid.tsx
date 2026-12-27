@@ -1,6 +1,13 @@
 // O MÊS NO CALENDÁRIO: cada noite com horário, vagas e a cor da nota do céu
 import { TOURS } from "../../content/tours";
-import { formatDatePart, formatHour, formatScore } from "../../lib/format";
+import { DAYS_AHEAD } from "../../lib/agenda";
+import {
+  addDays,
+  formatDatePart,
+  formatHour,
+  formatScore,
+  formatShortDate,
+} from "../../lib/format";
 import { monthDays } from "../../lib/month";
 import { LEVEL_DOTS, LEVEL_NAMES } from "../../lib/sky";
 import type { AgendaNight } from "../../services/types";
@@ -33,9 +40,15 @@ function Event({ night }: { night: AgendaNight }) {
   );
 }
 
-type Props = { month: string; today: string; nights: AgendaNight[] };
+type Props = {
+  month: string;
+  today: string;
+  nights: AgendaNight[];
+  onOpen: (date: string) => void;
+};
 
-export default function MonthGrid({ month, today, nights }: Props) {
+export default function MonthGrid({ month, today, nights, onOpen }: Props) {
+  const last = addDays(today, DAYS_AHEAD);
   const { blanks, days } = monthDays(month);
   return (
     <section className="month" aria-label="Calendário do mês">
@@ -65,6 +78,16 @@ export default function MonthGrid({ month, today, nights }: Props) {
               .map((night) => (
                 <Event key={night.id} night={night} />
               ))}
+            {date >= today && date <= last && (
+              <button
+                type="button"
+                className="month__add"
+                aria-label={`Abrir uma noite em ${formatShortDate(date)}`}
+                onClick={() => onOpen(date)}
+              >
+                +
+              </button>
+            )}
           </li>
         ))}
       </ol>

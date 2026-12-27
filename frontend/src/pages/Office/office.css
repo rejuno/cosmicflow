@@ -277,6 +277,34 @@
   background: var(--pink);
   color: var(--pink-ink);
 }
+.trilha .month li {
+  position: relative;
+}
+/* fica no canto do dia. No mouse, aparece ao passar; no teclado, ao receber o foco */
+.trilha .month__add {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--pink);
+  cursor: pointer;
+}
+.trilha .month__add:hover {
+  background: color-mix(in oklab, var(--star) 12%, transparent);
+}
+@media (hover: hover) {
+  .trilha .month__add {
+    opacity: 0;
+  }
+  .trilha .month li:hover .month__add,
+  .trilha .month__add:focus-visible {
+    opacity: 1;
+  }
+}
 .trilha .event {
   position: relative;
   display: grid;
@@ -337,6 +365,55 @@
 }
 .trilha .office-table :is(th, td):last-child {
   padding-right: 24px;
+}
+
+/* ---------- janela ---------- */
+html:has(.office-dialog[open]) {
+  overflow: hidden;
+}
+.trilha .office-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 28px 30px 30px;
+  border: 0;
+  border-radius: 26px;
+  background: #221a47;
+  color: var(--star);
+  font: 400 15px/1.6 var(--sans);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.trilha .office-dialog[open] {
+  display: grid;
+  gap: 20px;
+}
+.trilha .office-dialog::backdrop {
+  background: rgba(8, 6, 20, 0.72);
+}
+.trilha .office-dialog h2 {
+  font-size: 34px;
+  line-height: 1.1;
+  outline: none;
+}
+.trilha .office-dialog h3 {
+  font-size: 22px;
+}
+.trilha .office-dialog .field select {
+  min-height: 50px;
+  padding-inline: 10px;
+}
+.trilha .office-dialog__note {
+  font-size: 14px;
+  color: #cbc1da;
+}
+.trilha .skipped {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--fair) 14%, transparent);
 }
 
 @media (min-width: 1700px) {

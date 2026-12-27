@@ -54,12 +54,13 @@ it("somar dias passa pela virada do ano", () => {
   expect(addDays("2026-12-26", 7)).toBe("2027-01-02");
 });
 
-it("as reservas de exemplo cabem na noite, deixam vaga e não repetem a pessoa", () => {
-  const nights = Array.from({ length: 20 }, (_, i) => ({ seats: [10, 6, 12][i % 3] ?? 10 }));
+// A ordem das noites muda com a hora: cada tamanho de passeio passa por todas as posições
+it.each([6, 10, 12])("com %i vagas, sempre cabem mais 2, e ninguém se repete", (total) => {
+  const nights = Array.from({ length: 20 }, () => ({ seats: total }));
   const bookings = planBookings(nights, 6);
   for (const [i, { seats }] of nights.entries()) {
     const mine = bookings.filter((b) => b.night === i);
-    expect(mine.reduce((sum, { people }) => sum + people, 0)).toBeLessThan(seats);
+    expect(mine.reduce((sum, { people }) => sum + people, 0)).toBeLessThanOrEqual(seats - 2);
     expect(new Set(mine.map((b) => b.customer)).size).toBe(mine.length);
   }
 });

@@ -2,7 +2,9 @@
  * A AGENDA DA DONA: as noites de um mês, no calendário ou em lista. No celular, só em lista.
  * O mês e os filtros ficam no endereço: dá para voltar, recarregar e guardar o link.
  */
+import { useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
+import SelectField from "../../components/agency/SelectField";
 import { LINKS } from "../../content/links";
 import { TOURS } from "../../content/tours";
 import { runsAgency, useAgendaQuery, useTeamQuery } from "../../hooks/agenda";
@@ -14,6 +16,7 @@ import { addMonths } from "../../lib/month";
 import type { Person } from "../../services/types";
 import Tabs from "../Account/Tabs";
 import MonthGrid from "./MonthGrid";
+import NewNight from "./NewNight";
 import NightsTable from "./NightsTable";
 import OfficePage from "./OfficePage";
 import OfficeState from "./OfficeState";
@@ -30,31 +33,6 @@ const MODES = [
   { value: "lista", label: "Lista" },
 ] as const;
 
-type SelectProps = {
-  id: string;
-  label: string;
-  all: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onSelect: (value: string) => void;
-};
-
-function Select({ id, label, all, value, options, onSelect }: SelectProps) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={(event) => onSelect(event.target.value)}>
-        <option value="">{all}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 function AgendaOf({ me }: { me: Person }) {
   const [params, setParams] = useSearchParams();
   const today = todayInBrasilia();
@@ -68,6 +46,8 @@ function AgendaOf({ me }: { me: Person }) {
   const guide = team.find(({ id }) => id === params.get("guia"))?.id ?? "";
   const nights = filterNights(data ?? [], { tour, guide });
   const { first, last } = monthLimits(today);
+  // null: a janela está fechada. Vazio: aberta sem um dia escolhido
+  const [opening, setOpening] = useState<string | null>(null);
 
   function change(name: string, value: string) {
     const next = new URLSearchParams(params);
@@ -84,7 +64,7 @@ function AgendaOf({ me }: { me: Person }) {
   } else {
     content = (
       <>
-        <MonthGrid month={month} today={today} nights={nights} />
+        <MonthGrid month={month} today={today} nights={nights} onOpen={setOpening} />
         <div className="agenda__phone">
           <NightsTable nights={nights} filtered={Boolean(tour || guide)} />
         </div>
@@ -93,24 +73,43 @@ function AgendaOf({ me }: { me: Person }) {
   }
 
   return (
-    <OfficePage title="Agenda" subtitle="Todas as noites, com guia, vagas e previsão do céu.">
+    <OfficePage
+      title="Agenda"
+      subtitle="Todas as noites, com guia, vagas e previsão do céu."
+      action={
+        <button type="button" className="btn btn--primary" onClick={() => setOpening("")}>
+          Abrir nova noite
+        </button>
+      }
+    >
+      {opening !== null && <NewNight me={me} date={opening} onClose={() => setOpening(null)} />}
       <div className="agenda__filters">
-        <Select
-          id="agenda-tour"
+        <SelectField
+          name="agenda-tour"
           label="Passeio"
-          all="Todos"
           value={tour}
-          options={TOURS.map(({ slug, name }) => ({ value: slug, label: name }))}
           onSelect={(value) => change("passeio", value)}
-        />
-        <Select
-          id="agenda-guide"
+        >
+          <option value="">Todos</option>
+          {TOURS.map(({ slug, name }) => (
+            <option key={slug} value={slug}>
+              {name}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          name="agenda-guide"
           label="Guia"
-          all="Toda a equipe"
           value={guide}
-          options={team.map(({ id, name }) => ({ value: id, label: name }))}
           onSelect={(value) => change("guia", value)}
-        />
+        >
+          <option value="">Toda a equipe</option>
+          {team.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </SelectField>
       </div>
       <div className="agenda__month">
         <h2 aria-live="polite">

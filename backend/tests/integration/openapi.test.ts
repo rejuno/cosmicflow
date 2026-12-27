@@ -30,6 +30,8 @@ describe("GET /v1/openapi.json", () => {
       "/v1/team",
       "/v1/agenda",
       "/v1/agenda/overview",
+      "/v1/agenda/options",
+      "/v1/agenda/nights",
       "/v1/bookings",
       "/v1/bookings/{id}",
       "/v1/bookings/{id}/cancel",

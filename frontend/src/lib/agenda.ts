@@ -16,6 +16,9 @@ export function chooseMonth(asked: string | null | undefined, today: string): st
   return valid ? asked! : monthOf(today);
 }
 
+// Até onde dá para abrir uma noite. O servidor confere de novo
+export const DAYS_AHEAD = 180;
+
 export type Filter = { tour: string; guide: string }; // vazio: todos
 
 export const filterNights = (nights: AgendaNight[], { tour, guide }: Filter) =>

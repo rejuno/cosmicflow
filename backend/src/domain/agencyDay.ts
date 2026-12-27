@@ -3,6 +3,14 @@ export function agencyToday(now: Date): string {
   return now.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 }
 
+// O horário de Brasília de um instante, como "20:30"
+export const agencyTime = (instant: Date) =>
+  instant.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
+  });
+
 export function addDays(date: string, days: number): string {
   const result = new Date(`${date}T00:00:00Z`);
   result.setUTCDate(result.getUTCDate() + days);

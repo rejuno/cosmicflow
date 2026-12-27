@@ -1,13 +1,26 @@
 import { Router } from "express";
 import { requirePermission } from "../middlewares/auth.ts";
-import { validateQuery } from "../middlewares/validate.ts";
-import { agendaQuery } from "../schemas/agenda.ts";
-import { getAgendaMonth, getOverview } from "../services/agenda.ts";
+import { validateBody, validateQuery } from "../middlewares/validate.ts";
+import { agendaQuery, nightsBody } from "../schemas/agenda.ts";
+import { getAgendaMonth, getNightOptions, getOverview, openWeeks } from "../services/agenda.ts";
 
 const router = Router();
 const copyOf = (res: { locals: object }) => (res.locals as { workspaceId: string }).workspaceId;
 
-// Antes de tudo: quem não pode ver nem descobre se o pedido estava certo
+// A permissão vem antes de conferir o pedido: quem não pode nem descobre se ele estava certo
+router.use(["/options", "/nights"], ...requirePermission("nights:open"));
+
+// GET /v1/agenda/options → o que o formulário de nova noite já traz preenchido
+router.get("/options", async (_req, res) => {
+  res.json(await getNightOptions(copyOf(res)));
+});
+
+// POST /v1/agenda/nights → abre uma noite, ou uma por semana
+router.post("/nights", validateBody(nightsBody), async (_req, res) => {
+  res.status(201).json(await openWeeks(copyOf(res), res.locals.body));
+});
+
+// Daqui para baixo, só leitura
 router.use(...requirePermission("agenda:read"));
 
 // GET /v1/agenda?month=2026-12 → todas as noites do mês

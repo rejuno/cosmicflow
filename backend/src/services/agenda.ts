@@ -1,11 +1,19 @@
 /*
  * SERVIÇO DA AGENDA: o mês da dona e a visão geral. Não conhece o Express.
  */
-import { agencyToday, addDays, monthRange } from "../domain/agencyDay.ts";
+import { agencyTime, agencyToday, addDays, monthRange } from "../domain/agencyDay.ts";
 import { countPeople, DAYS_AHEAD, listDecisions, toReceive } from "../domain/agenda.ts";
-import { findAgenda, type AgendaRow } from "../lib/agenda.ts";
+import { MAX_DAYS_AHEAD, planWeeks } from "../domain/newNights.ts";
+import { findAgenda, findNightOptions, openNights, type AgendaRow } from "../lib/agenda.ts";
+import { HttpError } from "../lib/errors.ts";
 import { MAIN_WORKSPACE } from "../lib/workspaces.ts";
-import type { AgendaNight, Overview } from "../schemas/agenda.ts";
+import type {
+  AgendaNight,
+  NightOptions,
+  NightsBody,
+  NightsResult,
+  Overview,
+} from "../schemas/agenda.ts";
 import { getNightSky } from "./nightSky.ts";
 import { renewSampleNights } from "./sampleNights.ts";
 
@@ -60,4 +68,40 @@ export async function getOverview(workspaceId: string): Promise<Overview> {
     week,
     decisions: listDecisions(nights, now),
   };
+}
+
+export async function getNightOptions(workspaceId: string): Promise<NightOptions> {
+  const { tours, guides } = await findNightOptions(workspaceId);
+  return {
+    guides,
+    tours: tours.map(({ nights: [last], ...tour }) => ({
+      ...tour,
+      time: last ? agencyTime(last.startsAt) : null,
+      guideId: guides.find(({ id }) => id === last?.guideId)?.id ?? null,
+    })),
+  };
+}
+
+const DATE_PROBLEMS = {
+  past: "A noite precisa ser no futuro",
+  too_far: `A última noite pode ser até ${MAX_DAYS_AHEAD} dias à frente`,
+};
+const wrong = (field: string, message: string) =>
+  new HttpError(400, "Confira os campos", { [field]: message });
+
+// Abre o que dá e diz o que pulou. Só é erro quando nenhuma noite entrou
+export async function openWeeks(workspaceId: string, body: NightsBody): Promise<NightsResult> {
+  const { tour, guideId, seats } = body;
+  const { nights, problem } = planWeeks({ ...body, now: new Date() });
+  if (problem) throw wrong("date", DATE_PROBLEMS[problem]);
+
+  const result = await openNights({ workspaceId, tour, guideId, seats, nights });
+  if (result.status === "tour_not_found") throw wrong("tour", "Escolha o passeio");
+  if (result.status === "guide_not_found") throw wrong("guideId", "Escolha quem vai guiar");
+
+  const { created, skipped } = result;
+  if (created.length > 0) return { created, skipped };
+  const busy = skipped[0]?.reason === "guide_busy";
+  const reason = busy ? "Quem guia já tem um passeio" : "Este passeio já tem uma saída";
+  throw new HttpError(409, `${reason} ${nights.length > 1 ? "nestas datas" : "nesta noite"}`);
 }
