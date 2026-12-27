@@ -61,6 +61,11 @@ function refusal({ reason, freeSeats }: Extract<BookingResult, { status: "refuse
       return new HttpError(409, "Você já tem uma reserva nesta noite");
     case "key_reused":
       return new HttpError(409, "Este pedido já foi usado em outra reserva. Tente de novo.");
+    case "price_changed":
+      return new HttpError(
+        409,
+        "O preço deste passeio acabou de mudar. Confira o novo total antes de confirmar.",
+      );
     case "full":
       if (freeSeats === 0) return new HttpError(409, "Esta noite acabou de lotar. Escolha outra.");
       return new HttpError(

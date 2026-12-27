@@ -119,12 +119,17 @@ export type TravelersData = {
 };
 
 // POST /v1/bookings. A chave é a mesma ao repetir uma tentativa sem resposta
-export type NewBooking = { nightId: string; people: number; idempotencyKey: string };
+export type NewBooking = {
+  nightId: string;
+  people: number;
+  idempotencyKey: string;
+  seenPriceCents: number; // por pessoa. Se a dona mudou o preço, o servidor recusa
+};
 
 // GET /v1/messages. "simulated": só aparece no site, nada foi enviado
 export type Message = {
   id: string;
-  kind: "booking_confirmed" | "booking_cancelled";
+  kind: "booking_confirmed" | "booking_cancelled" | "night_changed";
   status: "pending" | "sent" | "simulated" | "failed";
   date: string;
   subject: string;
@@ -194,6 +199,39 @@ export type NightsResult = {
   created: string[];
   skipped: { date: string; reason: "guide_busy" | "tour_repeated" }[];
 };
+
+// GET /v1/agenda/nights/:id
+export type NightDetail = AgendaNight & {
+  place: { name: string; city: string };
+  toReceiveCents: number;
+  editable: boolean; // falso: já começou ou foi cancelada
+  bookings: {
+    id: string;
+    people: number;
+    totalCents: number;
+    customer: { name: string; phone: string | null };
+    travelers: string[]; // vazio até o cliente informar
+    guideNote: string | null;
+    emergencyContact: { name: string; phone: string } | null;
+  }[];
+};
+
+// PUT /v1/agenda/nights/:id
+export type NightChange = { guideId: string; time: string; seats: number };
+export type NightChanged = { night: NightDetail; notified: number };
+
+// GET /v1/agenda/tours
+export type OfficeTour = {
+  slug: string;
+  name: string;
+  summary: string;
+  priceCents: number;
+  defaultSeats: number;
+  durationMinutes: number;
+  place: { name: string; city: string };
+  nextNights: number;
+};
+export type TourChange = Pick<OfficeTour, "priceCents" | "defaultSeats" | "summary">;
 
 // GET /v1/me, e a resposta de criar conta e de entrar
 export type Person = {

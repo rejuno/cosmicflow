@@ -1,0 +1,130 @@
+/*
+ * UMA NOITE DA AGENDA NO BANCO: ver quem vai e mudar horário, guia e vagas.
+ */
+import { agencyTime } from "../domain/agencyDay.ts";
+import { HOLDS_SEAT } from "../domain/bookings.ts";
+import { countPeople } from "../domain/agenda.ts";
+import { startOf } from "../domain/newNights.ts";
+import { Prisma } from "../generated/prisma/client.ts";
+import type { NightBody } from "../schemas/agenda.ts";
+import { CAN_GUIDE } from "./agenda.ts";
+import { inTransaction, workspaceDb } from "./workspaces.ts";
+
+export function findAgendaNight(workspaceId: string, id: string) {
+  return workspaceDb(workspaceId).night.findFirst({
+    where: { id },
+    select: {
+      id: true,
+      nightDate: true,
+      startsAt: true,
+      seats: true,
+      status: true,
+      guide: { select: { id: true, name: true } },
+      tour: {
+        select: {
+          slug: true,
+          name: true,
+          place: { select: { name: true, city: true, latitude: true, longitude: true } },
+        },
+      },
+      bookings: {
+        where: { status: { in: HOLDS_SEAT } },
+        select: {
+          id: true,
+          people: true,
+          unitPriceCents: true,
+          guideNote: true,
+          travelers: { select: { name: true }, orderBy: { position: "asc" } },
+          customer: {
+            select: {
+              name: true,
+              phone: true,
+              emergencyContactName: true,
+              emergencyContactPhone: true,
+            },
+          },
+        },
+        orderBy: [{ customer: { name: "asc" } }, { id: "asc" }],
+      },
+    },
+  });
+}
+
+export type NightChange =
+  | { status: "not_found" }
+  | { status: "closed" }
+  | { status: "past_time" }
+  | { status: "guide_not_found" }
+  | { status: "guide_busy" }
+  | { status: "seats_taken"; taken: number }
+  | { status: "done"; notified: number };
+
+function tryToChange(
+  workspaceId: string,
+  id: string,
+  { time, guideId, seats }: NightBody,
+): Promise<NightChange> {
+  return inTransaction(workspaceId, async ({ db, lockNight }): Promise<NightChange> => {
+    // Antes de qualquer leitura (decisão 0013): uma reserva feita agora entra na conta, ou espera
+    await lockNight(id);
+    const night = await db.night.findFirst({
+      where: { id },
+      select: {
+        nightDate: true,
+        startsAt: true,
+        status: true,
+        bookings: {
+          where: { status: { in: HOLDS_SEAT } },
+          select: { id: true, people: true, customerId: true },
+        },
+      },
+    });
+    if (!night) return { status: "not_found" };
+    const now = new Date();
+    if (night.status !== "open" || night.startsAt <= now) return { status: "closed" };
+
+    const sameTime = agencyTime(night.startsAt) === time;
+    const date = night.nightDate.toISOString().slice(0, 10);
+    const startsAt = sameTime ? night.startsAt : startOf(date, time);
+    if (startsAt <= now) return { status: "past_time" };
+    const taken = countPeople(night.bookings);
+    if (seats < taken) return { status: "seats_taken", taken };
+    const where = { ...CAN_GUIDE, id: guideId };
+    if (!(await db.user.findFirst({ select: { id: true }, where }))) {
+      return { status: "guide_not_found" };
+    }
+
+    await db.night.update({ where: { id }, data: { startsAt, guideId, seats } });
+    if (sameTime) return { status: "done", notified: 0 };
+
+    // Na mesma transação: não existe horário novo sem aviso. O texto é montado na hora do envio,
+    // então um aviso antigo diria o mesmo: ele sai, e o novo entra com outro id. Repetir o id
+    // faria o serviço de e-mail achar que já entregou (decisão 0014)
+    const kind = "night_changed" as const;
+    const bookingId = { in: night.bookings.map((booking) => booking.id) };
+    await db.message.deleteMany({ where: { kind, bookingId } });
+    await db.message.createMany({
+      data: night.bookings.map(({ id, customerId }) => ({
+        kind,
+        userId: customerId,
+        bookingId: id,
+      })),
+    });
+    return { status: "done", notified: night.bookings.length };
+  });
+}
+
+export async function changeNight(
+  workspaceId: string,
+  id: string,
+  body: NightBody,
+): Promise<NightChange> {
+  try {
+    return await tryToChange(workspaceId, id, body);
+  } catch (err) {
+    // A data e o passeio não mudam aqui: o único índice que pode recusar é o do guia
+    const busy = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
+    if (busy) return { status: "guide_busy" };
+    throw err;
+  }
+}

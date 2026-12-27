@@ -1,0 +1,234 @@
+/*
+ * A PÁGINA DE UMA NOITE: quem vai, os contatos, o céu e o que a dona pode mudar.
+ * O endereço tem o id. A noite de outra cópia, para o servidor, não existe.
+ */
+import { useState } from "react";
+import { Navigate, useSearchParams } from "react-router";
+import Face from "../../components/agency/Face";
+import Score from "../../components/agency/Score";
+import SiteLink from "../../components/agency/SiteLink";
+import { LINKS } from "../../content/links";
+import { TOURS } from "../../content/tours";
+import { runsAgency, useAgendaNightQuery } from "../../hooks/agenda";
+import { useAccount } from "../../hooks/useAccount";
+import { capitalize, formatHour, formatLongDate, formatPrice, plural } from "../../lib/format";
+import { agencyMeta } from "../../lib/meta";
+import { ApiError } from "../../services/api";
+import type { NightDetail, Person } from "../../services/types";
+import TripSky from "../Account/TripSky";
+import EditNight from "./EditNight";
+import OfficePage from "./OfficePage";
+import OfficeState from "./OfficeState";
+import Seats from "./Seats";
+
+export const meta = () =>
+  agencyMeta({
+    title: "Uma noite · Trilha Celeste",
+    description: "Quem vai, os contatos e a previsão do céu de uma noite.",
+    image: "ceu-parque",
+  });
+
+const Phone = ({ number }: { number: string }) => (
+  <a className="link" href={`tel:${number.replace(/[^\d+]/g, "")}`}>
+    {number}
+  </a>
+);
+
+function Bookings({ bookings }: { bookings: NightDetail["bookings"] }) {
+  return (
+    <section className="card">
+      <h2>Quem vai</h2>
+      {bookings.length === 0 && (
+        <p className="empty">Ninguém reservou ainda. As reservas do site aparecem aqui na hora.</p>
+      )}
+      <ul className="guests">
+        {bookings.map((booking) => {
+          const { id, people, totalCents, customer, travelers, emergencyContact, guideNote } =
+            booking;
+          return (
+            <li key={id}>
+              <div className="guests__head">
+                <h3>{customer.name}</h3>
+                <span>
+                  {plural(people, "pessoa", "pessoas")}, {formatPrice(totalCents)}
+                </span>
+              </div>
+              <dl className="rows">
+                <div>
+                  <dt>Telefone</dt>
+                  <dd>{customer.phone ? <Phone number={customer.phone} /> : "Não informado"}</dd>
+                </div>
+                <div>
+                  <dt>Nomes</dt>
+                  <dd>{travelers.length > 0 ? travelers.join(", ") : "Ainda não informados"}</dd>
+                </div>
+                <div>
+                  <dt>Contato de emergência</dt>
+                  <dd>
+                    {emergencyContact ? (
+                      <>
+                        {emergencyContact.name}, <Phone number={emergencyContact.phone} />
+                      </>
+                    ) : (
+                      "Não informado"
+                    )}
+                  </dd>
+                </div>
+                {guideNote && (
+                  <div>
+                    <dt>Recado</dt>
+                    <dd>{guideNote}</dd>
+                  </div>
+                )}
+              </dl>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Summary({ night }: { night: NightDetail }) {
+  const tour = TOURS.find(({ slug }) => slug === night.tour.slug);
+  return (
+    <section className="card">
+      <div className="card__head">
+        <h2>Resumo</h2>
+        {night.sky && <Score sky={night.sky} />}
+      </div>
+      <dl className="rows">
+        <div>
+          <dt>Guia</dt>
+          <dd className="night-guide">
+            <Face name={night.guide.name} />
+            {night.guide.name}
+          </dd>
+        </div>
+        <div>
+          <dt>Vagas</dt>
+          <dd>
+            <Seats taken={night.takenSeats} total={night.seats} />
+          </dd>
+        </div>
+        {tour && (
+          <div>
+            <dt>Encontro</dt>
+            <dd>{tour.meeting.place}</dd>
+          </div>
+        )}
+        {tour && (
+          <div>
+            <dt>Duração</dt>
+            <dd>{tour.duration}</dd>
+          </div>
+        )}
+        <div>
+          <dt>A receber no dia</dt>
+          <dd>{formatPrice(night.toReceiveCents)}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+function savedText(notified: number) {
+  if (notified === 0) return "Noite atualizada.";
+  return `Noite atualizada. ${plural(notified, "cliente vai", "clientes vão")} receber o novo horário.`;
+}
+
+function NightView({ me, night }: { me: Person; night: NightDetail }) {
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState("");
+  const tour = TOURS.find(({ slug }) => slug === night.tour.slug);
+  const when = `${capitalize(formatLongDate(night.date))}, às ${formatHour(night.startsAt)}`;
+
+  return (
+    <OfficePage
+      title={night.tour.name}
+      subtitle={`${when}. ${night.place.name}`}
+      action={
+        night.editable && (
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => {
+              setSaved("");
+              setEditing(true);
+            }}
+          >
+            Editar noite
+          </button>
+        )
+      }
+    >
+      {editing && (
+        <EditNight
+          me={me}
+          night={night}
+          onClose={() => setEditing(false)}
+          onSaved={(notified) => {
+            setEditing(false);
+            setSaved(savedText(notified));
+          }}
+        />
+      )}
+      <div className="night-top">
+        <SiteLink to={`${LINKS.agenda}?mes=${night.date.slice(0, 7)}`} className="link">
+          ← Agenda
+        </SiteLink>
+        {night.status === "cancelled" ? (
+          <span className="status status--cancelled">Cancelada</span>
+        ) : (
+          !night.editable && <span className="score__none">Já começou ou já aconteceu</span>
+        )}
+      </div>
+      <p className="saved" role="status">
+        {saved}
+      </p>
+      <div className="office-pair">
+        <Bookings bookings={night.bookings} />
+        <div className="office-stack">
+          <Summary night={night} />
+          {tour && night.sky?.status === "available" && (
+            <div className="card">
+              <TripSky place={tour.place} date={night.date} />
+            </div>
+          )}
+        </div>
+      </div>
+    </OfficePage>
+  );
+}
+
+function NightOf({ me }: { me: Person }) {
+  const [params] = useSearchParams();
+  const id = params.get("noite") ?? "";
+  const { data: night, error, isError, isFetching, refetch } = useAgendaNightQuery(me, id);
+  if (night) return <NightView key={night.id} me={me} night={night} />;
+
+  if (!id || (error instanceof ApiError && error.status === 404)) {
+    return (
+      <OfficePage
+        title="Noite não encontrada"
+        subtitle="O endereço pode estar errado."
+        action={
+          <SiteLink to={LINKS.agenda} className="btn btn--primary">
+            Ir para a agenda
+          </SiteLink>
+        }
+      />
+    );
+  }
+  return (
+    <OfficePage title="Noite" subtitle="Quem vai, os contatos e o céu.">
+      <OfficeState failed={isError && !isFetching} error={error} onRetry={refetch} />
+    </OfficePage>
+  );
+}
+
+export default function Night() {
+  const { me } = useAccount();
+  if (!runsAgency(me)) return <Navigate to={LINKS.account} replace />;
+  return <NightOf me={me} />;
+}

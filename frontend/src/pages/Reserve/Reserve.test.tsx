@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
@@ -50,7 +50,7 @@ const BOOKING = {
   },
 };
 
-type Sent = { nightId: string; people: number; idempotencyKey: string };
+type Sent = { nightId: string; people: number; idempotencyKey: string; seenPriceCents: number };
 let sent: Sent[];
 let mine: object[]; // as reservas que o servidor já tem
 beforeEach(() => {
@@ -130,7 +130,12 @@ describe("Reservar", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("7F6F0F0E")).toBeInTheDocument();
     expect(sent).toEqual([
-      { nightId: "site-2027-01-15", people: 2, idempotencyKey: expect.any(String) },
+      {
+        nightId: "site-2027-01-15",
+        people: 2,
+        seenPriceCents: 18000,
+        idempotencyKey: expect.any(String),
+      },
     ]);
 
     await user.click(screen.getByRole("link", { name: "Ver a viagem" }));
@@ -167,6 +172,24 @@ describe("Reservar", () => {
 
     await user.click(screen.getByRole("link", { name: /domingo, 17 de janeiro/ }));
     expect(await confirm()).toBeEnabled();
+  });
+
+  it("se o preço mudou no meio, mostra o novo total antes de aceitar", async () => {
+    nightsAre(night("2027-01-15"));
+    bookingAnswers(() => {
+      const changed = night("2027-01-15");
+      nightsAre({ ...changed, tour: { ...changed.tour, priceCents: 25000 } });
+      return refuse("O preço deste passeio acabou de mudar.")();
+    }, accept);
+    const user = open(ANA);
+
+    await user.click(await confirm());
+    expect(await screen.findByRole("alert")).toHaveTextContent("acabou de mudar");
+    await waitFor(() => expect(document.body).toHaveTextContent(/Total no diaR\$\s500/));
+    await user.click(await confirm());
+    await screen.findByRole("heading", { name: "Sua noite está reservada" });
+    expect(sent.map(({ seenPriceCents }) => seenPriceCents)).toEqual([18000, 25000]);
+    expect(sent[0].idempotencyKey).not.toBe(sent[1].idempotencyKey);
   });
 
   it("se a reserva já tinha sido feita em outra aba, mostra o comprovante dela", async () => {

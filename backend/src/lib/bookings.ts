@@ -24,20 +24,23 @@ export interface NewBooking {
   nightId: string;
   people: number;
   idempotencyKey: string;
+  seenPriceCents?: number | undefined;
 }
+
+type RefusedFor = Refusal | "not_found" | "key_reused" | "price_changed";
 
 export type BookingResult =
   | { status: "created" | "already_created"; id: string }
-  | { status: "refused"; reason: Refusal | "not_found" | "key_reused"; freeSeats: number };
+  | { status: "refused"; reason: RefusedFor; freeSeats: number };
 
-const refused = (reason: Refusal | "not_found" | "key_reused", free = 0): BookingResult => ({
+const refused = (reason: RefusedFor, free = 0): BookingResult => ({
   status: "refused",
   reason,
   freeSeats: free,
 });
 
 function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
-  const { workspaceId, customerId, nightId, people, idempotencyKey } = request;
+  const { workspaceId, customerId, nightId, people, idempotencyKey, seenPriceCents } = request;
   return inTransaction(workspaceId, async ({ db, lockNight }) => {
     // Antes de qualquer leitura: o que for lido daqui em diante não muda até o fim
     await lockNight(nightId);
@@ -70,6 +73,10 @@ function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
     const at = now ?? new Date();
     const reason = refusalFor({ now: at, people, night, freeSeats: free, alreadyBooked });
     if (reason) return refused(reason, free);
+    // A dona mudou o preço com a tela da pessoa aberta: ninguém reserva por um valor que não viu
+    if (seenPriceCents !== undefined && seenPriceCents !== night.tour.priceCents) {
+      return refused("price_changed", free);
+    }
 
     const { id } = await db.booking.create({
       data: { nightId, customerId, people, idempotencyKey, unitPriceCents: night.tour.priceCents },

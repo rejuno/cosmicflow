@@ -38,7 +38,7 @@ export type AgendaRow = Awaited<ReturnType<typeof findAgenda>>[number];
 /* ABRIR NOITES */
 
 // Quem pode guiar: a equipe com acesso, e a dona também
-const CAN_GUIDE = { role: { in: ["guide" as const, "owner" as const] }, active: true };
+export const CAN_GUIDE = { role: { in: ["guide" as const, "owner" as const] }, active: true };
 
 export async function findNightOptions(workspaceId: string) {
   const db = workspaceDb(workspaceId);

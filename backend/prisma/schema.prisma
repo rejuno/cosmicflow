@@ -50,6 +50,8 @@ enum CancelReason {
 enum MessageKind {
   booking_confirmed
   booking_cancelled
+  /// O horário mudou. O texto lê o horário na hora do envio, então só a última importa
+  night_changed
   /// Os três da conta. Os links secretos nascem na hora do envio e nunca ficam nesta tabela
   password_reset
   password_changed
@@ -347,7 +349,7 @@ model Message {
   user      User      @relation(fields: [workspaceId, userId], references: [workspaceId, id], onDelete: Cascade)
   booking   Booking?  @relation(fields: [workspaceId, bookingId], references: [workspaceId, id], onDelete: Cascade)
 
-  // Uma reserva é confirmada uma vez e cancelada uma vez
+  // Uma reserva é confirmada uma vez e cancelada uma vez. O aviso de horário novo substitui o anterior
   @@unique([bookingId, kind])
   // O carteiro só procura entre as que esperam, que são poucas
   @@index([nextAttemptAt], where: raw("(status = 'pending'::message_status)"), map: "messages_waiting")

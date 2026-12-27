@@ -70,3 +70,35 @@ test("a dona repete uma noite, e a data ocupada é pulada", async ({ page, isMob
   expect(answer.status()).toBe(403);
   expect(await answer.text()).not.toContain("details");
 });
+
+test("a dona muda uma noite e o preço de um passeio", async ({ page }) => {
+  await page.goto("/trilha-celeste/entrar");
+  await page.getByRole("button", { name: "Dona" }).click();
+  const dialog = page.getByRole("dialog");
+
+  // A próxima saída sempre tem alguém reservado
+  await page.locator(".next-night").getByRole("link").click();
+  await expect(page.getByRole("heading", { name: "Quem vai" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "← Agenda" })).toBeVisible();
+  await checkScreen(page);
+  await page.getByRole("button", { name: "Editar noite" }).click();
+  await dialog.getByLabel("Horário").fill("23:45");
+  await expect(dialog.getByText(/novo horário por e-mail/)).toBeVisible();
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText(/Noite atualizada\. \d+ clientes? va?i?/)).toBeVisible();
+  await expect(page.getByText(/às 23h45/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Passeios", exact: true }).click();
+  await page.getByRole("button", { name: /^Editar Observação/ }).click();
+  await dialog.getByLabel("Preço por pessoa (R$)").fill("250");
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText(/mudança salva/)).toBeVisible();
+  await expect(page.getByText(/^R\$\s*250$/)).toBeVisible();
+  await checkScreen(page);
+
+  // O site da cópia já cobra o preço novo
+  await page.goto("/trilha-celeste/passeios/observacao");
+  await expect(page.getByText(/R\$\s*250/).first()).toBeVisible();
+});

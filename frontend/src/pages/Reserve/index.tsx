@@ -138,13 +138,14 @@ function Trip({ choice }: { choice: BookingChoice }) {
     : undefined;
   const full = night && night.freeSeats < people && !booking;
 
-  function confirm(nightId: string) {
-    const request = `${nightId}/${people}`;
+  function confirm({ id: nightId, tour }: Night) {
+    const seenPriceCents = tour.priceCents;
+    const request = `${nightId}/${people}/${seenPriceCents}`;
     if (attempt.current.request !== request) {
       attempt.current = { request, key: crypto.randomUUID() };
     }
     mutate(
-      { nightId, people, idempotencyKey: attempt.current.key },
+      { nightId, people, seenPriceCents, idempotencyKey: attempt.current.key },
       {
         onSuccess: ({ id }) =>
           navigate(LINKS.receipt(id), { replace: true, state: { isNew: true } }),
@@ -202,7 +203,7 @@ function Trip({ choice }: { choice: BookingChoice }) {
         method="post"
         onSubmit={(event) => {
           event.preventDefault();
-          confirm(night.id);
+          confirm(night);
         }}
       >
         <h2>Tudo certo, {me.name.split(" ")[0]}?</h2>

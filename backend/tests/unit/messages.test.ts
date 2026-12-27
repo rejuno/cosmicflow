@@ -43,6 +43,16 @@ describe("o texto do e-mail", () => {
     expect(subject).toBe("Reserva cancelada: Observação guiada");
     expect(text).toContain("Nada foi cobrado");
   });
+
+  it("o aviso de horário novo só oferece o cancelamento grátis dentro do prazo", () => {
+    const { subject, text } = bookingEmail("night_changed", FACTS, SITE, NOW);
+    expect(subject).toBe("Novo horário: Observação guiada");
+    expect(text).toContain("Agora ele começa sexta-feira, 15 de janeiro, às 22:30");
+    expect(text).toContain("Cancele sem custo até");
+    const late = bookingEmail("night_changed", FACTS, SITE, new Date("2027-01-15T12:00:00Z"));
+    expect(late.text).not.toContain("Cancele sem custo");
+    expect(late.text).toContain("Fale com a agência");
+  });
 });
 
 it("espera cada vez mais entre as tentativas, e para na sexta", () => {
@@ -62,6 +72,8 @@ describe("a mensagem ainda faz sentido?", () => {
     ["booking_confirmed", "confirmed", true],
     ["booking_confirmed", "cancelled", false],
     ["booking_cancelled", "cancelled", true],
+    ["night_changed", "confirmed", true],
+    ["night_changed", "cancelled", false],
   ] as const)("%s, com a reserva %s", (kind, status, expected) => {
     expect(stillMakesSense({ ...base, kind, booking: { status } }, NOW)).toBe(expected);
   });

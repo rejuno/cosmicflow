@@ -652,20 +652,6 @@
   color: var(--good);
   font-size: 15px;
 }
-.trilha .field textarea {
-  width: 100%;
-  padding: 10px 12px;
-  font: inherit;
-  color: var(--star);
-  background: var(--night);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  resize: vertical;
-}
-.trilha .field textarea::placeholder {
-  color: var(--lilac);
-  opacity: 0.75;
-}
 .trilha .packing {
   gap: 0;
 }

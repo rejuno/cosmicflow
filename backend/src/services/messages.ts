@@ -27,7 +27,7 @@ function writeBooking(kind: BookingKind, name: string, booking: Booked, now: Dat
 }
 
 const isAboutBooking = (kind: MessageKind): kind is BookingKind =>
-  kind === "booking_confirmed" || kind === "booking_cancelled";
+  kind === "booking_confirmed" || kind === "booking_cancelled" || kind === "night_changed";
 
 // Só o carteiro usa. Se a mensagem leva um link secreto, ele é criado aqui, a cada envio
 export async function writeEmail({ kind, user, booking }: MessageRow, now: Date) {

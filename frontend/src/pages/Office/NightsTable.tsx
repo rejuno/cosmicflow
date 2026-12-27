@@ -1,5 +1,7 @@
 // AS NOITES EM LISTA. No celular, cada linha vira um cartão
 import Score from "../../components/agency/Score";
+import SiteLink from "../../components/agency/SiteLink";
+import { LINKS } from "../../content/links";
 import { formatHour, formatShortDate } from "../../lib/format";
 import type { AgendaNight } from "../../services/types";
 import Seats from "./Seats";
@@ -48,7 +50,7 @@ export default function NightsTable({
               </span>
             </td>
             <td>
-              <b>{night.tour.name}</b>
+              <SiteLink to={LINKS.night(night.id)}>{night.tour.name}</SiteLink>
             </td>
             <td>{night.guide.name}</td>
             <td>

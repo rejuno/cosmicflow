@@ -52,6 +52,9 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 
 ## 3. Mudar o preço
 - **Dado** que a Ana reservou por R$ 200 por pessoa, **quando** a dona muda o preço para R$ 250, **então** a Ana continua pagando R$ 200, e só as reservas novas custam R$ 250.
+- **Dado** que a pessoa viu o total com o preço antigo, **quando** ela confirma depois da mudança, **então** o servidor recusa e a tela mostra o novo total antes de aceitar.
+- **Dado** que quem tenta mudar o preço é um guia ou um cliente, **então** o servidor responde 403.
+- **Dado** que a dona muda as vagas de costume de um passeio, **então** as noites já abertas continuam com as vagas que tinham.
 
 ## 4. Cancelar uma noite inteira
 - **Dado** que o grupo tem 6 pessoas e a nova noite tem 5 vagas livres, **quando** a dona tenta mover o grupo, **então** o sistema recusa e nada muda.
@@ -132,6 +135,12 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o horário fica fora do intervalo das 17h às 5h, ou que a data já passou ou está a mais de 180 dias, **então** o sistema recusa e aponta o campo.
 - **Dado** que o passeio começa depois da meia-noite, **então** ele pertence à noite do dia anterior.
 - **Dado** que há 6 pessoas reservadas, **quando** a dona tenta baixar as vagas para 5, **então** o sistema recusa.
+- **Dado** que clientes reservam no mesmo instante em que a dona baixa as vagas, **então** nunca sobra gente sem vaga.
+- **Dado** que a dona muda o horário de uma noite, **então** cada cliente com reserva recebe um aviso. Se ela mudar de novo, o aviso novo substitui o anterior.
+- **Dado** que a dona muda só as vagas ou o guia, **então** nenhum cliente recebe aviso.
+- **Dado** que o guia escolhido já tem passeio na data, **então** o sistema recusa e nada muda.
+- **Dado** que a noite já começou ou foi cancelada, **então** ela não pode mais ser mudada.
+- **Dado** que a dona abre a página da noite, **então** ela vê quem vai e os contatos, sem as reservas canceladas.
 
 ## 12. Reserva feita pela equipe
 - **Dado** que restam 2 vagas, **quando** a equipe tenta reservar para 3 pessoas, **então** o sistema recusa, como no site.

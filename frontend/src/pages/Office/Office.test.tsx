@@ -92,10 +92,7 @@ describe("Visão geral", () => {
     expect(document.body).toHaveTextContent("20 de 80 vagas, em 12 noites");
     expect(screen.getByRole("region", { name: night.tour.name })).toHaveTextContent("É amanhã");
     const task = screen.getByRole("link", { name: /Céu fechado em .*4 pessoas/ });
-    expect(task).toHaveAttribute(
-      "href",
-      `${AGENDA}?mes=${night.date.slice(0, 7)}&passeio=observacao&modo=lista`,
-    );
+    expect(task).toHaveAttribute("href", `${HOME}/noite?noite=n1`);
     // O menu avisa em qualquer tela
     const menu = screen.getByRole("navigation", { name: "Sistema da agência" });
     expect(within(menu).getByRole("link", { name: /Visão geral 1 esperando/ })).toHaveAttribute(

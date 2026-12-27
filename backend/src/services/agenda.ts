@@ -17,7 +17,7 @@ import type {
 import { getNightSky } from "./nightSky.ts";
 import { renewSampleNights } from "./sampleNights.ts";
 
-async function toNight(row: AgendaRow, now: Date): Promise<AgendaNight> {
+export async function toNight(row: AgendaRow, now: Date): Promise<AgendaNight> {
   const { nightDate, startsAt, bookings, tour, ...night } = row;
   const { place, ...tourInfo } = tour;
   const date = nightDate.toISOString().slice(0, 10);
@@ -86,7 +86,7 @@ const DATE_PROBLEMS = {
   past: "A noite precisa ser no futuro",
   too_far: `A última noite pode ser até ${MAX_DAYS_AHEAD} dias à frente`,
 };
-const wrong = (field: string, message: string) =>
+export const wrong = (field: string, message: string) =>
   new HttpError(400, "Confira os campos", { [field]: message });
 
 // Abre o que dá e diz o que pulou. Só é erro quando nenhuma noite entrou

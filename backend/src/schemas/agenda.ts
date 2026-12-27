@@ -2,6 +2,7 @@ import { z } from "zod";
 import { DECISIONS } from "../domain/agenda.ts";
 import { NightStatus } from "../generated/prisma/enums.ts";
 import { isNightTime, MAX_SEATS, MAX_WEEKS } from "../domain/newNights.ts";
+import { text } from "./account.ts";
 import { isoDate, slug } from "./common.ts";
 import { nightSchema, nightSky } from "./catalog.ts";
 
@@ -48,19 +49,23 @@ export type Overview = z.infer<typeof overview>;
 export const SKIP_REASONS = ["guide_busy", "tour_repeated"] as const;
 export type SkipReason = (typeof SKIP_REASONS)[number];
 
+const guideId = z.uuid({ error: "Escolha quem vai guiar" });
+const time = z
+  .string({ error: "Escolha o horário" })
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Escolha o horário")
+  .refine(isNightTime, "O passeio começa entre 17h e 5h")
+  .describe("Horário de Brasília. Depois da meia-noite, a noite continua sendo a de date");
+const seats = z
+  .int({ error: "Diga quantas vagas" })
+  .min(1, "Abra pelo menos 1 vaga")
+  .max(MAX_SEATS, `Cada noite tem até ${MAX_SEATS} vagas`);
+
 export const nightsBody = z.object({
   tour: slug.describe("O passeio, como observacao"),
-  guideId: z.uuid({ error: "Escolha quem vai guiar" }),
+  guideId,
   date: isoDate.describe("A data da primeira noite"),
-  time: z
-    .string({ error: "Escolha o horário" })
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Escolha o horário")
-    .refine(isNightTime, "O passeio começa entre 17h e 5h")
-    .describe("Horário de Brasília. Depois da meia-noite, a noite continua sendo a de date"),
-  seats: z
-    .int({ error: "Diga quantas vagas" })
-    .min(1, "Abra pelo menos 1 vaga")
-    .max(MAX_SEATS, `Cada noite tem até ${MAX_SEATS} vagas`),
+  time,
+  seats,
   weeks: z
     .int({ error: "Diga por quantas semanas" })
     .min(1, "Repita por pelo menos 1 semana")
@@ -92,3 +97,63 @@ export const nightOptions = z.object({
   guides: z.array(z.object({ id: z.uuid(), name: z.string() })),
 });
 export type NightOptions = z.infer<typeof nightOptions>;
+
+/* UMA NOITE */
+
+export const nightDetail = agendaNight.extend({
+  place: z.object({ name: z.string(), city: z.string() }),
+  toReceiveCents: z.int().min(0).describe("Quanto as reservas somam, para pagar no local"),
+  editable: z.boolean().describe("Falso se a noite já começou ou foi cancelada"),
+  bookings: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        people: z.int().positive(),
+        totalCents: z.int().positive(),
+        customer: z.object({ name: z.string(), phone: z.string().nullable() }),
+        travelers: z.array(z.string()).describe("Quem vai. Vazio até o cliente informar"),
+        guideNote: z.string().nullable(),
+        emergencyContact: z.object({ name: z.string(), phone: z.string() }).nullable(),
+      }),
+    )
+    .describe("Só as reservas que ocupam vaga"),
+});
+export type NightDetail = z.infer<typeof nightDetail>;
+
+export const nightBody = z.object({ guideId, time, seats });
+export type NightBody = z.infer<typeof nightBody>;
+
+export const nightChanged = z.object({
+  night: nightDetail,
+  notified: z.int().min(0).describe("Quantos clientes vão receber o novo horário"),
+});
+export type NightChanged = z.infer<typeof nightChanged>;
+
+/* OS PASSEIOS */
+
+const MAX_PRICE = 5000;
+
+export const officeTour = z.object({
+  slug: z.string(),
+  name: z.string(),
+  summary: z.string(),
+  priceCents: z.int().positive(),
+  defaultSeats: z.int().positive().describe("As vagas de uma noite nova"),
+  durationMinutes: z.int().positive(),
+  place: z.object({ name: z.string(), city: z.string() }),
+  nextNights: z.int().min(0).describe("Noites abertas que ainda vão acontecer"),
+});
+export type OfficeTour = z.infer<typeof officeTour>;
+export const officeTours = z.object({ data: z.array(officeTour) });
+
+export const tourBody = z.object({
+  priceCents: z
+    .int({ error: "Diga o preço, sem centavos" })
+    .min(100, "O preço começa em R$ 1")
+    .max(MAX_PRICE * 100, "O preço vai até R$ 5.000")
+    .multipleOf(100, "Escreva o preço sem centavos")
+    .describe("Vale só para as reservas novas"),
+  defaultSeats: seats.describe("Vale para as noites abertas daqui em diante"),
+  summary: text(200).min(20, "O resumo precisa de pelo menos 20 letras"),
+});
+export type TourBody = z.infer<typeof tourBody>;
