@@ -21,6 +21,11 @@ it("separa as próximas das anteriores, e a cancelada vai para as anteriores", (
   });
 });
 
+it("quem ainda escolhe a data fica nas próximas, mesmo com a noite antiga já passada", () => {
+  const choosing = booking("2026-12-20", "choose_date");
+  expect(splitBookings([choosing], "2026-12-25")).toEqual({ next: [choosing], previous: [] });
+});
+
 it("o código é curto e em maiúsculas", () => {
   expect(bookingCode("7f6f0f0e-0000-4000-8000-000000000001")).toBe("7F6F0F0E");
 });

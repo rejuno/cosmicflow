@@ -18,6 +18,7 @@ import type { SkyLevel } from "../domain/skyScore.ts";
 import type { TravelersBody } from "../schemas/bookings.ts";
 import { record } from "./audit.ts";
 import { HttpError } from "./errors.ts";
+import { closeLink } from "./reschedule.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
 export interface NewBooking {
@@ -210,6 +211,7 @@ export function cancelBooking(
         where: { id },
         data: { status: "cancelled", cancelledAt: now, cancelReason },
       });
+      await closeLink(db, id, "cancelled", now); // se havia uma remarcação esperando resposta
       await db.message.create({
         data: { kind: "booking_cancelled", userId: customerId, bookingId: id },
       });

@@ -21,6 +21,7 @@ export function findAgendaNight(workspaceId: string, id: string) {
       startsAt: true,
       seats: true,
       status: true,
+      cancelReason: true,
       guide: { select: { id: true, name: true } },
       tour: {
         select: {
@@ -33,6 +34,7 @@ export function findAgendaNight(workspaceId: string, id: string) {
         where: { status: { in: HOLDS_SEAT } },
         select: {
           id: true,
+          status: true,
           people: true,
           unitPriceCents: true,
           guideNote: true,

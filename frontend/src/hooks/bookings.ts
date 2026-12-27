@@ -11,12 +11,12 @@ import { messagesKey } from "./messages";
 import type { Booking, BookingDetail, Person, TravelersData } from "../services/types";
 
 // O id de quem entrou faz parte da chave: trocar de conta nunca mostra a reserva de outra
-const keyOf = (me?: Person | null) => ["bookings", me?.id];
+export const bookingsKey = (me?: Person | null) => ["bookings", me?.id];
 
 // Só clientes têm reservas: para a equipe, o servidor responderia 403
 export function useBookingsQuery(me?: Person | null) {
   return useQuery({
-    queryKey: keyOf(me),
+    queryKey: bookingsKey(me),
     queryFn: getBookings,
     enabled: me?.role === "customer",
   });
@@ -24,7 +24,7 @@ export function useBookingsQuery(me?: Person | null) {
 
 export function useBookingQuery(me: Person | null | undefined, id: string) {
   return useQuery({
-    queryKey: [...keyOf(me), id],
+    queryKey: [...bookingsKey(me), id],
     queryFn: () => getBooking(id),
     enabled: Boolean(me && id),
   });
@@ -47,11 +47,11 @@ function useBookingAction<T, R extends Booking>(
       }
       // A tela estava desatualizada: busca as reservas de novo, inclusive a que está aberta
       if (error instanceof ApiError && error.status === 409) {
-        queryClient.invalidateQueries({ queryKey: keyOf(me) });
+        queryClient.invalidateQueries({ queryKey: bookingsKey(me) });
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: keyOf(me), exact: true });
+      queryClient.invalidateQueries({ queryKey: bookingsKey(me), exact: true });
       queryClient.invalidateQueries({ queryKey: ["nights"] });
       queryClient.invalidateQueries({ queryKey: messagesKey(me) });
     },
@@ -61,7 +61,7 @@ function useBookingAction<T, R extends Booking>(
 export function useBook(me?: Person | null) {
   // Entra na lista na hora: o comprovante abre sem esperar outra busca
   return useBookingAction(me, createBooking, (queryClient, booking) =>
-    queryClient.setQueryData<Booking[]>(keyOf(me), (list) => [
+    queryClient.setQueryData<Booking[]>(bookingsKey(me), (list) => [
       booking,
       ...(list ?? []).filter(({ id }) => id !== booking.id),
     ]),
@@ -70,7 +70,7 @@ export function useBook(me?: Person | null) {
 
 const keepDetail =
   (me: Person) => (queryClient: ReturnType<typeof useQueryClient>, booking: BookingDetail) =>
-    queryClient.setQueryData([...keyOf(me), booking.id], booking);
+    queryClient.setQueryData([...bookingsKey(me), booking.id], booking);
 
 export const useCancelBooking = (me: Person) => useBookingAction(me, cancelBooking, keepDetail(me));
 

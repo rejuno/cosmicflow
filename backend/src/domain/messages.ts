@@ -1,7 +1,8 @@
 /*
  * AS MENSAGENS: o texto de cada e-mail e quando tentar de novo. Regra pura.
  */
-import type { BookingStatus, MessageKind } from "../generated/prisma/enums.ts";
+import type { BookingStatus, MessageKind, NightCancelReason } from "../generated/prisma/enums.ts";
+import { NIGHT_REASONS } from "./audit.ts";
 import { bookingCode, freeCancelUntil } from "./bookings.ts";
 
 const MINUTE = 60 * 1000;
@@ -19,7 +20,7 @@ interface Situation {
   kind: MessageKind;
   createdAt: Date;
   user: { active: boolean; emailVerified: boolean };
-  booking: { status: BookingStatus } | null;
+  booking: { status: BookingStatus; waitsAnswer: boolean } | null;
 }
 
 // Entre o pedido e o envio, algo pode ter mudado. Avisar que uma reserva cancelada
@@ -28,8 +29,17 @@ export function stillMakesSense(message: Situation, now: Date): boolean {
   const { kind, createdAt, user, booking } = message;
   switch (kind) {
     case "booking_confirmed":
+    case "date_confirmed":
+      return booking?.status === "confirmed";
     case "night_changed":
-      return booking !== null && booking.status !== "cancelled";
+      return booking?.status === "confirmed" || booking?.status === "awaiting_customer";
+    // O link já foi usado, ou o prazo acabou antes de a mensagem sair
+    case "night_moved":
+      return booking?.status === "awaiting_customer" && booking.waitsAnswer;
+    case "night_cancelled":
+      return booking?.status === "choose_date" && booking.waitsAnswer;
+    case "reschedule_expired":
+      return booking?.status === "choose_date" && !booking.waitsAnswer;
     case "booking_cancelled":
       return booking?.status === "cancelled";
     case "password_reset":
@@ -43,7 +53,16 @@ export function stillMakesSense(message: Situation, now: Date): boolean {
   }
 }
 
-export type BookingKind = "booking_confirmed" | "booking_cancelled" | "night_changed";
+export const BOOKING_KINDS = [
+  "booking_confirmed",
+  "booking_cancelled",
+  "night_changed",
+  "night_moved",
+  "night_cancelled",
+  "date_confirmed",
+  "reschedule_expired",
+] as const satisfies MessageKind[];
+export type BookingKind = (typeof BOOKING_KINDS)[number];
 export type AccountKind = Exclude<MessageKind, BookingKind>;
 
 export interface BookingFacts {
@@ -55,6 +74,16 @@ export interface BookingFacts {
   startsAt: Date;
   people: number;
   totalCents: number;
+  /** Só nas mensagens de uma remarcação */
+  change?:
+    | {
+        from: Date;
+        reason: NightCancelReason | null;
+        answerBy: Date;
+        /** No e-mail, o link secreto. Na tela Mensagens, a página da viagem, que pede o login */
+        answerUrl: string;
+      }
+    | undefined;
 }
 
 const inBrasilia = (options: Intl.DateTimeFormatOptions) =>
@@ -62,6 +91,8 @@ const inBrasilia = (options: Intl.DateTimeFormatOptions) =>
 const DAY = inBrasilia({ weekday: "long", day: "numeric", month: "long" });
 const TIME = inBrasilia({ hour: "2-digit", minute: "2-digit" });
 const PRICE = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+const seats = (people: number) => (people === 1 ? "sua vaga" : `suas ${people} vagas`);
 
 const when = (instant: Date) => `${DAY.format(instant)}, às ${TIME.format(instant)}`;
 
@@ -90,6 +121,10 @@ export function bookingEmail(
     };
   }
 
+  if (kind === "night_moved" || kind === "night_cancelled" || kind === "reschedule_expired") {
+    return rescheduleEmail(kind, facts, hello);
+  }
+
   const deadline = freeCancelUntil(startsAt);
   if (kind === "night_changed") {
     return {
@@ -106,11 +141,12 @@ export function bookingEmail(
     };
   }
 
+  const isNew = kind === "booking_confirmed";
   return {
-    subject: `Reserva confirmada: ${tourName}`,
+    subject: `${isNew ? "Reserva confirmada" : "Nova data confirmada"}: ${tourName}`,
     text: [
       hello,
-      "Sua noite de estrelas está reservada.",
+      isNew ? "Sua noite de estrelas está reservada." : "Sua nova data está confirmada.",
       [
         `Reserva: ${code}`,
         `Passeio: ${tourName}`,
@@ -127,6 +163,45 @@ export function bookingEmail(
       "Trilha Celeste",
     ].join("\n\n"),
   };
+}
+
+function rescheduleEmail(
+  kind: "night_moved" | "night_cancelled" | "reschedule_expired",
+  { bookingId, tourName, startsAt, people, change }: BookingFacts,
+  hello: string,
+): { subject: string; text: string } {
+  if (!change) throw new Error("mensagem de remarcação sem a remarcação");
+  const { from, reason, answerBy, answerUrl } = change;
+  const code = bookingCode(bookingId);
+  const why = reason ? `: ${NIGHT_REASONS[reason]}` : "";
+  const fell = `Cancelamos a noite de ${DAY.format(from)}${why}.`;
+  const write = (subject: string, ...parts: string[]) => ({
+    subject: `${subject}: ${tourName}`,
+    text: [hello, ...parts, "Trilha Celeste"].join("\n\n"),
+  });
+  switch (kind) {
+    case "night_moved":
+      return write(
+        "Confirme a nova data",
+        fell,
+        `Já guardamos ${seats(people)} em outra noite: ${when(startsAt)}. O preço é o mesmo da reserva ${code}.`,
+        `Confirme, escolha outra data ou cancele sem custo: ${answerUrl}`,
+        `Responda até ${when(answerBy)}. Depois disso, a vaga volta para a agenda.`,
+      );
+    case "night_cancelled":
+      return write(
+        "Escolha outra data",
+        fell,
+        `A reserva ${code} continua sua, com o mesmo preço. Escolha outra noite ou cancele sem custo: ${answerUrl}`,
+        `Responda até ${when(answerBy)}.`,
+      );
+    case "reschedule_expired":
+      return write(
+        "O prazo para a nova data acabou",
+        `Não recebemos a sua resposta sobre a reserva ${code}, e a vaga voltou para a agenda. Nada foi cobrado.`,
+        "Ainda quer ir? Fale com a agência: enviamos outro link para você escolher a data.",
+      );
+  }
 }
 
 // O código vai depois do "#": essa parte o navegador não manda para servidor nenhum,

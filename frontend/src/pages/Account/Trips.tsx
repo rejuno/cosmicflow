@@ -45,7 +45,9 @@ function TripRow({ booking }: { booking: Booking }) {
         </span>
         <span>
           <small>Data</small>
-          {formatShortDate(night.date)}, {formatHour(night.startsAt)}
+          {status === "choose_date"
+            ? "A escolher"
+            : `${formatShortDate(night.date)}, ${formatHour(night.startsAt)}`}
         </span>
         <span className="trip-row__extra" {...profile.hover}>
           <small>Guia</small>

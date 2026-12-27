@@ -23,7 +23,8 @@ export default function TripCover({ booking, heading: Heading, children }: Props
   const tour = TOURS.find(({ slug }) => slug === night.tour.slug);
   const guide = findGuide(night.guide.name);
   const profile = useGuideProfile(guide);
-  const left = status === "cancelled" ? null : countdown(night.date, todayInBrasilia());
+  const choosing = status === "choose_date"; // a noite que aparece na reserva foi cancelada
+  const left = status === "cancelled" || choosing ? null : countdown(night.date, todayInBrasilia());
 
   return (
     <div className="cover">
@@ -64,7 +65,13 @@ export default function TripCover({ booking, heading: Heading, children }: Props
           <li>
             <LineIcon name="date" />
             <span>
-              <b>{formatShortDate(night.date)}</b>, às {formatHour(night.startsAt)}
+              {choosing ? (
+                <b>Data a escolher</b>
+              ) : (
+                <>
+                  <b>{formatShortDate(night.date)}</b>, às {formatHour(night.startsAt)}
+                </>
+              )}
             </span>
           </li>
           <li>

@@ -50,6 +50,7 @@ erDiagram
         timestamptz starts_at
         int seats
         enum status "open, cancelled"
+        enum cancel_reason "sky, rain, guide, road"
     }
     bookings {
         uuid id PK
@@ -82,9 +83,12 @@ erDiagram
     reschedule_links {
         uuid id PK
         uuid booking_id FK
+        uuid from_night_id FK "a noite cancelada"
+        uuid to_night_id FK "vazio: o cliente escolhe"
         text token_hash UK
         timestamptz expires_at
-        timestamptz used_at
+        timestamptz closed_at
+        enum outcome "accepted, chosen, cancelled, expired, replaced"
     }
 ```
 
@@ -112,7 +116,7 @@ O login usa mais quatro, no formato que o Better Auth pede ([decisão 0010](deci
 | `verifications` | Códigos com prazo, como o de criar outra senha |
 | `two_factors` | O segredo do código do celular e os códigos reserva, criptografados ([decisão 0011](decisoes/0011-codigo-do-celular.md)) |
 
-A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers`, `payments`, `messages` e `audit_log` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
+A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers`, `payments`, `reschedule_links`, `messages` e `audit_log` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
 
 ## Os estados de uma reserva
 
@@ -122,6 +126,7 @@ stateDiagram-v2
     confirmed --> awaiting_customer: agência move o grupo
     confirmed --> choose_date: agência cancela a noite
     awaiting_customer --> confirmed: cliente aceita ou escolhe outra data
+    awaiting_customer --> awaiting_customer: a nova noite também cai
     awaiting_customer --> choose_date: link expira ou a nova noite é cancelada
     choose_date --> confirmed: cliente escolhe uma data
     confirmed --> cancelled: cliente ou agência cancela
@@ -130,7 +135,7 @@ stateDiagram-v2
     cancelled --> [*]
 ```
 
-Só `confirmed` e `awaiting_customer` ocupam vaga. Uma passagem que não está no desenho é recusada.
+Só `confirmed` e `awaiting_customer` ocupam vaga. Uma passagem que não está no desenho é recusada (`backend/src/domain/reschedule.ts`, [decisão 0020](decisoes/0020-remarcar-por-link.md)).
 
 ## O que o próprio banco garante
 
@@ -144,6 +149,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | Clique duplo não cria duas reservas | Índice único em `customer_id` e `idempotency_key` |
 | Cada reserva tem só um pagamento válido | Índice único em `booking_id`, só onde `undone_at` está vazio |
 | O link de remarcação não se repete | `token_hash` único. O código original nunca é guardado. |
+| Cada reserva tem só um link aberto | Índice único em `booking_id`, só onde `closed_at` está vazio |
 | O mesmo alerta não sai duas vezes | Índice único em `night_id` e na nota do céu |
 | Vagas de 1 a 30, reserva de 1 a 8 pessoas, preço maior que zero | Restrições `CHECK` |
 | Não existe reserva sem cliente ou sem noite | Chaves estrangeiras |

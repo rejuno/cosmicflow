@@ -17,9 +17,10 @@ export const LINKS = {
   signIn: "/trilha-celeste/entrar",
   signUp: "/trilha-celeste/criar-conta",
   forgot: "/trilha-celeste/esqueci-a-senha",
-  // Os dois abaixo são abertos pelo e-mail. Quem escreve o link é o servidor (domain/messages.ts)
+  // Os três abaixo são abertos pelo e-mail. Quem escreve o link é o servidor (domain/messages.ts)
   newPassword: "/trilha-celeste/nova-senha",
   confirmEmail: "/trilha-celeste/confirmar-email",
+  reschedule: "/trilha-celeste/remarcar",
   account: "/trilha-celeste/conta",
   trips: "/trilha-celeste/conta/viagens",
   // part: a aba que já vem aberta
@@ -35,6 +36,7 @@ export const LINKS = {
   night: (id: string) => `/trilha-celeste/conta/noite?noite=${id}`,
   bookings: "/trilha-celeste/conta/reservas",
   bookingsToCheck: "/trilha-celeste/conta/reservas?periodo=passadas&situacao=conferir",
+  bookingsWaiting: "/trilha-celeste/conta/reservas?periodo=todas&situacao=esperando",
   customers: "/trilha-celeste/conta/clientes",
   customer: (id: string) => `/trilha-celeste/conta/cliente?cliente=${id}`,
   officeTours: "/trilha-celeste/conta/passeios",

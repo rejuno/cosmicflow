@@ -14,9 +14,11 @@ import { useAccount } from "../../hooks/useAccount";
 import { phoneLink } from "../../lib/desk";
 import { capitalize, formatHour, formatLongDate, formatPrice, plural } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
+import { REASONS } from "../../lib/reschedule";
 import { ApiError } from "../../services/api";
-import type { NightDetail, Person } from "../../services/types";
+import type { NightCancelled, NightDetail, Person } from "../../services/types";
 import TripSky from "../Account/TripSky";
+import CancelNight from "./CancelNight";
 import CheckInPanel from "./CheckInPanel";
 import EditNight from "./EditNight";
 import NewBooking from "./NewBooking";
@@ -43,7 +45,15 @@ function Bookings({ me, night }: { me: Person; night: NightDetail }) {
   return (
     <section className="card">
       <h2>Quem vai</h2>
-      {bookings.length === 0 && (
+      {night.status === "cancelled" && (
+        <p className="empty">
+          Esta noite foi cancelada.{night.cancelReason && ` ${REASONS[night.cancelReason]}.`}{" "}
+          <SiteLink to={LINKS.bookingsWaiting} className="link">
+            Ver quem ainda não respondeu
+          </SiteLink>
+        </p>
+      )}
+      {bookings.length === 0 && night.status === "open" && (
         <p className="empty">Ninguém reservou ainda. As reservas do site aparecem aqui na hora.</p>
       )}
       <ul className="guests">
@@ -60,6 +70,9 @@ function Bookings({ me, night }: { me: Person; night: NightDetail }) {
                   {plural(people, "pessoa", "pessoas")}, {formatPrice(totalCents)}
                 </span>
               </div>
+              {booking.status === "awaiting_customer" && (
+                <p className="guests__waiting">Veio de outra noite e ainda não confirmou.</p>
+              )}
               <dl className="rows">
                 <div>
                   <dt>Telefone</dt>
@@ -88,7 +101,9 @@ function Bookings({ me, night }: { me: Person; night: NightDetail }) {
                   </div>
                 )}
               </dl>
-              {night.checkInOpen && <CheckInPanel me={me} booking={booking} />}
+              {night.checkInOpen && booking.status === "confirmed" && (
+                <CheckInPanel me={me} booking={booking} />
+              )}
             </li>
           );
         })}
@@ -151,9 +166,22 @@ function savedText(notified: number) {
   return `Noite atualizada. ${plural(notified, "cliente vai", "clientes vão")} receber o novo horário.`;
 }
 
+function cancelledText({ notified, movedTo, emailed }: NightCancelled, demo: boolean) {
+  if (notified === 0) return "Noite cancelada. Ninguém tinha reservado.";
+  const who = plural(notified, "cliente precisa", "clientes precisam");
+  const what = movedTo ? "confirmar a nova data" : "escolher outra data";
+  const how = demo
+    ? "Na demonstração, o aviso aparece em Mensagens, na conta do cliente."
+    : emailed
+      ? "O aviso já está a caminho do e-mail deles."
+      : "O site não está enviando e-mails: avise cada um pelo WhatsApp.";
+  return `Noite cancelada. ${who} ${what}. ${how}`;
+}
+
 function NightView({ me, night }: { me: Person; night: NightDetail }) {
   const [editing, setEditing] = useState(false);
   const [booking, setBooking] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [saved, setSaved] = useState("");
   const tour = TOURS.find(({ slug }) => slug === night.tour.slug);
   const when = `${capitalize(formatLongDate(night.date))}, às ${formatHour(night.startsAt)}`;
@@ -199,6 +227,17 @@ function NightView({ me, night }: { me: Person; night: NightDetail }) {
           }}
         />
       )}
+      {cancelling && (
+        <CancelNight
+          me={me}
+          night={night}
+          onClose={() => setCancelling(false)}
+          onDone={(result) => {
+            setCancelling(false);
+            setSaved(cancelledText(result, me.demoUntil !== null));
+          }}
+        />
+      )}
       <PrintList night={night} />
       <div className="night-top">
         <SiteLink to={`${LINKS.agenda}?mes=${night.date.slice(0, 7)}`} className="link">
@@ -225,6 +264,18 @@ function NightView({ me, night }: { me: Person; night: NightDetail }) {
           {night.bookings.length > 0 && (
             <button type="button" className="btn" onClick={() => window.print()}>
               Imprimir lista
+            </button>
+          )}
+          {night.editable && (
+            <button
+              type="button"
+              className="btn btn--danger"
+              onClick={() => {
+                setSaved("");
+                setCancelling(true);
+              }}
+            >
+              Cancelar noite
             </button>
           )}
         </div>

@@ -11,7 +11,7 @@ import { photoUrl } from "../../content/photos";
 import { TOURS } from "../../content/tours";
 import { useBookingQuery, useBookingsQuery } from "../../hooks/bookings";
 import { useNextNightsQuery } from "../../hooks/queries";
-import { splitBookings, STATUS_NAMES } from "../../lib/bookings";
+import { splitBookings, STATUS_NAMES, waitsAnswer } from "../../lib/bookings";
 import { formatHour, formatShortDate, plural, todayInBrasilia } from "../../lib/format";
 import type { Booking, Person } from "../../services/types";
 import BookingsState from "./BookingsState";
@@ -63,7 +63,9 @@ function TripPicker({ list, selected, empty, onSelect }: PickerProps) {
             <span>
               <b>{night.tour.name}</b>
               <small>
-                {formatShortDate(night.date)}, {formatHour(night.startsAt)}
+                {status === "choose_date"
+                  ? "Data a escolher"
+                  : `${formatShortDate(night.date)}, ${formatHour(night.startsAt)}`}
               </small>
               {status !== "confirmed" && (
                 <small className={`trip-picker__${status}`}>{STATUS_NAMES[status]}</small>
@@ -88,11 +90,14 @@ export default function CustomerHome({ me }: { me: Person }) {
   const groups = splitBookings(bookings ?? [], today);
   const trip = bookings?.find(({ id }) => id === picked) ?? groups.next[0];
   const { data: detail } = useBookingQuery(me, trip?.id ?? "");
-  const upcoming = trip && groups.next.includes(trip);
+  const waiting = trip && waitsAnswer(trip);
+  const upcoming = trip && !waiting && groups.next.includes(trip);
 
   // As noites em que ainda cabe alguém e a pessoa não está
   const mine = new Set(
-    bookings?.filter(({ status }) => status !== "cancelled").map(({ night }) => night.id),
+    bookings
+      ?.filter(({ status }) => status !== "cancelled" && status !== "choose_date")
+      .map(({ night }) => night.id),
   );
   const open = nights.filter(({ id, freeSeats }) => freeSeats > 0 && !mine.has(id));
 
@@ -111,7 +116,7 @@ export default function CustomerHome({ me }: { me: Person }) {
       ) : trip ? (
         <TripCover key={trip.id} booking={trip} heading="h2">
           <SiteLink to={LINKS.trip(trip.id)} className="btn btn--primary">
-            Ver a viagem
+            {waiting ? "Responder à nova data" : "Ver a viagem"}
           </SiteLink>
           {upcoming && (
             <SiteLink to={LINKS.receipt(trip.id)} className="btn">
@@ -185,7 +190,7 @@ export default function CustomerHome({ me }: { me: Person }) {
               </div>
               <Calendar
                 today={today}
-                bookings={bookings}
+                bookings={bookings.filter(({ status }) => status !== "choose_date")}
                 nights={open}
                 day={filter === "day" ? day : null}
                 onTrip={setPicked}

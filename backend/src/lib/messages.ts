@@ -26,6 +26,14 @@ export async function claimMessages(db: Db, now: Date): Promise<string[]> {
   return rows.map(({ id }) => id);
 }
 
+const NIGHT = {
+  select: {
+    startsAt: true,
+    guide: { select: { name: true } },
+    tour: { select: { name: true, place: { select: { name: true } } } },
+  },
+} as const;
+
 const MESSAGE = {
   id: true,
   kind: true,
@@ -41,11 +49,16 @@ const MESSAGE = {
       status: true,
       people: true,
       unitPriceCents: true,
-      night: {
+      night: NIGHT,
+      links: {
+        orderBy: { createdAt: "asc" },
         select: {
-          startsAt: true,
-          guide: { select: { name: true } },
-          tour: { select: { name: true, place: { select: { name: true } } } },
+          id: true,
+          createdAt: true,
+          expiresAt: true,
+          outcome: true,
+          fromNight: { select: { ...NIGHT.select, cancelReason: true } },
+          toNight: NIGHT,
         },
       },
     },

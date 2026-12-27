@@ -1,0 +1,33 @@
+.trilha .offer {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.trilha .offer__night {
+  display: grid;
+  gap: 4px;
+  justify-self: stretch;
+  justify-items: start;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--lilac) 12%, transparent);
+}
+.trilha .offer__night b {
+  font-size: 19px;
+}
+.trilha .offer__night .btn {
+  margin-top: 12px;
+}
+.trilha .offer__other {
+  display: grid;
+  gap: 12px;
+  justify-self: stretch;
+  justify-items: start;
+}
+.trilha .offer__other .field {
+  justify-self: stretch;
+}
+.trilha .offer__note {
+  font-size: 15px;
+  color: var(--lilac);
+}

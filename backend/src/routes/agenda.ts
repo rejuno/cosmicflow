@@ -1,9 +1,12 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requirePermission } from "../middlewares/auth.ts";
+import { requireNightPermission, requirePermission } from "../middlewares/auth.ts";
 import { validateBody, validateQuery } from "../middlewares/validate.ts";
 import { HttpError } from "../lib/errors.ts";
 import { agendaQuery, nightBody, nightsBody, tourBody } from "../schemas/agenda.ts";
+import type { Me } from "../schemas/account.ts";
+import { cancelNightBody } from "../schemas/reschedule.ts";
+import { cancelWholeNight, listTargets } from "../services/reschedule.ts";
 import { getAgendaMonth, getNightOptions, getOverview, openWeeks } from "../services/agenda.ts";
 import { editNight, getNightDetail } from "../services/agendaNight.ts";
 import { editTour, listOfficeTours } from "../services/agendaTours.ts";
@@ -17,6 +20,9 @@ router.get("/options", ...requirePermission("nights:open"));
 router.post("/nights", ...requirePermission("nights:open"));
 router.put("/nights/:id", ...requirePermission("nights:edit"));
 router.use("/tours", ...requirePermission("prices:change"));
+// O guia também, só nas noites dele. Qual noite é, o serviço confere
+router.get("/nights/:id/targets", ...requireNightPermission("nights:change"));
+router.post("/nights/:id/cancel", ...requireNightPermission("nights:change"));
 
 // GET /v1/agenda/options → o que o formulário de nova noite já traz preenchido
 router.get("/options", async (_req, res) => {
@@ -38,6 +44,21 @@ function nightId(value: unknown): string {
 // PUT /v1/agenda/nights/:id → muda horário, guia e vagas, e avisa os clientes do novo horário
 router.put("/nights/:id", validateBody(nightBody), async (req, res) => {
   res.json(await editNight(copyOf(res), personOf(res), nightId(req.params.id), res.locals.body));
+});
+
+const staffOf = (res: { locals: object }) => ({
+  workspaceId: copyOf(res),
+  actor: (res.locals as { user: Me }).user,
+});
+
+// GET /v1/agenda/nights/:id/targets → as noites que podem receber este grupo
+router.get("/nights/:id/targets", async (req, res) => {
+  res.json(await listTargets(staffOf(res), nightId(req.params.id)));
+});
+
+// POST /v1/agenda/nights/:id/cancel → cancela a noite e move o grupo, ou pede outra data a cada um
+router.post("/nights/:id/cancel", validateBody(cancelNightBody), async (req, res) => {
+  res.json(await cancelWholeNight(staffOf(res), nightId(req.params.id), res.locals.body));
 });
 
 // GET /v1/agenda/tours → os passeios, com o que a dona pode mudar

@@ -18,7 +18,7 @@ import "../styles/access.css";
 
 export { handle, links } from "./AgencyLayout";
 
-const FROM_EMAIL = [LINKS.newPassword, LINKS.confirmEmail];
+const FROM_EMAIL = [LINKS.newPassword, LINKS.confirmEmail, LINKS.reschedule];
 
 export default function AccessLayout() {
   const fromEmail = FROM_EMAIL.includes(useLocation().pathname.replace(/\/$/, ""));

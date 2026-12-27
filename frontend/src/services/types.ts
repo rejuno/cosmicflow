@@ -136,7 +136,14 @@ export type NewBooking = {
 // GET /v1/messages. "simulated": só aparece no site, nada foi enviado
 export type Message = {
   id: string;
-  kind: "booking_confirmed" | "booking_cancelled" | "night_changed";
+  kind:
+    | "booking_confirmed"
+    | "booking_cancelled"
+    | "night_changed"
+    | "night_moved"
+    | "night_cancelled"
+    | "date_confirmed"
+    | "reschedule_expired";
   status: "pending" | "sent" | "simulated" | "failed";
   date: string;
   subject: string;
@@ -192,6 +199,7 @@ export type Overview = {
     weekNights: number;
     weekPeople: number;
   };
+  waiting: number; // clientes que não responderam a uma remarcação
   toCheck: number; // noites que passaram sem pagamento nem falta
   next: AgendaNight | null;
   week: AgendaNight[];
@@ -228,11 +236,13 @@ export type NightsResult = {
 export type NightDetail = AgendaNight & {
   place: { name: string; city: string };
   toReceiveCents: number;
+  cancelReason: NightCancelReason | null;
   editable: boolean; // falso: já começou ou foi cancelada
   receivedCents: number;
   checkInOpen: boolean; // a partir do dia do passeio
   bookings: {
     id: string;
+    status: Booking["status"]; // awaiting_customer: guarda lugar, sem confirmar
     people: number;
     totalCents: number;
     attendance: Attendance | null;
@@ -290,6 +300,42 @@ export type SignUpData = {
   acceptedTerms: boolean;
 };
 
+/* CANCELAR UMA NOITE INTEIRA */
+export type NightCancelReason = "sky" | "rain" | "guide" | "road";
+type OtherNight = Pick<Night, "id" | "date" | "startsAt" | "freeSeats" | "sky">;
+
+// GET /v1/agenda/nights/{id}/targets
+export type NightTarget = OtherNight & {
+  guide: { name: string };
+  repeated: number; // clientes do grupo que já têm reserva nela
+  fits: boolean; // o grupo inteiro pode ir
+};
+export type NightTargets = { people: number; data: NightTarget[] };
+
+// POST /v1/agenda/nights/{id}/cancel. Sem moveTo, cada cliente escolhe a data
+export type NightCancel = { reason: NightCancelReason; moveTo?: string };
+export type NightCancelled = {
+  notified: number;
+  movedTo: string | null;
+  emailed: boolean; // falso: o site não envia e-mails
+};
+
+// GET /v1/bookings/{id}/reschedule e POST /v1/reschedule
+export type Offer = {
+  bookingId: string;
+  tour: { slug: string; name: string };
+  place: { name: string };
+  people: number;
+  totalCents: number;
+  from: { date: string; reason: NightCancelReason | null };
+  // A noite em que a agência já guardou lugar. null: a pessoa escolhe
+  night: Pick<Night, "id" | "date" | "startsAt" | "guide"> | null;
+  answerBy: string;
+  nights: OtherNight[];
+};
+export type OfferAnswer =
+  { answer: "accept" } | { answer: "choose"; nightId: string } | { answer: "cancel" };
+
 /* O BALCÃO: reservas, clientes, pagamento e presença */
 export type CancelReason = "customer" | "sky" | "agency";
 export type Attendance = "came" | "missed";
@@ -315,6 +361,8 @@ export type DeskBookingDetail = DeskBooking & {
   cancelledAt: string | null;
   cancelReason: CancelReason | null;
   cancellable: boolean;
+  // Só enquanto o cliente não respondeu. expired: dá para enviar outro link
+  reschedule: { from: string; answerBy: string; expired: boolean } | null;
   undonePayments: (Payment & { undoneAt: string; undoneBy: string })[];
 };
 export type Page<T> = { data: T[]; page: number; pageSize: number; total: number };
@@ -353,4 +401,4 @@ export type CheckIn =
   | { kind: "receive"; method: PaymentMethod }
   | { kind: "undo" }
   | { kind: "mark"; attendance: Attendance | null }
-  | { kind: "cancel" };
+  | { kind: "cancel" | "link" };

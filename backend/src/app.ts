@@ -18,6 +18,7 @@ import openapiRouter from "./routes/openapi.ts";
 import accountRouter from "./routes/account.ts";
 import bookingsRouter from "./routes/bookings.ts";
 import agendaRouter from "./routes/agenda.ts";
+import rescheduleRouter from "./routes/reschedule.ts";
 import messagesRouter from "./routes/messages.ts";
 import twoFactorRouter from "./routes/twoFactor.ts";
 import { accountLimits } from "./middlewares/accountLimits.ts";
@@ -49,6 +50,7 @@ app.use(
     "/v1/agenda",
     "/v1/bookings",
     "/v1/messages",
+    "/v1/reschedule",
   ],
   ...accountLimits,
   onlyFromOurSite,
@@ -71,6 +73,7 @@ app.use("/v1", teamRouter);
 app.use("/v1/agenda", deskRouter);
 app.use("/v1/agenda", agendaRouter);
 app.use("/v1/bookings", bookingsRouter);
+app.use("/v1/reschedule", rescheduleRouter);
 app.use("/v1/messages", messagesRouter);
 app.use("/v1/auth/two-factor", twoFactorRouter);
 app.use(notFound);

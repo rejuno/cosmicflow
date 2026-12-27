@@ -936,3 +936,50 @@ html:has(.office-dialog[open]) {
     break-inside: avoid;
   }
 }
+
+/* CANCELAR A NOITE */
+.trilha .choices {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.trilha .choices legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.trilha .choices label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in oklab, var(--lilac) 35%, transparent);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.trilha .choices label:has(:checked) {
+  border-color: currentColor;
+}
+.trilha .choices label:has(:disabled) {
+  cursor: not-allowed;
+}
+.trilha .choices input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--lilac);
+}
+.trilha .choices b,
+.trilha .choices small {
+  display: block;
+}
+.trilha .choices small {
+  font-size: 15px;
+  color: var(--lilac);
+}
+.trilha .guests__waiting {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fair);
+}

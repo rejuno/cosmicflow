@@ -61,12 +61,21 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que a nova noite tem lugar para todos, **quando** a dona move o grupo, **então** as vagas ficam guardadas e cada cliente recebe um link para confirmar.
 - **Dado** que a dona cancela sem escolher outra noite, **quando** ela confirma, **então** cada cliente recebe um link para escolher a data.
 - **Dado** que a noite é de outro guia, **quando** um guia tenta cancelar, **então** o sistema recusa.
+- **Dado** que um cliente do grupo já tem reserva na nova noite, **quando** a dona tenta mover o grupo, **então** o sistema recusa e nada muda.
+- **Dado** que alguém já tem presença marcada ou pagamento recebido, **quando** a dona tenta cancelar a noite, **então** o sistema recusa.
+- **Dado** que a noite nova também foi cancelada, **quando** a dona move o grupo de novo, **então** o primeiro link deixa de valer e cada cliente recebe outro.
+- **Dado** que o preço do passeio mudou, **quando** a reserva muda de noite, **então** o preço combinado continua o mesmo.
+- **Dado** que o site não envia e-mails, **quando** a dona cancela a noite, **então** a tela avisa que ela precisa falar com cada cliente.
 
 ## 5. Responder à remarcação
 - **Dado** que o cliente já respondeu pelo link, **quando** abre o mesmo link de novo, **então** o sistema recusa.
+- **Dado** que o mesmo link é usado duas vezes ao mesmo tempo, **então** só uma resposta vale.
+- **Dado** que o cliente respondeu pela conta, **quando** abre o link, **então** o sistema recusa. O contrário também.
+- **Dado** que o cliente só abriu o link, **então** nada muda: a resposta é sempre um clique.
 - **Dado** que o link foi enviado há 8 dias, **quando** o cliente tenta usar, **então** o sistema avisa que ele expirou. O prazo é de 7 dias ou até o passeio começar, o que vier primeiro.
 - **Dado** que o cliente já tem reserva em uma noite, **quando** tenta remarcar outra reserva para essa mesma noite, **então** o sistema recusa e pede para escolher outra.
 - **Dado** que a agência moveu o grupo e o cliente não respondeu no prazo, **quando** o link expira, **então** a vaga é liberada e o cliente recebe um aviso para falar com a agência.
+- **Dado** que o prazo acabou, **quando** a dona envia outro link, **então** o cliente tem mais 7 dias para escolher.
 
 ## 6. Alerta de céu ruim
 - **Dado** que uma noite dos próximos 7 dias tem reservas e nota abaixo do limite, **quando** a verificação roda, **então** a equipe recebe um alerta.

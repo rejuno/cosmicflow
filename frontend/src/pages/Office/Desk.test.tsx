@@ -57,6 +57,7 @@ const DETAIL: DeskBookingDetail = {
   cancelledAt: null,
   cancelReason: null,
   cancellable: false,
+  reschedule: null,
   undonePayments: [],
 };
 const PAYMENT = {

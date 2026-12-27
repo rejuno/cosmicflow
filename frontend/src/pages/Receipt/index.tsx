@@ -12,7 +12,7 @@ import { TOURS } from "../../content/tours";
 import { useBookingQuery, useBookingsQuery } from "../../hooks/bookings";
 import { useMe } from "../../hooks/session";
 import { useUrlParams } from "../../hooks/useUrlParams";
-import { bookingCode } from "../../lib/bookings";
+import { bookingCode, waitsAnswer } from "../../lib/bookings";
 import { agencyMeta } from "../../lib/meta";
 import { ApiError } from "../../services/api";
 import type { Booking } from "../../services/types";
@@ -28,6 +28,7 @@ export const meta = () =>
 function Ticket({ booking, isNew }: { booking: Booking; isNew: boolean }) {
   const { night, people, unitPriceCents } = booking;
   const cancelled = booking.status === "cancelled";
+  const waiting = waitsAnswer(booking); // a agência mudou a noite: o comprovante ainda não vale
   const content = TOURS.find(({ slug }) => slug === night.tour.slug);
 
   return (
@@ -36,6 +37,8 @@ function Ticket({ booking, isNew }: { booking: Booking; isNew: boolean }) {
         <h1 className="section-title">
           {cancelled ? (
             "Reserva cancelada"
+          ) : waiting ? (
+            "Falta a sua resposta"
           ) : isNew ? (
             <>
               Sua noite está <em>reservada</em>
@@ -44,7 +47,10 @@ function Ticket({ booking, isNew }: { booking: Booking; isNew: boolean }) {
             "Comprovante"
           )}
         </h1>
-        {!cancelled && <p>Mostre o código ao guia no dia. O pagamento é na hora, no local.</p>}
+        {waiting && <p>A agência mudou a data deste passeio. Responda na página da viagem.</p>}
+        {!cancelled && !waiting && (
+          <p>Mostre o código ao guia no dia. O pagamento é na hora, no local.</p>
+        )}
       </div>
       <div className="trip-grid">
         <article className="trip-card trip-card--ticket">

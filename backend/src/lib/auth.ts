@@ -13,7 +13,7 @@ import { getDb, type Db } from "./db.ts";
 import { log } from "./log.ts";
 
 const DAY_S = 24 * 60 * 60;
-const MIN_SECRET_LENGTH = 32;
+export const MIN_SECRET_LENGTH = 32;
 
 // Campos que o cadastro grava, mas que nunca voltam junto com a sessão
 const privateField = <T extends "string" | "boolean" | "date">(type: T) =>

@@ -7,6 +7,7 @@ import { agencyTime } from "../domain/agencyDay.ts";
 import { bookingCode } from "../domain/bookings.ts";
 import { checkInOpen, summarize } from "../domain/checkIn.ts";
 import { moneyCell, toCsv } from "../domain/csv.ts";
+import { answerBy, linkProblem } from "../domain/reschedule.ts";
 import type { Attendance, PaymentMethod } from "../generated/prisma/enums.ts";
 import { createBooking, isDuplicate } from "../lib/bookings.ts";
 import {
@@ -19,10 +20,12 @@ import {
   receive,
   recordDownload,
   undoPayment,
+  type DeskDetailRow,
   type DeskResult,
   type DeskRow,
 } from "../lib/desk.ts";
 import { HttpError } from "../lib/errors.ts";
+import { sendNewLink } from "../lib/reschedule.ts";
 import type { Me } from "../schemas/account.ts";
 import type {
   BookingsFilter,
@@ -131,12 +134,26 @@ export async function getDeskBooking(
     emergencyContact: contactOf(row.customer),
     cancelledAt: row.cancelledAt && row.cancelledAt.toISOString(),
     cancelReason: row.cancelReason,
-    cancellable: row.status !== "cancelled" && row.night.startsAt > now && row.attendance === null,
+    cancellable:
+      row.status !== "cancelled" &&
+      (row.status === "choose_date" || row.night.startsAt > now) &&
+      row.attendance === null,
+    reschedule: rescheduleOf(row, now),
     undonePayments: row.payments.flatMap(({ undoneAt, undoer, ...payment }) => {
       const base = toPayment(payment);
       if (!base || !undoneAt) return [];
       return [{ ...base, undoneAt: undoneAt.toISOString(), undoneBy: undoer?.name ?? "" }];
     }),
+  };
+}
+
+// Só enquanto a reserva espera uma resposta do cliente
+function rescheduleOf({ status, links: [link] }: DeskDetailRow, now: Date) {
+  if (!link || (status !== "awaiting_customer" && status !== "choose_date")) return null;
+  return {
+    from: link.fromNight.nightDate.toISOString().slice(0, 10),
+    answerBy: answerBy(link).toISOString(),
+    expired: linkProblem(link, now) !== null,
   };
 }
 
@@ -213,6 +230,20 @@ export async function cancelDeskBooking(desk: Desk, id: string): Promise<DeskBoo
   const result = await cancelForCustomer({ ...desk, id });
   if (result.status === "done") wakeCourier();
   return answer(desk, id, result);
+}
+
+const LINK_REFUSALS = {
+  not_waiting: "Esta reserva não espera uma resposta do cliente",
+  still_open: "O link que o cliente recebeu ainda vale",
+};
+
+// Para quem perdeu o prazo de resposta e falou com a agência
+export async function sendAnotherLink(desk: Desk, id: string): Promise<DeskBookingDetail> {
+  const result = await sendNewLink(desk.workspaceId, desk.actor.id, id);
+  if (result === "not_found") throw notFound();
+  if (result !== "done") throw new HttpError(409, LINK_REFUSALS[result]);
+  wakeCourier();
+  return getDeskBooking(desk, id);
 }
 
 /* CLIENTES */

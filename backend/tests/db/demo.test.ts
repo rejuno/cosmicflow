@@ -168,6 +168,21 @@ describe("uma cópia não enxerga a outra", () => {
     expect(await db.night.findUnique({ where })).toEqual(theirs);
   });
 
+  it("um link de remarcação só aparece na cópia dele", async () => {
+    const [a, b] = [await visitor(), await visitor()];
+    const theirs = await forWorkspace(db, b.copy).booking.findFirstOrThrow();
+    const link = {
+      bookingId: theirs.id,
+      fromNightId: theirs.nightId,
+      tokenHash: "hash-de-teste",
+      expiresAt: new Date(Date.now() + DAY),
+    };
+    const mine = forWorkspace(db, a.copy);
+    await expect(mine.rescheduleLink.create({ data: link })).rejects.toThrow(/foreign key/i);
+    await forWorkspace(db, b.copy).rescheduleLink.create({ data: link });
+    expect(await mine.rescheduleLink.findMany()).toEqual([]);
+  });
+
   it("o banco recusa uma noite que mistura duas cópias, mesmo sem passar pelo filtro", async () => {
     const [a, b] = [await visitor(), await visitor()];
     const night = await db.night.findFirstOrThrow({ where: { workspaceId: a.copy } });

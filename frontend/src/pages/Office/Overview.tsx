@@ -120,14 +120,28 @@ function decisionText({ kind, night }: Data["decisions"][number]) {
 
 const SHOWN = 5;
 
-function Decisions({ list, toCheck }: { list: Data["decisions"]; toCheck: number }) {
+type DecisionsProps = { list: Data["decisions"]; toCheck: number; waiting: number };
+
+function Decisions({ list, toCheck, waiting }: DecisionsProps) {
   return (
     <section className="card">
       <h2>Precisa de você</h2>
-      {list.length === 0 && toCheck === 0 && (
+      {list.length === 0 && toCheck === 0 && waiting === 0 && (
         <p className="empty">Tudo em dia: nenhuma decisão esperando por você.</p>
       )}
       <ul className="decisions">
+        {waiting > 0 && (
+          <li>
+            <SiteLink to={LINKS.bookingsWaiting}>
+              <i className="dot-fair" aria-hidden="true" />
+              <span>
+                <b>{plural(waiting, "cliente não respondeu", "clientes não responderam")}</b>
+                <small>A noite deles foi cancelada ou mudou de data.</small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </SiteLink>
+          </li>
+        )}
         {toCheck > 0 && (
           <li>
             <SiteLink to={LINKS.bookingsToCheck}>
@@ -217,7 +231,7 @@ export default function Overview({ me }: { me: Person }) {
           <Numbers numbers={data.numbers} />
           <div className="office-pair">
             <NextNight night={data.next} />
-            <Decisions list={data.decisions} toCheck={data.toCheck} />
+            <Decisions list={data.decisions} toCheck={data.toCheck} waiting={data.waiting} />
           </div>
           <Week nights={data.week} />
         </>

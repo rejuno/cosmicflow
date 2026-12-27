@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { DECISIONS } from "../domain/agenda.ts";
-import { Attendance, NightStatus } from "../generated/prisma/enums.ts";
+import {
+  Attendance,
+  BookingStatus,
+  NightCancelReason,
+  NightStatus,
+} from "../generated/prisma/enums.ts";
 import { isNightTime, MAX_SEATS, MAX_WEEKS } from "../domain/newNights.ts";
 import { text } from "./account.ts";
 import { isoDate, slug } from "./common.ts";
@@ -38,6 +43,7 @@ export const overview = z.object({
     weekPeople: z.int().min(0).describe("Pessoas esperadas nelas"),
   }),
   toCheck: z.int().min(0).describe("Reservas de noites passadas sem pagamento nem falta"),
+  waiting: z.int().min(0).describe("Clientes que não responderam a uma remarcação"),
   next: agendaNight.nullable().describe("A próxima noite que já tem reserva"),
   week: z.array(agendaNight).describe("As noites dos próximos 7 dias"),
   decisions: z
@@ -107,11 +113,13 @@ export const nightDetail = agendaNight.extend({
   toReceiveCents: z.int().min(0).describe("Quanto falta receber. Quem faltou não conta"),
   receivedCents: z.int().min(0).describe("Quanto já foi pago no local"),
   checkInOpen: z.boolean().describe("Verdadeiro a partir do dia do passeio"),
+  cancelReason: z.enum(NightCancelReason).nullable(),
   editable: z.boolean().describe("Falso se a noite já começou ou foi cancelada"),
   bookings: z
     .array(
       z.object({
         id: z.uuid(),
+        status: z.enum(BookingStatus).describe("awaiting_customer: guarda lugar, sem confirmar"),
         people: z.int().positive(),
         totalCents: z.int().positive(),
         customer: z.object({ id: z.uuid(), name: z.string(), phone: z.string().nullable() }),
