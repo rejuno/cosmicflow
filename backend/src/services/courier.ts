@@ -14,6 +14,7 @@ import {
   postponeMessage,
   readMessage,
 } from "../lib/messages.ts";
+import { expireLinks, nextExpiry } from "../lib/reschedule.ts";
 import { FIVE_MINUTES, ONE_HOUR } from "../lib/time.ts";
 import { MAIN_WORKSPACE } from "../lib/workspaces.ts";
 import { writeEmail } from "./messages.ts";
@@ -33,7 +34,9 @@ export type SendEmail = (email: Email) => Promise<void>;
 async function deliverOne(db: Db, id: string, send: SendEmail | null, now: Date): Promise<void> {
   const message = await readMessage(db, id);
   if (!message) return; // a demonstração se apagou
-  if (!stillMakesSense(message, now)) {
+  const { booking } = message;
+  const waitsAnswer = booking?.links.some(({ outcome }) => outcome === null) ?? false;
+  if (!stillMakesSense({ ...message, booking: booking && { ...booking, waitsAnswer } }, now)) {
     return finishMessage(db, id, "skipped", now);
   }
   // As pessoas da demonstração são inventadas: nada sai de verdade para elas
@@ -52,15 +55,26 @@ async function deliverOne(db: Db, id: string, send: SendEmail | null, now: Date)
   await finishMessage(db, id, "sent", now);
 }
 
+// Um prazo que já venceu e não pôde ser fechado espera 5 minutos: sem isso, o carteiro não pararia
+async function nextDeadline(db: Db, now: Date): Promise<Date | null> {
+  const at = await nextExpiry(db);
+  return at && at <= now ? new Date(now.getTime() + FIVE_MINUTES) : at;
+}
+
+const soonest = (a: Date | null, b: Date | null) => (a && b ? (a < b ? a : b) : (a ?? b));
+
 // Entrega tudo o que está na hora e diz quando voltar. null: a caixa está vazia
 export async function deliverMessages(
   db: Db,
   send: SendEmail | null,
   now?: Date,
 ): Promise<Date | null> {
+  // Antes, quem não respondeu a uma remarcação perde a vaga: o aviso já sai nesta volta
+  await expireLinks(db, now ?? new Date());
   for (;;) {
     const ids = await claimMessages(db, now ?? new Date());
-    if (ids.length === 0) return nextDelivery(db);
+    if (ids.length === 0)
+      return soonest(await nextDelivery(db), await nextDeadline(db, now ?? new Date()));
     for (const id of ids) await deliverOne(db, id, send, now ?? new Date());
   }
 }

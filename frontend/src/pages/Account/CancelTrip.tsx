@@ -6,6 +6,7 @@ import { useState } from "react";
 import SiteLink from "../../components/agency/SiteLink";
 import { LINKS } from "../../content/links";
 import type { useCancelBooking } from "../../hooks/bookings";
+import { waitsAnswer } from "../../lib/bookings";
 import { formatHour, formatLongDate, toBrasiliaDate } from "../../lib/format";
 import type { BookingDetail } from "../../services/types";
 
@@ -18,6 +19,9 @@ export default function CancelTrip({ booking, cancel }: Props) {
   function explanation() {
     switch (answer) {
       case "in_time":
+        if (waitsAnswer(booking)) {
+          return <p>A agência mudou a data. Se não der para você, cancele sem custo.</p>;
+        }
         return (
           <p>
             Grátis até{" "}

@@ -197,3 +197,49 @@ test("no papel sai só a lista da noite", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Quem vai" })).toBeHidden();
   await expect(page.locator(".system__rail")).toBeHidden();
 });
+
+test("a dona cancela uma noite, e a cliente escolhe outra", async ({ page }) => {
+  await page.goto("/trilha-celeste/entrar");
+  await page.getByRole("button", { name: "Cliente" }).click();
+  await expect(page.getByRole("heading", { name: /^Olá, / })).toBeVisible();
+  // Uma reserva da cliente, em uma noite longe: ainda dá para mudar tudo
+  const { data } = await (
+    await page.request.get("/v1/me/nights?tour=observacao&pageSize=50")
+  ).json();
+  const night = data.at(-1);
+  const booked = await page.request.post("/v1/bookings", {
+    data: { nightId: night.id, people: 1, idempotencyKey: crypto.randomUUID() },
+    headers: { Origin: new URL(page.url()).origin },
+  });
+  const { id } = await booked.json();
+
+  await page.getByRole("button", { name: "Dona", exact: true }).click();
+  await expect(page.getByText("A receber em 30 dias")).toBeVisible();
+  await page.goto(`/trilha-celeste/conta/noite?noite=${night.id}`);
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Cancelar noite" }).click();
+  await dialog.getByLabel("Mover todos para outra noite").check();
+  await expect(dialog.getByLabel("Nova noite")).toBeVisible();
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Cancelar noite e avisar" }).click();
+  await expect(page.getByText(/^Noite cancelada\. .+ confirmar a nova data/)).toBeVisible();
+  await expect(page.getByText("Cancelada", { exact: true })).toBeVisible();
+  await checkScreen(page);
+  await page.goto("/trilha-celeste/conta");
+  await page.getByRole("link", { name: /não respond/ }).click();
+  await page.locator(".row-button").first().click();
+  await expect(dialog.getByText(/pode responder até/)).toBeVisible();
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+
+  await page.getByRole("button", { name: "Cliente", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /^Olá, / })).toBeVisible();
+  await page.goto(`/trilha-celeste/conta/viagem?reserva=${id}`);
+  await expect(page.getByRole("button", { name: "Confirmar esta data" })).toBeVisible();
+  await checkScreen(page);
+  await page.getByRole("button", { name: "Mudar para esta noite" }).click();
+  await expect(page.getByRole("heading", { name: "Falta a sua resposta" })).toBeHidden();
+  await expect(page.getByText("Confirmada", { exact: true })).toBeVisible();
+  await page.goto("/trilha-celeste/conta/mensagens");
+  await expect(page.getByText(/^Nova data confirmada/).first()).toBeVisible();
+});

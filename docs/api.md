@@ -43,11 +43,14 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/agenda/options` | O que o formulário de nova noite já traz preenchido. Só para a dona. |
 | `POST /v1/agenda/nights` | Abre uma noite, ou uma por semana, e diz quais datas pulou. Só para a dona. |
 | `GET /v1/agenda/nights/:id` | Uma noite, com quem reservou e os contatos. Só para a dona. |
+| `GET /v1/agenda/nights/:id/targets` | As noites que podem receber o grupo, com vagas e nota do céu. Para a dona e para o guia da noite. |
+| `POST /v1/agenda/nights/:id/cancel` | Cancela a noite. Com `moveTo`, move o grupo; sem, cada cliente escolhe. Para a dona e para o guia da noite. |
 | `GET /v1/agenda/bookings` | As reservas, com busca, filtros e páginas. Só para a dona. |
 | `POST /v1/agenda/bookings` | Reserva por um cliente, já cadastrado ou novo, com as mesmas regras do site. Só para a dona. |
 | `GET /v1/agenda/bookings/sheet` | A planilha (CSV) das reservas, com os mesmos filtros. Só para a dona. |
 | `GET /v1/agenda/bookings/:id` | Uma reserva, com os pagamentos desfeitos. Só para a dona. |
 | `POST /v1/agenda/bookings/:id/cancel` | Cancela a pedido do cliente, mesmo fora do prazo. Só para a dona. |
+| `POST /v1/agenda/bookings/:id/link` | Envia outro link de remarcação, quando o prazo do anterior acabou. Só para a dona. |
 | `POST /v1/agenda/bookings/:id/payment` | Recebe no local: `pix`, `card` ou `cash`. Para a dona e para o guia da noite. |
 | `POST /v1/agenda/bookings/:id/payment/undo` | Desfaz o pagamento, sem apagar. Só para a dona. |
 | `PUT /v1/agenda/bookings/:id/attendance` | Marca `came` ou `missed`. Para a dona e para o guia da noite. Apagar a marca, com `null`, é só para a dona. |
@@ -61,6 +64,10 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/bookings` | As reservas de quem pede |
 | `GET /v1/bookings/{id}` | Uma reserva de quem pede, com a nota do céu e se dá para cancelar |
 | `POST /v1/bookings/{id}/cancel` | Cancela, se o prazo ou o céu deixar. Não precisa enviar nada. |
+| `GET /v1/bookings/{id}/reschedule` | A proposta de nova data, quando a agência cancela a noite |
+| `POST /v1/bookings/{id}/reschedule` | Responde: `accept`, `choose`, com `nightId`, ou `cancel` |
+| `POST /v1/reschedule` | A mesma proposta, com o código do e-mail e sem login |
+| `POST /v1/reschedule/answer` | A mesma resposta, com o código. Vale uma vez. |
 | `GET /v1/messages` | Os e-mails da agência para quem pede, os 50 mais recentes. Só para clientes. |
 | `PUT /v1/bookings/{id}/travelers` | Diz quem vai, o recado para o guia e o contato de emergência. Substitui o que havia antes. |
 
@@ -120,6 +127,7 @@ Toda resposta traz o cabeçalho `X-Request-Id`, com o número do pedido. Em um e
 | 403 | Sua conta não pode fazer isso, ou o pedido veio de outro site |
 | 409 | O e-mail já tem conta, o código do celular já está ativo, ou a noite não aceita a reserva: lotou, já começou, foi cancelada, o preço mudou ou a pessoa já reservou. Também quando não dá mais para cancelar ou mudar a reserva |
 | 404 | O passeio, a noite, a reserva ou o endereço não existe |
+| 410 | O link de remarcação já foi usado, foi trocado por outro ou venceu |
 | 429 | Pedidos demais em um minuto, ou senhas e códigos errados demais |
 | 500 | Um problema nosso. Os detalhes ficam só no registro do servidor. |
 | 502 | Só em `/v1/sky-score`: a previsão não respondeu |

@@ -41,6 +41,8 @@ function sendCheckIn(id: string, action: CheckIn): Promise<Response> {
       return send(`${addressOf(id)}/attendance`, { attendance: action.attendance }, "PUT");
     case "cancel":
       return send(`${addressOf(id)}/cancel`);
+    case "link":
+      return send(`${addressOf(id)}/link`);
   }
 }
 export const checkIn = async (id: string, action: CheckIn) =>

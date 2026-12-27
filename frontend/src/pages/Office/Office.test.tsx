@@ -80,6 +80,7 @@ describe("Visão geral", () => {
           weekNights: 1,
           weekPeople: 4,
         },
+        waiting: 0,
         toCheck: 2,
         next: night,
         week: [night],

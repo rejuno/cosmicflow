@@ -44,5 +44,6 @@ export default [
     route("trilha-celeste/esqueci-a-senha", "pages/ForgotPassword/index.tsx"),
     route("trilha-celeste/nova-senha", "pages/NewPassword/index.tsx"),
     route("trilha-celeste/confirmar-email", "pages/ConfirmEmail/index.tsx"),
+    route("trilha-celeste/remarcar", "pages/Reschedule/index.tsx"),
   ]),
 ] satisfies RouteConfig;

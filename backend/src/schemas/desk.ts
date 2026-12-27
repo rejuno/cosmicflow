@@ -56,6 +56,14 @@ export const deskBookingDetail = deskBooking.extend({
     cancelReason: true,
   }).shape,
   cancellable: z.boolean().describe("A equipe cancela até o passeio começar, mesmo fora do prazo"),
+  reschedule: z
+    .object({
+      from: z.iso.date().describe("A noite que a agência cancelou"),
+      answerBy: z.iso.datetime(),
+      expired: z.boolean().describe("O prazo acabou: a agência pode enviar outro link"),
+    })
+    .nullable()
+    .describe("Só enquanto o cliente não respondeu a uma remarcação"),
   undonePayments: z
     .array(payment.extend({ undoneAt: z.iso.datetime(), undoneBy: z.string() }))
     .describe("Os que foram desfeitos. Nenhum é apagado"),

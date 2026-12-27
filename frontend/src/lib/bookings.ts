@@ -14,12 +14,18 @@ export const STATUS_NAMES: Record<Booking["status"], string> = {
 // Próximas: a mais perto primeiro. Anteriores: passadas ou canceladas, a mais recente primeiro
 export function splitBookings(bookings: Booking[], today: string) {
   const byDate = [...bookings].sort((a, b) => a.night.startsAt.localeCompare(b.night.startsAt));
-  const isNext = ({ status, night }: Booking) => status !== "cancelled" && night.date >= today;
+  // Quem ainda escolhe a data tem uma viagem pela frente, mesmo com a noite antiga já passada
+  const isNext = ({ status, night }: Booking) =>
+    status === "choose_date" || (status !== "cancelled" && night.date >= today);
   return {
     next: byDate.filter(isNext),
     previous: byDate.filter((booking) => !isNext(booking)).reverse(),
   };
 }
+
+// A agência mudou a noite, e a pessoa ainda não respondeu
+export const waitsAnswer = ({ status }: Pick<Booking, "status">) =>
+  status === "awaiting_customer" || status === "choose_date";
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 

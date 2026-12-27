@@ -28,10 +28,12 @@ const NIGHT: NightDetail = {
   toReceiveCents: 54000,
   receivedCents: 0,
   checkInOpen: false,
+  cancelReason: null,
   editable: true,
   bookings: [
     {
       id: "b1",
+      status: "confirmed",
       people: 2,
       totalCents: 36000,
       attendance: null,
@@ -43,6 +45,7 @@ const NIGHT: NightDetail = {
     },
     {
       id: "b2",
+      status: "confirmed",
       people: 1,
       totalCents: 18000,
       attendance: null,

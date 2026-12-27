@@ -11,6 +11,7 @@ import type { Me } from "../schemas/account.ts";
 import type { BookingsFilter, CustomersFilter } from "../schemas/desk.ts";
 import { VALID_PAYMENT } from "./agenda.ts";
 import { record } from "./audit.ts";
+import { closeLink } from "./reschedule.ts";
 import { inTransaction, workspaceDb, type WorkspaceTransaction } from "./workspaces.ts";
 
 const ROW = {
@@ -47,12 +48,18 @@ const toCheck = (now: Date): Prisma.BookingWhereInput => ({
 export const countToCheck = (workspaceId: string, now: Date) =>
   workspaceDb(workspaceId).booking.count({ where: toCheck(now) });
 
+const WAITING = { in: ["awaiting_customer" as const, "choose_date" as const] };
+
+// Clientes que ainda não responderam a uma remarcação
+export const countWaiting = (workspaceId: string) =>
+  workspaceDb(workspaceId).booking.count({ where: { status: WAITING } });
+
 function situationFilter(situation: BookingsFilter["situation"], now: Date) {
   switch (situation) {
     case "all":
       return {};
     case "waiting":
-      return { status: { in: ["awaiting_customer" as const, "choose_date" as const] } };
+      return { status: WAITING };
     case "to_check":
       return toCheck(now);
     case "confirmed":
@@ -116,6 +123,16 @@ export function findDeskBooking(workspaceId: string, id: string) {
       guideNote: true,
       cancelledAt: true,
       cancelReason: true,
+      links: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: {
+          expiresAt: true,
+          outcome: true,
+          toNight: { select: { startsAt: true } },
+          fromNight: { select: { nightDate: true } },
+        },
+      },
       travelers: { select: { name: true }, orderBy: { position: "asc" } },
       customer: {
         select: {
@@ -259,12 +276,15 @@ export function cancelForCustomer(request: DeskAction, now?: Date): Promise<Desk
   return onBooking(request, "bookings:manage", async ({ db }, booking) => {
     const at = now ?? new Date();
     if (booking.status === "cancelled") return DONE;
-    if (booking.night.startsAt <= at) return refused("started");
+    // Quem ainda escolhe a data está preso a uma noite que caiu: o horário dela não importa
+    const choosing = booking.status === "choose_date";
+    if (!choosing && booking.night.startsAt <= at) return refused("started");
     if (booking.attendance) return refused("checked_in");
     await db.booking.update({
       where: { id },
       data: { status: "cancelled", cancelledAt: at, cancelReason: "agency" },
     });
+    await closeLink(db, id, "cancelled", at);
     await db.message.create({
       data: { kind: "booking_cancelled", userId: booking.customerId, bookingId: id },
     });

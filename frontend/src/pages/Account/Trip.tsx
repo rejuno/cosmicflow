@@ -16,7 +16,7 @@ import { TOURS, type TourContent } from "../../content/tours";
 import { useBookingQuery, useCancelBooking } from "../../hooks/bookings";
 import { useAccount } from "../../hooks/useAccount";
 import { useGuideProfile } from "../../hooks/useGuideProfile";
-import { bookingCode } from "../../lib/bookings";
+import { bookingCode, waitsAnswer } from "../../lib/bookings";
 import { calendarFile, downloadCalendarFile } from "../../lib/calendarFile";
 import {
   addMinutes,
@@ -33,6 +33,7 @@ import CancelTrip from "./CancelTrip";
 import Prepare from "./Prepare";
 import SkyCard from "./SkyCard";
 import Tabs from "./Tabs";
+import TripOffer from "./TripOffer";
 import TripCover from "./TripCover";
 import TripSky from "./TripSky";
 import "./account.css";
@@ -121,12 +122,14 @@ function Summary({ booking, tour, active, cancel }: SummaryProps) {
         <dl className="rows">
           <div>
             <dt>Data</dt>
-            <dd>{formatLongDate(night.date)}</dd>
+            <dd>{status === "choose_date" ? "A escolher" : formatLongDate(night.date)}</dd>
           </div>
-          <div>
-            <dt>Encontro</dt>
-            <dd>{formatHour(night.startsAt)}</dd>
-          </div>
+          {status !== "choose_date" && (
+            <div>
+              <dt>Encontro</dt>
+              <dd>{formatHour(night.startsAt)}</dd>
+            </div>
+          )}
           {tour && (
             <div>
               <dt>Duração</dt>
@@ -179,10 +182,17 @@ function TripView({ me, booking }: { me: Person; booking: BookingDetail }) {
   const tour = TOURS.find(({ slug }) => slug === night.tour.slug);
   const active = status !== "cancelled" && cancellation.answer !== "started";
 
+  const waiting = waitsAnswer(booking);
+  const choosing = status === "choose_date"; // sem data, não há roteiro nem céu para mostrar
+
   const parts = [
-    tour && ({ value: "roteiro", label: "Roteiro" } as const),
-    active && ({ value: "preparar", label: "Preparar" } as const),
-    active && tour && sky.status === "available" && ({ value: "ceu", label: "Céu" } as const),
+    !choosing && tour && ({ value: "roteiro", label: "Roteiro" } as const),
+    active && !choosing && ({ value: "preparar", label: "Preparar" } as const),
+    active &&
+      !choosing &&
+      tour &&
+      sky.status === "available" &&
+      ({ value: "ceu", label: "Céu" } as const),
     { value: "reserva", label: "Reserva" } as const,
   ].filter((part) => part !== undefined && part !== false);
   const part = parts.find(({ value }) => value === params.get("parte"))?.value ?? parts[0].value;
@@ -213,7 +223,7 @@ function TripView({ me, booking }: { me: Person; booking: BookingDetail }) {
   return (
     <div className="screen screen--trip">
       <TripCover booking={booking} heading="h1">
-        {active ? (
+        {waiting ? null : active ? (
           <>
             <SiteLink to={LINKS.receipt(booking.id)} className="btn btn--primary">
               Ver comprovante
@@ -249,7 +259,8 @@ function TripView({ me, booking }: { me: Person; booking: BookingDetail }) {
             )}
           </div>
         </div>
-        {active && (
+        {waiting && <TripOffer me={me} id={booking.id} />}
+        {active && !choosing && (
           <SkyCard sky={sky} date={night.date}>
             {cancellation.answer === "bad_sky" ? (
               <button type="button" className="btn" onClick={() => open("reserva")}>

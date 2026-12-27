@@ -18,6 +18,7 @@ export default {
     "/trilha-celeste/esqueci-a-senha",
     "/trilha-celeste/nova-senha",
     "/trilha-celeste/confirmar-email",
+    "/trilha-celeste/remarcar",
     "/trilha-celeste/conta",
     "/trilha-celeste/conta/viagens",
     "/trilha-celeste/conta/viagem",

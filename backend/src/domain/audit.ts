@@ -2,7 +2,12 @@
  * O REGISTRO: o que a equipe fez, em palavras. Regra pura.
  * Os nomes e os valores são os do dia da mudança: se o passeio mudar de nome, a linha antiga não muda.
  */
-import type { Attendance, AuditKind, PaymentMethod } from "../generated/prisma/enums.ts";
+import type {
+  Attendance,
+  AuditKind,
+  NightCancelReason,
+  PaymentMethod,
+} from "../generated/prisma/enums.ts";
 
 type Value = string | number;
 export interface Change {
@@ -29,6 +34,13 @@ export const METHODS: Record<PaymentMethod, string> = {
   cash: "dinheiro",
 };
 
+export const NIGHT_REASONS: Record<NightCancelReason, string> = {
+  sky: "previsão de céu fechado",
+  rain: "previsão de chuva forte",
+  guide: "imprevisto com quem ia guiar",
+  road: "problema na estrada",
+};
+
 interface Details {
   nights_opened: { tour: string; guide: string; dates: string[] };
   night_changed: { tour: string; date: string; changes: Change[] };
@@ -43,6 +55,14 @@ interface Details {
   payment_undone: PaymentFacts;
   attendance_marked: { code: string; attendance: Attendance | null };
   sheet_downloaded: { sheet: "bookings" | "customers"; rows: number };
+  night_cancelled: {
+    tour: string;
+    date: string;
+    reason: NightCancelReason;
+    movedTo: string | null;
+    bookings: number;
+  };
+  link_sent: { code: string };
 }
 export type AuditEvent = { [K in AuditKind]: { kind: K; details: Details[K] } }[AuditKind];
 
@@ -110,6 +130,17 @@ export function describeEvent({ kind, details }: AuditEvent): string {
       if (attendance === null) return `Apagou a presença da reserva ${code}`;
       return `Marcou ${attendance === "came" ? "a chegada" : "a falta"} da reserva ${code}`;
     }
+    case "night_cancelled": {
+      const { tour, date, reason, movedTo, bookings } = details;
+      const what = `Cancelou a noite de ${day(date)}, ${tour}: ${NIGHT_REASONS[reason]}`;
+      if (bookings === 0) return what;
+      const group = bookings === 1 ? "1 reserva" : `${bookings} reservas`;
+      return movedTo
+        ? `${what}. Moveu ${group} para ${day(movedTo)}`
+        : `${what}. Pediu outra data para ${group}`;
+    }
+    case "link_sent":
+      return `Enviou outro link de remarcação para a reserva ${details.code}`;
     case "sheet_downloaded": {
       const { sheet, rows } = details;
       const what = sheet === "bookings" ? "reservas" : "clientes";

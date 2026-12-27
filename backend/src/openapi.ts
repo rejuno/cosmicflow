@@ -54,6 +54,15 @@ import {
   paymentBody,
 } from "./schemas/desk.ts";
 import {
+  answered,
+  cancelNightBody,
+  codeAnswer,
+  nightCancelled,
+  nightTargets,
+  offer,
+  offerAnswer,
+} from "./schemas/reschedule.ts";
+import {
   accessBody,
   activitiesQuery,
   activityList,
@@ -573,6 +582,44 @@ export const openapi = {
         },
       },
     },
+    "/v1/agenda/nights/{id}/targets": {
+      parameters: [ID],
+      get: {
+        operationId: "listNightTargets",
+        summary: "As noites que podem receber o grupo desta",
+        description: "As próximas do mesmo passeio. fits diz se o grupo inteiro cabe.",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("As noites, por data", nightTargets),
+          ...NO_LOGIN,
+          403: error("Um guia só vê as das noites dele"),
+          404: error("Noite não encontrada"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/nights/{id}/cancel": {
+      parameters: [ID],
+      post: {
+        operationId: "cancelNight",
+        summary: "Cancela uma noite inteira",
+        description:
+          "Com moveTo, o grupo inteiro vai para outra noite do mesmo passeio, e cada cliente confirma. Sem ele, cada um escolhe a data. Se um cliente não couber, ninguém muda. O link de resposta vale 7 dias, ou até o passeio começar.",
+        ...NEEDS_LOGIN,
+        requestBody: body(cancelNightBody),
+        responses: {
+          200: ok("Cancelada", nightCancelled),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Um guia só cancela as noites dele"),
+          404: error("Noite não encontrada"),
+          409: error("O grupo não cabe, a noite já começou ou já há presença marcada"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
     "/v1/agenda/tours": {
       get: {
         operationId: "listOfficeTours",
@@ -686,6 +733,23 @@ export const openapi = {
           403: error("Só a dona cancela por alguém"),
           404: error("Reserva não encontrada"),
           409: error("O passeio já começou, ou a chegada já foi registrada"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings/{id}/link": {
+      parameters: [ID],
+      post: {
+        operationId: "sendRescheduleLink",
+        summary: "Envia outro link de remarcação, para quem perdeu o prazo. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A reserva como ficou", deskBookingDetail),
+          ...NO_LOGIN,
+          403: error("Só a dona envia"),
+          404: error("Reserva não encontrada"),
+          409: error("O link atual ainda vale, ou a reserva não espera resposta"),
           ...TOO_MANY,
           ...INTERNAL,
         },
@@ -863,6 +927,71 @@ export const openapi = {
           403: error("Só clientes têm reservas"),
           404: error("Não existe, ou é de outra pessoa"),
           409: error("O prazo acabou, o passeio já começou ou a previsão não respondeu"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/bookings/{id}/reschedule": {
+      parameters: BOOKING_ID,
+      get: {
+        operationId: "getReschedule",
+        summary: "A remarcação que espera a resposta de quem reservou",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A noite nova, se há uma, e as outras em que o grupo cabe", offer),
+          ...NO_LOGIN,
+          404: error("Não há remarcação nesta reserva"),
+          410: error("Já respondida, ou o prazo acabou"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+      post: {
+        operationId: "answerReschedule",
+        summary: "Aceita a nova data, escolhe outra ou cancela",
+        description: "Vale uma vez só, por aqui ou pelo link do e-mail.",
+        ...NEEDS_LOGIN,
+        requestBody: body(offerAnswer),
+        responses: {
+          200: ok("A reserva como ficou", answered),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          404: error("Não há remarcação, ou a noite não é deste passeio"),
+          409: error("A noite lotou, ou a pessoa já tem reserva nela"),
+          410: error("Já respondida, ou o prazo acabou"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/reschedule": {
+      post: {
+        operationId: "openRescheduleLink",
+        summary: "Abre o link de remarcação do e-mail, sem login",
+        description: "Só mostra a proposta. O código vai no corpo, para não ficar em registros.",
+        requestBody: body(linkBody),
+        responses: {
+          200: ok("A proposta da agência", offer),
+          400: error("Falta o código"),
+          404: error("O código não existe"),
+          410: error("O link já foi usado, foi trocado por outro ou passou do prazo"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/reschedule/answer": {
+      post: {
+        operationId: "answerRescheduleLink",
+        summary: "Responde pelo link do e-mail. O código funciona uma vez só",
+        requestBody: body(codeAnswer),
+        responses: {
+          200: ok("A reserva como ficou", answered),
+          400: error("Algum campo está errado"),
+          404: error("O código não existe, ou a noite não é deste passeio"),
+          409: error("A noite lotou, ou a pessoa já tem reserva nela"),
+          410: error("O link já foi usado, foi trocado por outro ou passou do prazo"),
           ...TOO_MANY,
           ...INTERNAL,
         },

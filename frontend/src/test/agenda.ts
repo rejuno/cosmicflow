@@ -11,6 +11,7 @@ export const EMPTY_OVERVIEW: Overview = {
     weekNights: 0,
     weekPeople: 0,
   },
+  waiting: 0,
   toCheck: 0,
   next: null,
   week: [],

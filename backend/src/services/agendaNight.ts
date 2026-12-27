@@ -15,16 +15,21 @@ const notFound = () => new HttpError(404, "Noite não encontrada");
 export async function getNightDetail(workspaceId: string, id: string): Promise<NightDetail> {
   const row = await findAgendaNight(workspaceId, id);
   if (!row) throw notFound();
-  const { bookings, tour } = row;
+  const { bookings, tour, cancelReason, ...rest } = row;
   const { name, city, latitude, longitude } = tour.place;
   const now = new Date();
   const night = await toNight(
-    { ...row, tour: { slug: tour.slug, name: tour.name, place: { latitude, longitude } } },
+    {
+      ...rest,
+      bookings,
+      tour: { slug: tour.slug, name: tour.name, place: { latitude, longitude } },
+    },
     now,
   );
   return {
     ...night,
     place: { name, city },
+    cancelReason,
     toReceiveCents: toReceive(bookings),
     receivedCents: received(bookings),
     checkInOpen: row.status === "open" && checkInOpen(night.date, now),
@@ -34,6 +39,7 @@ export async function getNightDetail(workspaceId: string, id: string): Promise<N
       const { emergencyContactName, emergencyContactPhone } = customer;
       return {
         id: booking.id,
+        status: booking.status,
         people: booking.people,
         totalCents: booking.people * booking.unitPriceCents,
         customer: { id: customer.id, name: customer.name, phone: customer.phone },

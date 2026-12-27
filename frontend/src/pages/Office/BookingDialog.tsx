@@ -10,6 +10,7 @@ import {
   formatLongDate,
   formatMoment,
   formatPrice,
+  formatShortDate,
   plural,
 } from "../../lib/format";
 import { ApiError } from "../../services/api";
@@ -112,6 +113,7 @@ type Props = { me: Person; id: string; onClose: () => void };
 export default function BookingDialog({ me, id, onClose }: Props) {
   const { data: booking, error, isError, isFetching, refetch } = useDeskBookingQuery(me, id);
   const cancel = useCheckIn(me, id);
+  const link = useCheckIn(me, id);
   const [asking, setAsking] = useState(false);
 
   if (!booking) {
@@ -170,6 +172,19 @@ export default function BookingDialog({ me, id, onClose }: Props) {
         <Situation booking={booking} />
       </div>
       <Details booking={booking} />
+      {booking.reschedule && (
+        <p className="office-dialog__note">
+          A noite de {formatShortDate(booking.reschedule.from)} foi cancelada.{" "}
+          {booking.reschedule.expired
+            ? "O cliente não respondeu no prazo. Se ele ainda quiser ir, envie outro link."
+            : `O cliente pode responder até ${formatMoment(booking.reschedule.answerBy)}.`}
+        </p>
+      )}
+      {link.error && (
+        <p className="form__error" role="alert">
+          {link.error.message}
+        </p>
+      )}
       {booking.checkInOpen && <CheckInPanel me={me} booking={booking} />}
       {booking.status === "confirmed" && !booking.checkInOpen && (
         <p className="office-dialog__note">
@@ -180,6 +195,16 @@ export default function BookingDialog({ me, id, onClose }: Props) {
         <button type="button" className="btn" onClick={onClose}>
           Fechar
         </button>
+        {booking.reschedule?.expired && (
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={link.isPending}
+            onClick={() => link.mutate({ kind: "link" })}
+          >
+            {link.isPending ? "Enviando…" : "Enviar outro link"}
+          </button>
+        )}
         {booking.cancellable && (
           <button type="button" className="btn btn--danger" onClick={() => setAsking(true)}>
             Cancelar reserva

@@ -26,6 +26,7 @@ import {
   listCustomers,
   listDeskBookings,
   receivePayment,
+  sendAnotherLink,
   setAttendance,
   undoLastPayment,
 } from "../services/desk.ts";
@@ -95,6 +96,11 @@ router.post("/bookings", validateBody(deskBookingBody), deskBookingLimit, async 
 // POST /v1/agenda/bookings/:id/cancel → a pedido do cliente, mesmo fora do prazo
 router.post("/bookings/:id/cancel", async (req, res) => {
   res.json(await cancelDeskBooking(deskOf(res), idOf(req.params.id)));
+});
+
+// POST /v1/agenda/bookings/:id/link → outro link, para quem perdeu o prazo da remarcação
+router.post("/bookings/:id/link", deskBookingLimit, async (req, res) => {
+  res.json(await sendAnotherLink(deskOf(res), idOf(req.params.id)));
 });
 
 // GET /v1/agenda/customers

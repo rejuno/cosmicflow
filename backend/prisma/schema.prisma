@@ -49,6 +49,27 @@ enum CancelReason {
 }
 
 /// Marcada no dia do passeio. Vazia: ninguém marcou ainda
+enum NightCancelReason {
+  sky
+  rain
+  guide
+  road
+
+  @@map("night_cancel_reason")
+}
+
+/// Como terminou um link de remarcação
+enum LinkOutcome {
+  accepted
+  chosen
+  cancelled
+  expired
+  /// A agência mudou a noite de novo, e outro link tomou o lugar deste
+  replaced
+
+  @@map("link_outcome")
+}
+
 enum Attendance {
   came
   missed
@@ -70,6 +91,11 @@ enum MessageKind {
   booking_cancelled
   /// O horário mudou. O texto lê o horário na hora do envio, então só a última importa
   night_changed
+  /// A noite foi cancelada: com lugar já guardado em outra, ou para o cliente escolher
+  night_moved
+  night_cancelled
+  date_confirmed
+  reschedule_expired
   /// Os da conta. Os links secretos nascem na hora do envio e nunca ficam nesta tabela
   password_reset
   password_changed
@@ -94,6 +120,9 @@ enum AuditKind {
   payment_undone
   attendance_marked
   sheet_downloaded
+  night_cancelled
+  /// Outro link de remarcação, para quem perdeu o prazo
+  link_sent
 
   @@map("audit_kind")
 }
@@ -119,14 +148,15 @@ model Workspace {
   /// Vazio só na principal
   expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
 
-  users     User[]
-  tours     Tour[]
-  nights    Night[]
-  bookings  Booking[]
-  travelers Traveler[]
-  messages  Message[]
-  auditLog  AuditLog[]
-  payments  Payment[]
+  users           User[]
+  tours           Tour[]
+  nights          Night[]
+  bookings        Booking[]
+  travelers       Traveler[]
+  messages        Message[]
+  auditLog        AuditLog[]
+  payments        Payment[]
+  rescheduleLinks RescheduleLink[]
 
   @@index([expiresAt])
   @@map("workspaces")
@@ -293,24 +323,28 @@ model Tour {
 
 /// Noite: um passeio, em uma data, com um guia
 model Night {
-  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tourId    String      @map("tour_id") @db.Uuid
-  guideId   String      @map("guide_id") @db.Uuid
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tourId       String             @map("tour_id") @db.Uuid
+  guideId      String             @map("guide_id") @db.Uuid
   /// A noite começa ao meio-dia: um passeio à 1h da manhã é da noite anterior
-  nightDate DateTime    @map("night_date") @db.Date
-  startsAt  DateTime    @map("starts_at") @db.Timestamptz(3)
-  seats     Int
-  status    NightStatus @default(open)
+  nightDate    DateTime           @map("night_date") @db.Date
+  startsAt     DateTime           @map("starts_at") @db.Timestamptz(3)
+  seats        Int
+  status       NightStatus        @default(open)
+  /// Só em uma noite cancelada
+  cancelReason NightCancelReason? @map("cancel_reason")
 
   /// De qual cópia dos dados é esta linha. O padrão é a principal
   workspaceId String @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   // Os dois campos juntos: o banco recusa uma noite com passeio ou guia de outra cópia.
   // NoAction impede apagar um passeio que tem noites, mas deixa apagar a cópia inteira
-  tour      Tour      @relation(fields: [workspaceId, tourId], references: [workspaceId, id], onDelete: NoAction)
-  guide     User      @relation(fields: [workspaceId, guideId], references: [workspaceId, id], onDelete: NoAction)
+  tour      Tour             @relation(fields: [workspaceId, tourId], references: [workspaceId, id], onDelete: NoAction)
+  guide     User             @relation(fields: [workspaceId, guideId], references: [workspaceId, id], onDelete: NoAction)
   bookings  Booking[]
+  leftBy    RescheduleLink[] @relation("from")
+  offeredBy RescheduleLink[] @relation("to")
 
   // Só entre as noites abertas: uma cancelada não impede marcar de novo
   @@unique([guideId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_guide")
@@ -348,6 +382,7 @@ model Booking {
   travelers Traveler[]
   messages  Message[]
   payments  Payment[]
+  links     RescheduleLink[]
 
   @@unique([workspaceId, id])
   @@unique([customerId, idempotencyKey])
@@ -397,6 +432,32 @@ model Traveler {
   @@unique([bookingId, position])
   @@index([workspaceId])
   @@map("travelers")
+}
+
+/// O pedido de resposta de uma remarcação. O código do link não fica aqui, só o hash dele
+model RescheduleLink {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId   String       @map("booking_id") @db.Uuid
+  /// A noite cancelada
+  fromNightId String       @map("from_night_id") @db.Uuid
+  /// A noite em que a agência guardou lugar. Vazio: o cliente escolhe
+  toNightId   String?      @map("to_night_id") @db.Uuid
+  tokenHash   String       @unique @map("token_hash")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime     @map("expires_at") @db.Timestamptz(3)
+  closedAt    DateTime?    @map("closed_at") @db.Timestamptz(3)
+  outcome     LinkOutcome?
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String       @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  booking   Booking   @relation(fields: [workspaceId, bookingId], references: [workspaceId, id], onDelete: Cascade)
+  fromNight Night     @relation("from", fields: [workspaceId, fromNightId], references: [workspaceId, id], onDelete: NoAction)
+  toNight   Night?    @relation("to", fields: [workspaceId, toNightId], references: [workspaceId, id], onDelete: NoAction)
+
+  @@unique([bookingId], where: raw("(closed_at IS NULL)"), map: "reschedule_links_one_open")
+  @@index([workspaceId, bookingId])
+  @@map("reschedule_links")
 }
 
 /// A caixa de saída: gravada junto com a reserva, entregue depois pelo carteiro (decisão 0014).
