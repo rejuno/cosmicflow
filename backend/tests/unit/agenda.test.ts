@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, monthRange } from "../../src/domain/agencyDay.ts";
-import { decisionFor, listDecisions, toReceive } from "../../src/domain/agenda.ts";
+import { decisionFor, listDecisions, received, toReceive } from "../../src/domain/agenda.ts";
 import { planBookings } from "../../src/domain/sampleNights.ts";
 
 const NOW = new Date("2026-12-26T12:00:00Z");
@@ -40,6 +40,13 @@ it("a receber soma o preço combinado em cada reserva", () => {
     { people: 1, unitPriceCents: 20000 },
   ];
   expect(toReceive(bookings)).toBe(56000);
+  const payments = [{ amountCents: 36000 }];
+  const day = [
+    { people: 2, unitPriceCents: 18000, payments, attendance: "came" as const },
+    { people: 1, unitPriceCents: 20000, payments: [], attendance: "missed" as const },
+    { people: 1, unitPriceCents: 18000, payments: [], attendance: null },
+  ];
+  expect([toReceive(day), received(day)]).toEqual([18000, 36000]);
 });
 
 it.each([

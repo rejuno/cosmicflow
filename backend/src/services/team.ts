@@ -43,7 +43,7 @@ function needEmail(workspaceId: string): void {
  * inteiro: guardar o de alguém de verdade impediria essa pessoa de se cadastrar, e recusar um que já
  * existe contaria a um estranho quem é cliente
  */
-const emailIn = (workspaceId: string, email: string) =>
+export const emailIn = (workspaceId: string, email: string) =>
   workspaceId === MAIN_WORKSPACE
     ? email
     : sampleEmail(`${email.split("@")[0]}@trilhaceleste.example`, workspaceId);

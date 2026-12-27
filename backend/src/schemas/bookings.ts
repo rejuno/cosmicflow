@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CANCEL_ANSWERS, MAX_PEOPLE } from "../domain/bookings.ts";
-import { BookingStatus, CancelReason } from "../generated/prisma/enums.ts";
+import { BookingStatus, CancelReason, PaymentMethod } from "../generated/prisma/enums.ts";
 import { phone, text } from "./account.ts";
 import { nightSky } from "./catalog.ts";
 
@@ -20,6 +20,13 @@ export const bookingBody = z.object({
     .describe("O preço por pessoa que a tela mostrou. Se ele mudou, a reserva é recusada"),
 });
 export type BookingBody = z.infer<typeof bookingBody>;
+
+export const payment = z.object({
+  amountCents: z.int().positive(),
+  method: z.enum(PaymentMethod),
+  date: z.iso.datetime(),
+  receivedBy: z.string().describe("Quem da equipe recebeu"),
+});
 
 export const bookingSchema = z.object({
   id: z.uuid(),

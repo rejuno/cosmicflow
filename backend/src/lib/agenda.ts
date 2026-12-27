@@ -8,6 +8,17 @@ import type { SkipReason } from "../schemas/agenda.ts";
 import { record } from "./audit.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
+// Um pagamento desfeito continua no banco, mas não conta
+export const VALID_PAYMENT = {
+  where: { undoneAt: null },
+  select: {
+    amountCents: true,
+    method: true,
+    createdAt: true,
+    receiver: { select: { name: true } },
+  },
+};
+
 // from e to em AAAA-MM-DD, os dois incluídos
 export function findAgenda(workspaceId: string, from: string, to: string) {
   return workspaceDb(workspaceId).night.findMany({
@@ -21,7 +32,7 @@ export function findAgenda(workspaceId: string, from: string, to: string) {
       guide: { select: { id: true, name: true } },
       bookings: {
         where: { status: { in: HOLDS_SEAT } },
-        select: { people: true, unitPriceCents: true },
+        select: { people: true, unitPriceCents: true, attendance: true, payments: VALID_PAYMENT },
       },
       tour: {
         select: {

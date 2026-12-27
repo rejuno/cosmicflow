@@ -66,7 +66,12 @@ describe("entrar na demonstração", () => {
     const main = forWorkspace(db, MAIN_WORKSPACE);
     expect(await mine.user.count()).toBe(10); // a equipe, a cliente e quem já reservou
     expect(await mine.tour.count()).toBe(3);
-    expect(await mine.night.count()).toBe(await main.night.count());
+    const ahead = { where: { startsAt: { gt: new Date() } } };
+    expect(await mine.night.count(ahead)).toBe(await main.night.count(ahead));
+    // Só a cópia tem passado, para mostrar pagamentos e presença
+    expect(await mine.payment.count()).toBeGreaterThan(5);
+    expect(await mine.booking.count({ where: { attendance: "missed" } })).toBeGreaterThan(0);
+    expect(await main.booking.count()).toBe(0);
   });
 
   it("nada de uma pessoa de verdade vai para a cópia", async () => {

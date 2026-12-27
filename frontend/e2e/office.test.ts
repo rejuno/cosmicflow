@@ -87,7 +87,7 @@ test("a dona muda uma noite e o preço de um passeio", async ({ page }) => {
   await checkScreen(page);
   await dialog.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText(/Noite atualizada\. \d+ clientes? va?i?/)).toBeVisible();
-  await expect(page.getByText(/às 23h45/)).toBeVisible();
+  await expect(page.locator(".screen__title").getByText(/às 23h45/)).toBeVisible();
 
   await page.getByRole("link", { name: "Passeios", exact: true }).click();
   await page.getByRole("button", { name: /^Editar Observação/ }).click();
@@ -132,4 +132,68 @@ test("a dona convida um guia, retira o acesso, e o registro conta tudo", async (
   await expect(page.getByText("Retirou o acesso de Lia Exemplo")).toBeVisible();
   await expect(page.getByText("Convidou Lia Exemplo para a equipe")).toBeVisible();
   await checkScreen(page);
+});
+
+test("a dona recebe, desfaz, reserva por alguém e baixa a planilha", async ({ page }) => {
+  await page.goto("/trilha-celeste/entrar");
+  await page.getByRole("button", { name: "Dona" }).click();
+  const dialog = page.getByRole("dialog");
+  const menu = page.getByRole("navigation", { name: "Sistema da agência" });
+
+  // As noites de ontem que ninguém conferiu
+  await page.getByRole("link", { name: /reservas para conferir/ }).click();
+  await expect(page.getByText(/^\d+ reservas$/)).toBeVisible();
+  await checkScreen(page);
+  await page.locator(".row-button").first().click();
+  await expect(dialog.getByText("Ainda não marcado")).toBeVisible();
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Pix" }).click();
+  await expect(dialog.getByText(/Recebido por Marina Lopes/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Desfazer pagamento" }).click();
+  await expect(dialog.getByText("1 pagamento desfeito")).toBeVisible();
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+
+  await page.getByRole("button", { name: "Nova reserva" }).click();
+  await expect(dialog.getByRole("button", { name: /Ana Souza/ })).toBeVisible();
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Cliente novo" }).click();
+  await dialog.getByLabel("Nome e sobrenome").fill("Rita Exemplo");
+  await dialog.getByLabel("E-mail").fill("rita@exemplo.com");
+  await dialog.getByLabel("WhatsApp").fill("62999990077");
+  await dialog.getByRole("button", { name: "Reservar" }).click();
+  await expect(page.getByText(/^Reserva feita para Rita Exemplo/)).toBeVisible();
+
+  // A busca não liga para acento nem maiúscula, e fica no endereço
+  await page.goto("/trilha-celeste/conta/reservas");
+  await page.getByLabel("Buscar").fill("RÍTA");
+  await expect(page).toHaveURL(/busca=/);
+  await expect(page.getByText("1 reserva", { exact: true })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Baixar planilha" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^trilha-celeste-reservas-.+\.csv$/);
+
+  await menu.getByRole("link", { name: "Clientes" }).click();
+  await expect(page.getByRole("table", { name: "Clientes" })).toBeVisible();
+  await checkScreen(page);
+  await page.getByRole("link", { name: "Rita Exemplo" }).click();
+  await expect(page.getByRole("heading", { name: "Rita Exemplo" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Reservas" })).toBeVisible();
+  await checkScreen(page);
+
+  await menu.getByRole("link", { name: "Atividades" }).click();
+  await expect(page.getByText("Baixou a planilha de reservas, com 1 linha")).toBeVisible();
+  await expect(page.getByText(/^Desfez o pagamento/)).toBeVisible();
+});
+
+test("no papel sai só a lista da noite", async ({ page }) => {
+  await page.goto("/trilha-celeste/entrar");
+  await page.getByRole("button", { name: "Dona" }).click();
+  await page.locator(".next-night").getByRole("link").click();
+  await expect(page.getByRole("button", { name: "Imprimir lista" })).toBeVisible();
+  await expect(page.locator(".print-list")).toBeHidden();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".print-list")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quem vai" })).toBeHidden();
+  await expect(page.locator(".system__rail")).toBeHidden();
 });

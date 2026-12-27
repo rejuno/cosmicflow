@@ -218,8 +218,12 @@
 /* ---------- agenda ---------- */
 .trilha .agenda__filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 280px));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 280px));
   gap: 14px;
+}
+/* com quatro campos, eles dividem a linha toda */
+.trilha .agenda__filters:has(> :nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .trilha .agenda__filters select {
   background: rgba(14, 11, 31, 0.8);
@@ -452,6 +456,136 @@
 .trilha .guests .rows > div {
   padding: 7px 0;
   border: 0;
+}
+
+.trilha .guests h3 a {
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.trilha .guests h3 a:hover {
+  color: var(--pink);
+}
+.trilha .night-top__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ---------- reservas e clientes ---------- */
+.trilha .list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.trilha .list-head p {
+  font-weight: 600;
+}
+.trilha .row-button {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.trilha .row-button:hover {
+  color: var(--pink);
+}
+.trilha .office-table td {
+  overflow-wrap: anywhere;
+}
+.trilha .booking-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+/* receber e marcar presença */
+.trilha .check-in {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--star) 8%, transparent);
+}
+.trilha .check-in__state {
+  font-weight: 600;
+  outline: none;
+}
+.trilha .check-in__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.trilha .check-in__buttons > span:first-child:not(:has(button)) {
+  margin-right: 4px;
+}
+/* escolher o cliente, na nova reserva */
+.trilha .picker {
+  display: grid;
+  gap: 10px;
+}
+.trilha .pick {
+  display: grid;
+  gap: 6px;
+}
+.trilha .pick button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  text-align: left;
+  background: color-mix(in oklab, var(--star) 7%, transparent);
+  cursor: pointer;
+}
+.trilha .pick button:hover {
+  background: color-mix(in oklab, var(--star) 14%, transparent);
+}
+.trilha .pick b {
+  font-weight: 600;
+}
+.trilha .pick small {
+  font-size: 14px;
+  color: #cbc1da;
+}
+.trilha .chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--good) 14%, transparent);
+}
+.trilha .booking-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.trilha .booking-total b {
+  font: 700 28px/1.1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.trilha .booking-total small {
+  font-size: 14px;
+  color: #cbc1da;
 }
 
 /* ---------- passeios ---------- */
@@ -704,6 +838,23 @@ html:has(.office-dialog[open]) {
     justify-self: end;
   }
 }
+/* a lista de clientes começa pelo nome: nela, é a primeira célula que ocupa a linha toda */
+@media (max-width: 899px) {
+  .trilha .agenda__filters:has(> :nth-child(4)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trilha .office-table--people td:last-child {
+    text-align: right;
+  }
+  .trilha .office-table--people td:nth-child(1) {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  .trilha .office-table--people td:nth-child(2) {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
 @media (max-width: 639px) {
   .trilha .numbers {
     grid-template-columns: minmax(0, 1fr);
@@ -716,6 +867,11 @@ html:has(.office-dialog[open]) {
   }
   .trilha .agenda__filters {
     grid-template-columns: 1fr 1fr;
+  }
+  .trilha .agenda__filters > :has([type="search"]),
+  .trilha .check-in__buttons > span:first-child:not(:has(button)) {
+    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
   .trilha .screen--office .card {
     padding: 20px 18px;
@@ -730,5 +886,53 @@ html:has(.office-dialog[open]) {
   }
   .trilha .week .seats {
     grid-column: 1 / -1;
+  }
+}
+
+/* ---------- papel: só a lista da noite ---------- */
+.trilha .print-list {
+  display: none;
+}
+@media print {
+  .trilha.system:has(.print-list) {
+    display: block;
+    color: #000;
+    background: #fff;
+  }
+  .trilha.system:has(.print-list)
+    :is(.system__rail, .system__demo, .screen__banner, .screen__title),
+  .trilha .screen:has(.print-list) .screen__side > :not(.print-list) {
+    display: none;
+  }
+  .trilha.system:has(.print-list) :is(.system__main, .screen, .screen__side) {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+  .trilha .print-list {
+    display: block;
+    font: 11pt/1.4 var(--sans);
+    color: #000;
+  }
+  .trilha .print-list__title {
+    font-size: 20pt;
+    font-weight: 700;
+  }
+  .trilha .print-list table {
+    width: 100%;
+    margin: 12pt 0;
+    border-collapse: collapse;
+  }
+  .trilha .print-list :is(th, td) {
+    padding: 5pt 6pt;
+    border: 1px solid #777;
+    text-align: left;
+    vertical-align: top;
+  }
+  .trilha .print-list tr {
+    break-inside: avoid;
   }
 }

@@ -4,6 +4,7 @@
  * contam antes de alguém gravar, e a mesma vaga é vendida várias vezes (decisão 0013).
  */
 import {
+  bookingCode,
   canCancel,
   cancelAnswer,
   freeSeats,
@@ -15,6 +16,7 @@ import {
 import { Prisma } from "../generated/prisma/client.ts";
 import type { SkyLevel } from "../domain/skyScore.ts";
 import type { TravelersBody } from "../schemas/bookings.ts";
+import { record } from "./audit.ts";
 import { HttpError } from "./errors.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
@@ -25,9 +27,16 @@ export interface NewBooking {
   people: number;
   idempotencyKey: string;
   seenPriceCents?: number | undefined;
+  // Só quando a equipe reserva por alguém. As regras são as mesmas
+  staff?: { actorId: string; newCustomer?: NewCustomer | undefined } | undefined;
+}
+export interface NewCustomer {
+  name: string;
+  email: string;
+  phone: string;
 }
 
-type RefusedFor = Refusal | "not_found" | "key_reused" | "price_changed";
+type RefusedFor = Refusal | "not_found" | "key_reused" | "price_changed" | "customer_not_found";
 
 export type BookingResult =
   | { status: "created" | "already_created"; id: string }
@@ -40,7 +49,8 @@ const refused = (reason: RefusedFor, free = 0): BookingResult => ({
 });
 
 function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
-  const { workspaceId, customerId, nightId, people, idempotencyKey, seenPriceCents } = request;
+  const { workspaceId, customerId, nightId, people, idempotencyKey, seenPriceCents, staff } =
+    request;
   return inTransaction(workspaceId, async ({ db, lockNight }) => {
     // Antes de qualquer leitura: o que for lido daqui em diante não muda até o fim
     await lockNight(nightId);
@@ -58,7 +68,8 @@ function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
         status: true,
         startsAt: true,
         seats: true,
-        tour: { select: { priceCents: true } },
+        nightDate: true,
+        tour: { select: { name: true, priceCents: true } },
         bookings: {
           where: { status: { in: HOLDS_SEAT } },
           select: { people: true, customerId: true },
@@ -78,6 +89,15 @@ function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
       return refused("price_changed", free);
     }
 
+    if (staff?.newCustomer) {
+      // Na mesma transação: sem a reserva, a ficha também não fica. A pessoa cria a senha depois,
+      // em "Esqueci minha senha"
+      await db.user.create({ data: { id: customerId, ...staff.newCustomer, role: "customer" } });
+    } else if (staff) {
+      const customer = await db.user.findFirst({ where: { id: customerId, role: "customer" } });
+      if (!customer) return refused("customer_not_found");
+    }
+
     const { id } = await db.booking.create({
       data: { nightId, customerId, people, idempotencyKey, unitPriceCents: night.tour.priceCents },
       select: { id: true },
@@ -86,11 +106,16 @@ function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
     await db.message.create({
       data: { kind: "booking_confirmed", userId: customerId, bookingId: id },
     });
+    if (staff) {
+      const date = night.nightDate.toISOString().slice(0, 10);
+      const details = { code: bookingCode(id), tour: night.tour.name, date, people };
+      await record(db, staff.actorId, { kind: "booking_made", details });
+    }
     return { status: "created", id };
   });
 }
 
-const isDuplicate = (err: unknown) =>
+export const isDuplicate = (err: unknown) =>
   err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
 
 export async function createBooking(request: NewBooking, now?: Date): Promise<BookingResult> {
@@ -129,6 +154,7 @@ const DETAIL_COLUMNS = {
   guideNote: true,
   cancelledAt: true,
   cancelReason: true,
+  attendance: true,
   travelers: { select: { name: true }, orderBy: { position: "asc" } },
   customer: { select: { emergencyContactName: true, emergencyContactPhone: true } },
   night: {
@@ -171,12 +197,13 @@ export function cancelBooking(
     await lockNight(nightId);
     const booking = await db.booking.findFirst({
       where: { id, customerId, nightId },
-      select: { status: true, night: { select: { startsAt: true } } },
+      select: { status: true, attendance: true, night: { select: { startsAt: true } } },
     });
     if (!booking) throw new HttpError(409, "Sua reserva mudou agora há pouco. Confira de novo.");
 
-    const { status, night } = booking;
-    const answer = cancelAnswer({ now, startsAt: night.startsAt, status, sky });
+    const { status, night, attendance } = booking;
+    const checkedIn = attendance !== null;
+    const answer = cancelAnswer({ now, startsAt: night.startsAt, status, sky, checkedIn });
     if (canCancel(answer)) {
       const cancelReason = answer === "bad_sky" ? "sky" : "customer";
       await db.booking.update({

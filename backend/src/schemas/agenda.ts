@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { DECISIONS } from "../domain/agenda.ts";
-import { NightStatus } from "../generated/prisma/enums.ts";
+import { Attendance, NightStatus } from "../generated/prisma/enums.ts";
 import { isNightTime, MAX_SEATS, MAX_WEEKS } from "../domain/newNights.ts";
 import { text } from "./account.ts";
 import { isoDate, slug } from "./common.ts";
+import { payment } from "./bookings.ts";
 import { nightSchema, nightSky } from "./catalog.ts";
 
 export const agendaQuery = z.object({
@@ -36,6 +37,7 @@ export const overview = z.object({
     weekNights: z.int().min(0).describe("Noites abertas nos próximos 7 dias"),
     weekPeople: z.int().min(0).describe("Pessoas esperadas nelas"),
   }),
+  toCheck: z.int().min(0).describe("Reservas de noites passadas sem pagamento nem falta"),
   next: agendaNight.nullable().describe("A próxima noite que já tem reserva"),
   week: z.array(agendaNight).describe("As noites dos próximos 7 dias"),
   decisions: z
@@ -102,7 +104,9 @@ export type NightOptions = z.infer<typeof nightOptions>;
 
 export const nightDetail = agendaNight.extend({
   place: z.object({ name: z.string(), city: z.string() }),
-  toReceiveCents: z.int().min(0).describe("Quanto as reservas somam, para pagar no local"),
+  toReceiveCents: z.int().min(0).describe("Quanto falta receber. Quem faltou não conta"),
+  receivedCents: z.int().min(0).describe("Quanto já foi pago no local"),
+  checkInOpen: z.boolean().describe("Verdadeiro a partir do dia do passeio"),
   editable: z.boolean().describe("Falso se a noite já começou ou foi cancelada"),
   bookings: z
     .array(
@@ -110,9 +114,11 @@ export const nightDetail = agendaNight.extend({
         id: z.uuid(),
         people: z.int().positive(),
         totalCents: z.int().positive(),
-        customer: z.object({ name: z.string(), phone: z.string().nullable() }),
+        customer: z.object({ id: z.uuid(), name: z.string(), phone: z.string().nullable() }),
         travelers: z.array(z.string()).describe("Quem vai. Vazio até o cliente informar"),
         guideNote: z.string().nullable(),
+        attendance: z.enum(Attendance).nullable().describe("Veio, faltou, ou ninguém marcou"),
+        payment: payment.nullable(),
         emergencyContact: z.object({ name: z.string(), phone: z.string() }).nullable(),
       }),
     )

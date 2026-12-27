@@ -37,6 +37,9 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Um e-mail de verdade sair da demonstração | O carteiro marca as mensagens das cópias como simuladas, sem enviar. Há teste | ✅ Existe |
 | O endereço de alguém parar no log de um e-mail que falhou | O log mostra só o número da mensagem. Há teste | ✅ Existe |
 | Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança, em uma tabela que recusa mudar e apagar ([decisão 0018](decisoes/0018-registro-de-mudancas.md)). Há teste | ✅ Existe |
+| Fórmula escondida no nome de um cliente, que rodaria na planilha da dona | Toda célula que começa com `=`, `+`, `-` ou `@` sai como texto (`backend/src/domain/csv.ts`). Há teste | ✅ Existe |
+| Pagamento apagado ou alterado para esconder dinheiro | O banco só aceita desfazer, com autor e hora ([decisão 0019](decisoes/0019-pagamento-nao-se-apaga.md)). Há teste | ✅ Existe |
+| A lista de clientes sair da agência sem ninguém saber | Só a dona baixa planilhas, e cada download entra no registro | ✅ Existe |
 | Um guia que saiu continuar no sistema | Retirar o acesso apaga as sessões na hora. Há teste | ✅ Existe |
 | A dona saber a senha de alguém da equipe | Ela só envia o convite: quem cria a senha é a pessoa, por um link que vale uma vez | ✅ Existe |
 | Perder o banco | Cópia de segurança, com restauração testada | Planejado |

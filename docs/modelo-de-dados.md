@@ -2,7 +2,7 @@
 
 Este é o desenho do banco PostgreSQL. Ele nasceu das [regras](regras.md): cada regra importante precisa de um lugar que a garanta.
 
-> **Situação:** `users`, `places`, `tours`, `nights`, `bookings`, `travelers` e as tabelas do login já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) e as páginas da Trilha Celeste já usam essas tabelas.
+> **Situação:** `users`, `places`, `tours`, `nights`, `bookings`, `travelers`, `payments` e as tabelas do login já existem, em `backend/prisma`. As outras entram aos poucos, junto com a funcionalidade que precisa delas. A [API](api.md) e as páginas da Trilha Celeste já usam essas tabelas.
 
 ## A ideia principal
 
@@ -77,6 +77,7 @@ erDiagram
         text method "pix, card, cash"
         uuid received_by FK
         timestamptz undone_at
+        uuid undone_by FK
     }
     reschedule_links {
         uuid id PK
@@ -111,7 +112,7 @@ O login usa mais quatro, no formato que o Better Auth pede ([decisão 0010](deci
 | `verifications` | Códigos com prazo, como o de criar outra senha |
 | `two_factors` | O segredo do código do celular e os códigos reserva, criptografados ([decisão 0011](decisoes/0011-codigo-do-celular.md)) |
 
-A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers`, `messages` e `audit_log` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
+A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers`, `payments`, `messages` e `audit_log` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
 
 ## Os estados de uma reserva
 

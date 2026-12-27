@@ -43,6 +43,17 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/agenda/options` | O que o formulário de nova noite já traz preenchido. Só para a dona. |
 | `POST /v1/agenda/nights` | Abre uma noite, ou uma por semana, e diz quais datas pulou. Só para a dona. |
 | `GET /v1/agenda/nights/:id` | Uma noite, com quem reservou e os contatos. Só para a dona. |
+| `GET /v1/agenda/bookings` | As reservas, com busca, filtros e páginas. Só para a dona. |
+| `POST /v1/agenda/bookings` | Reserva por um cliente, já cadastrado ou novo, com as mesmas regras do site. Só para a dona. |
+| `GET /v1/agenda/bookings/sheet` | A planilha (CSV) das reservas, com os mesmos filtros. Só para a dona. |
+| `GET /v1/agenda/bookings/:id` | Uma reserva, com os pagamentos desfeitos. Só para a dona. |
+| `POST /v1/agenda/bookings/:id/cancel` | Cancela a pedido do cliente, mesmo fora do prazo. Só para a dona. |
+| `POST /v1/agenda/bookings/:id/payment` | Recebe no local: `pix`, `card` ou `cash`. Para a dona e para o guia da noite. |
+| `POST /v1/agenda/bookings/:id/payment/undo` | Desfaz o pagamento, sem apagar. Só para a dona. |
+| `PUT /v1/agenda/bookings/:id/attendance` | Marca `came` ou `missed`. Para a dona e para o guia da noite. Apagar a marca, com `null`, é só para a dona. |
+| `GET /v1/agenda/customers` | Os clientes, com busca e páginas. Só para a dona. |
+| `GET /v1/agenda/customers/sheet` | A planilha (CSV) dos clientes. Só para a dona. |
+| `GET /v1/agenda/customers/:id` | A ficha de um cliente, com todas as reservas. Só para a dona. |
 | `PUT /v1/agenda/nights/:id` | Muda horário, guia e vagas. Se o horário mudar, avisa quem reservou. Só para a dona. |
 | `GET /v1/agenda/tours` | Os passeios, com o que a dona pode mudar. Só para a dona. |
 | `PUT /v1/agenda/tours/:slug` | Muda preço, vagas de costume e resumo. O preço vale só para reservas novas. Só para a dona. |

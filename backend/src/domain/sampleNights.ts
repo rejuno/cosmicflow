@@ -44,18 +44,28 @@ export function planBookings(nights: { seats: number }[], customers: number) {
   });
 }
 
-// As noites dos próximos 30 dias, contando hoje
-export function planNights(today: string): PlannedNight[] {
-  const first = Date.parse(`${today}T00:00:00Z`);
-  return Array.from({ length: NIGHTS_AHEAD }, (_, i) => new Date(first + i * ONE_DAY)).flatMap(
-    (day) => {
-      const date = day.toISOString().slice(0, 10);
-      return WEEK.flatMap(({ tour, startTime, guides }) => {
-        const guide = guides[day.getUTCDay()];
-        // O Brasil não tem mais horário de verão: Brasília é sempre UTC-3
-        const startsAt = new Date(`${date}T${startTime}:00-03:00`);
-        return guide ? [{ tour, guide, date, startsAt }] : [];
-      });
-    },
-  );
+// O que aconteceu em cada reserva que já passou: quase todas pagas, alguma falta. As duas mais
+// novas ficam sem registro, para a dona ter o que conferir
+const METHODS = ["pix", "card", "pix", "cash"] as const;
+export function planOutcomes(count: number) {
+  return Array.from({ length: count }, (_, i) => {
+    if (i >= count - 2) return { attendance: null, method: null };
+    if (i % 7 === 3) return { attendance: "missed" as const, method: null };
+    return { attendance: "came" as const, method: METHODS[i % METHODS.length] ?? "pix" };
+  });
+}
+
+// As noites dos próximos 30 dias, contando hoje. daysBack: também as que já aconteceram
+export function planNights(today: string, daysBack = 0): PlannedNight[] {
+  const first = Date.parse(`${today}T00:00:00Z`) - daysBack * ONE_DAY;
+  const days = NIGHTS_AHEAD + daysBack;
+  return Array.from({ length: days }, (_, i) => new Date(first + i * ONE_DAY)).flatMap((day) => {
+    const date = day.toISOString().slice(0, 10);
+    return WEEK.flatMap(({ tour, startTime, guides }) => {
+      const guide = guides[day.getUTCDay()];
+      // O Brasil não tem mais horário de verão: Brasília é sempre UTC-3
+      const startsAt = new Date(`${date}T${startTime}:00-03:00`);
+      return guide ? [{ tour, guide, date, startsAt }] : [];
+    });
+  });
 }

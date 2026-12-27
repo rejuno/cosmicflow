@@ -6,6 +6,9 @@ import type { SkyLevel } from "./skyScore.ts";
 
 export const MAX_PEOPLE = 8;
 
+// O código curto que aparece no site, no e-mail e no registro
+export const bookingCode = (id: string) => id.slice(0, 8).toUpperCase();
+
 // Só estes estados ocupam vaga (docs/modelo-de-dados.md). O índice único do banco usa os mesmos
 export const HOLDS_SEAT: BookingStatus[] = ["confirmed", "awaiting_customer"];
 
@@ -33,6 +36,7 @@ export const CANCEL_ANSWERS = [
   "sky_unknown",
   "started",
   "already_cancelled",
+  "checked_in",
 ] as const;
 export type CancelAnswer = (typeof CANCEL_ANSWERS)[number];
 
@@ -43,12 +47,14 @@ export function cancelAnswer(request: {
   startsAt: Date;
   status: BookingStatus;
   sky: SkyLevel | null; // null: a previsão não respondeu
+  checkedIn: boolean; // a equipe já marcou presença ou recebeu
 }): CancelAnswer {
-  const { now, startsAt, status, sky } = request;
+  const { now, startsAt, status, sky, checkedIn } = request;
   if (status === "cancelled") return "already_cancelled";
   // A agência mudou a noite, e o cliente ainda não aceitou: ele pode sair quando quiser
   if (status !== "confirmed") return "in_time";
   if (now >= startsAt) return "started";
+  if (checkedIn) return "checked_in";
   if (!cancelDependsOnSky(startsAt, now)) return "in_time";
   if (sky === null) return "sky_unknown";
   return sky === "poor" ? "bad_sky" : "too_late";

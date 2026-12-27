@@ -10,6 +10,12 @@ if (!new URL(TEST_DATABASE_URL).pathname.endsWith("_test")) {
 
 export const db: Db = createDb(TEST_DATABASE_URL);
 
+// Um gatilho recusa apagar pagamento. TRUNCATE não passa por ele, e só os testes o usam
+export async function clearBookings(workspaceId: string): Promise<void> {
+  await db.$executeRaw`TRUNCATE "payments"`;
+  await db.booking.deleteMany({ where: { workspaceId } });
+}
+
 export async function clearDb(): Promise<void> {
   await db.$executeRaw`TRUNCATE "nights", "tours", "places", "users" CASCADE`;
   await db.workspace.deleteMany({ where: { expiresAt: { not: null } } }); // a principal fica

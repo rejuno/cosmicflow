@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { seed } from "../../prisma/seed.ts";
-import { clearDb, db, TEST_DATABASE_URL } from "./testDb.ts";
+import { clearBookings, clearDb, db, TEST_DATABASE_URL } from "./testDb.ts";
 
 const SITE = "https://site.exemplo";
 process.env.DATABASE_URL = TEST_DATABASE_URL;
@@ -232,7 +232,7 @@ describe("retirar e devolver o acesso", () => {
       await send("post", "/v1/auth/demo", [`trilha.demo=${copy}`]).send({ role: "guide" }),
     );
     const past = addDays(agencyToday(new Date()), -10);
-    await mine.booking.deleteMany();
+    await clearBookings(copy);
     await mine.night.deleteMany({ where: { guideId: id } });
     const tour = (await mine.tour.findFirst())!;
     await mine.night.create({
@@ -361,4 +361,30 @@ describe("o registro", () => {
     expect(await activities(a.cookie)).toHaveLength(1);
     expect(await activities(b.cookie)).toEqual([]);
   });
+});
+
+it("um cliente cadastrado pela dona cria a senha em Esqueci minha senha, e vê a reserva", async () => {
+  const { cookie } = await owner();
+  const night = await db.night.findFirstOrThrow({ where: { startsAt: { gt: new Date() } } });
+  const booked = await send("post", "/v1/agenda/bookings", cookie).send({
+    ...LIA,
+    nightId: night.id,
+    people: 1,
+    idempotencyKey: randomUUID(),
+  });
+  expect(booked.status).toBe(201);
+  await settle();
+  expect(inbox.map(({ to }) => to)).toEqual([LIA.email]);
+
+  await send("post", "/v1/auth/forgot-password").send({ email: LIA.email });
+  await settle();
+  const code = /codigo=([\w-]+)/.exec(inbox.at(-1)?.text ?? "")?.[1] ?? "";
+  await send("post", "/v1/auth/reset-password").send({ code, password: PASSWORD });
+  const entry = await send("post", "/v1/auth/sign-in").send({
+    email: LIA.email,
+    password: PASSWORD,
+  });
+  expect(entry.body.user).toMatchObject({ role: "customer" });
+  const mine = await send("get", "/v1/bookings", cookiesOf(entry));
+  expect(mine.body.data.map((b: { id: string }) => b.id)).toEqual([booked.body.id]);
 });

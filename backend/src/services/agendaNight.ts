@@ -1,12 +1,14 @@
 /*
  * SERVIÇO DA PÁGINA DA NOITE: quem vai, e o que a dona pode mudar. Não conhece o Express.
  */
-import { toReceive } from "../domain/agenda.ts";
+import { checkInOpen } from "../domain/checkIn.ts";
+import { received, toReceive } from "../domain/agenda.ts";
 import { changeNight, findAgendaNight } from "../lib/agendaNight.ts";
 import { HttpError } from "../lib/errors.ts";
 import type { NightBody, NightChanged, NightDetail } from "../schemas/agenda.ts";
 import { toNight, wrong } from "./agenda.ts";
 import { wakeCourier } from "./courier.ts";
+import { toPayment } from "./desk.ts";
 
 const notFound = () => new HttpError(404, "Noite não encontrada");
 
@@ -24,17 +26,21 @@ export async function getNightDetail(workspaceId: string, id: string): Promise<N
     ...night,
     place: { name, city },
     toReceiveCents: toReceive(bookings),
+    receivedCents: received(bookings),
+    checkInOpen: row.status === "open" && checkInOpen(night.date, now),
     editable: row.status === "open" && row.startsAt > now,
     // Campo por campo: uma coluna nova na consulta não vai parar na resposta sem querer
-    bookings: bookings.map(({ customer, travelers, ...booking }) => {
+    bookings: bookings.map(({ customer, travelers, payments, ...booking }) => {
       const { emergencyContactName, emergencyContactPhone } = customer;
       return {
         id: booking.id,
         people: booking.people,
         totalCents: booking.people * booking.unitPriceCents,
-        customer: { name: customer.name, phone: customer.phone },
+        customer: { id: customer.id, name: customer.name, phone: customer.phone },
         travelers: travelers.map((traveler) => traveler.name),
         guideNote: booking.guideNote,
+        attendance: booking.attendance,
+        payment: toPayment(payments[0]),
         emergencyContact:
           emergencyContactName && emergencyContactPhone
             ? { name: emergencyContactName, phone: emergencyContactPhone }

@@ -41,6 +41,19 @@ import {
   tourBody,
 } from "./schemas/agenda.ts";
 import {
+  attendanceBody,
+  bookingsFilter,
+  bookingsQuery,
+  customersFilter,
+  customersQuery,
+  deskBookingBody,
+  deskBookingDetail,
+  deskBookings,
+  deskCustomerDetail,
+  deskCustomers,
+  paymentBody,
+} from "./schemas/desk.ts";
+import {
   accessBody,
   activitiesQuery,
   activityList,
@@ -98,6 +111,16 @@ const BOOKING_ID = [
 const NEEDS_LOGIN = { security: [{ session: [] }] };
 const NO_LOGIN = { 401: error("Falta entrar na conta") };
 const TOO_MANY = { 429: error("Muitos pedidos: o limite é de 60 por minuto") };
+const ID = {
+  name: "id",
+  in: "path",
+  required: true,
+  schema: { type: "string", format: "uuid" },
+};
+const SHEET = {
+  description: "Um arquivo CSV, com ponto e vírgula",
+  content: { "text/csv": { schema: { type: "string" } } },
+};
 const INTERNAL = {
   500: error("Erro interno no servidor. Informe o número do cabeçalho X-Request-Id"),
 };
@@ -578,6 +601,198 @@ export const openapi = {
           ...NO_LOGIN,
           403: error("Só a dona muda os passeios"),
           404: error("Passeio não encontrado"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings": {
+      get: {
+        operationId: "listDeskBookings",
+        summary: "As reservas da agência, com busca, filtros e páginas. Só para a dona",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(bookingsQuery),
+        responses: {
+          200: ok("Uma página de reservas", deskBookings),
+          400: error("Algum filtro está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona vê todas as reservas"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+      post: {
+        operationId: "bookForCustomer",
+        summary: "Reserva por um cliente, com as mesmas regras do site. Só para a dona",
+        description:
+          "Envie customerId para quem já tem cadastro, ou name, email e phone para um cliente novo. A idempotencyKey funciona como em POST /v1/bookings.",
+        ...NEEDS_LOGIN,
+        requestBody: body(deskBookingBody),
+        responses: {
+          201: ok("Reservado", deskBookingDetail),
+          200: ok("Este pedido já tinha virado uma reserva", deskBookingDetail),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona reserva por alguém"),
+          404: error("Noite não encontrada"),
+          409: error("Sem vagas, noite fechada, reserva repetida ou e-mail já cadastrado"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings/sheet": {
+      get: {
+        operationId: "exportBookings",
+        summary: "A planilha das reservas, com os mesmos filtros da lista. Só para a dona",
+        description: "Cada download entra no registro. Até 5.000 linhas.",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(bookingsFilter),
+        responses: {
+          200: SHEET,
+          400: error("Algum filtro está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona baixa planilhas"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings/{id}": {
+      parameters: [ID],
+      get: {
+        operationId: "getDeskBooking",
+        summary: "Uma reserva, com quem vai e os pagamentos desfeitos. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A reserva", deskBookingDetail),
+          ...NO_LOGIN,
+          403: error("Só a dona vê todas as reservas"),
+          404: error("Reserva não encontrada"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings/{id}/cancel": {
+      parameters: [ID],
+      post: {
+        operationId: "cancelDeskBooking",
+        summary: "Cancela a pedido do cliente, mesmo fora do prazo do site. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A reserva como ficou", deskBookingDetail),
+          ...NO_LOGIN,
+          403: error("Só a dona cancela por alguém"),
+          404: error("Reserva não encontrada"),
+          409: error("O passeio já começou, ou a chegada já foi registrada"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings/{id}/payment": {
+      parameters: [ID],
+      post: {
+        operationId: "receivePayment",
+        summary: "Registra o pagamento no local. Para a dona e para o guia da noite",
+        description: "O valor é o combinado na reserva. Receber também marca a chegada.",
+        ...NEEDS_LOGIN,
+        requestBody: body(paymentBody),
+        responses: {
+          200: ok("A reserva como ficou", deskBookingDetail),
+          400: error("Forma de pagamento desconhecida"),
+          ...NO_LOGIN,
+          403: error("A noite é de outro guia, ou a conta não é da equipe"),
+          404: error("Reserva não encontrada"),
+          409: error("Já está paga, a pessoa faltou, ou o dia do passeio não chegou"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings/{id}/payment/undo": {
+      parameters: [ID],
+      post: {
+        operationId: "undoPayment",
+        summary: "Desfaz o pagamento. Só para a dona",
+        description: "Nada é apagado: o pagamento fica guardado, com quem desfez e quando.",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A reserva como ficou", deskBookingDetail),
+          ...NO_LOGIN,
+          403: error("Só a dona desfaz um pagamento"),
+          404: error("Reserva não encontrada"),
+          409: error("Não há pagamento para desfazer"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/bookings/{id}/attendance": {
+      parameters: [ID],
+      put: {
+        operationId: "markAttendance",
+        summary: "Marca chegada ou falta. Para a dona e para o guia da noite",
+        description: "Apagar a marca, com null, é só para a dona.",
+        ...NEEDS_LOGIN,
+        requestBody: body(attendanceBody),
+        responses: {
+          200: ok("A reserva como ficou", deskBookingDetail),
+          400: error("Presença desconhecida"),
+          ...NO_LOGIN,
+          403: error("A noite é de outro guia, ou a conta não é da equipe"),
+          404: error("Reserva não encontrada"),
+          409: error("Já está paga, ou o dia do passeio não chegou"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/customers": {
+      get: {
+        operationId: "listCustomers",
+        summary: "Os clientes, com busca e páginas. Só para a dona",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(customersQuery),
+        responses: {
+          200: ok("Uma página de clientes", deskCustomers),
+          400: error("Algum filtro está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona vê os clientes"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/customers/sheet": {
+      get: {
+        operationId: "exportCustomers",
+        summary: "A planilha dos clientes. Só para a dona",
+        description: "Cada download entra no registro. Até 5.000 linhas.",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(customersFilter),
+        responses: {
+          200: SHEET,
+          400: error("Algum filtro está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona baixa planilhas"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/customers/{id}": {
+      parameters: [ID],
+      get: {
+        operationId: "getCustomer",
+        summary: "A ficha de um cliente, com todas as reservas. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A ficha", deskCustomerDetail),
+          ...NO_LOGIN,
+          403: error("Só a dona vê os clientes"),
+          404: error("Cliente não encontrado"),
           ...TOO_MANY,
           ...INTERNAL,
         },

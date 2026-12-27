@@ -4,6 +4,7 @@
 import { agencyTime, agencyToday, addDays, monthRange } from "../domain/agencyDay.ts";
 import { countPeople, DAYS_AHEAD, listDecisions, toReceive } from "../domain/agenda.ts";
 import { MAX_DAYS_AHEAD, planWeeks } from "../domain/newNights.ts";
+import { countToCheck } from "../lib/desk.ts";
 import { findAgenda, findNightOptions, openNights, type AgendaRow } from "../lib/agenda.ts";
 import { HttpError } from "../lib/errors.ts";
 import { MAIN_WORKSPACE } from "../lib/workspaces.ts";
@@ -47,9 +48,11 @@ export async function getAgendaMonth(workspaceId: string, month: string): Promis
 export async function getOverview(workspaceId: string): Promise<Overview> {
   const now = new Date();
   const today = agencyToday(now);
-  const rows = (await readNights(workspaceId, today, addDays(today, DAYS_AHEAD))).filter(
-    ({ status, startsAt }) => status === "open" && startsAt > now,
-  );
+  const [all, toCheck] = await Promise.all([
+    readNights(workspaceId, today, addDays(today, DAYS_AHEAD)),
+    countToCheck(workspaceId, now),
+  ]);
+  const rows = all.filter(({ status, startsAt }) => status === "open" && startsAt > now);
   const nights = await Promise.all(rows.map((row) => toNight(row, now)));
   const week = nights.filter(({ date }) => date < addDays(today, 7));
   const sum = (list: AgendaNight[], key: "seats" | "takenSeats") =>
@@ -64,6 +67,7 @@ export async function getOverview(workspaceId: string): Promise<Overview> {
       weekNights: week.length,
       weekPeople: sum(week, "takenSeats"),
     },
+    toCheck,
     next: nights.find(({ takenSeats }) => takenSeats > 0) ?? null,
     week,
     decisions: listDecisions(nights, now),

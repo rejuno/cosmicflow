@@ -21,3 +21,24 @@ it("diz quais noites foram abertas", () => {
     "Abriu 3 noites de Observação, com Bia Santos: 15/01, 22/01 e 05/02",
   );
 });
+
+it("escreve o que aconteceu no balcão, com o código e nunca o nome do cliente", () => {
+  const code = "A1B2C3D4";
+  const booking = { code, tour: "Observação", date: "2027-01-15", people: 1 };
+  expect([
+    describeEvent({ kind: "booking_made", details: booking }),
+    plain(
+      describeEvent({
+        kind: "payment_undone",
+        details: { code, amountCents: 36000, method: "cash" },
+      }),
+    ),
+    describeEvent({ kind: "attendance_marked", details: { code, attendance: null } }),
+    describeEvent({ kind: "sheet_downloaded", details: { sheet: "customers", rows: 1 } }),
+  ]).toEqual([
+    "Fez a reserva A1B2C3D4, de Observação, em 15/01, para 1 pessoa",
+    "Desfez o pagamento de R$ 360 da reserva A1B2C3D4, em dinheiro",
+    "Apagou a presença da reserva A1B2C3D4",
+    "Baixou a planilha de clientes, com 1 linha",
+  ]);
+});

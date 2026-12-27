@@ -120,14 +120,26 @@ function decisionText({ kind, night }: Data["decisions"][number]) {
 
 const SHOWN = 5;
 
-function Decisions({ list }: { list: Data["decisions"] }) {
+function Decisions({ list, toCheck }: { list: Data["decisions"]; toCheck: number }) {
   return (
     <section className="card">
       <h2>Precisa de você</h2>
-      {list.length === 0 && (
+      {list.length === 0 && toCheck === 0 && (
         <p className="empty">Tudo em dia: nenhuma decisão esperando por você.</p>
       )}
       <ul className="decisions">
+        {toCheck > 0 && (
+          <li>
+            <SiteLink to={LINKS.bookingsToCheck}>
+              <i className="dot-fair" aria-hidden="true" />
+              <span>
+                <b>{plural(toCheck, "reserva para conferir", "reservas para conferir")}</b>
+                <small>A noite passou, sem pagamento nem falta marcada.</small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </SiteLink>
+          </li>
+        )}
         {list.slice(0, SHOWN).map((decision) => {
           const { title, text } = decisionText(decision);
           return (
@@ -205,7 +217,7 @@ export default function Overview({ me }: { me: Person }) {
           <Numbers numbers={data.numbers} />
           <div className="office-pair">
             <NextNight night={data.next} />
-            <Decisions list={data.decisions} />
+            <Decisions list={data.decisions} toCheck={data.toCheck} />
           </div>
           <Week nights={data.week} />
         </>

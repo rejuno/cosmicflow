@@ -103,11 +103,18 @@ export type BookingDetail = Booking & {
   // Quem decide é o servidor: a tela só mostra a resposta
   cancellation: {
     allowed: boolean;
-    answer: "in_time" | "bad_sky" | "too_late" | "sky_unknown" | "started" | "already_cancelled";
+    answer:
+      | "in_time"
+      | "bad_sky"
+      | "too_late"
+      | "sky_unknown"
+      | "started"
+      | "already_cancelled"
+      | "checked_in";
     freeUntil: string;
   };
   cancelledAt: string | null;
-  cancelReason: "customer" | "sky" | null;
+  cancelReason: CancelReason | null;
 };
 
 // PUT /v1/bookings/{id}/travelers. O que não for enviado é apagado
@@ -185,6 +192,7 @@ export type Overview = {
     weekNights: number;
     weekPeople: number;
   };
+  toCheck: number; // noites que passaram sem pagamento nem falta
   next: AgendaNight | null;
   week: AgendaNight[];
   decisions: { kind: "closed_sky" | "few_bookings"; night: AgendaNight }[];
@@ -221,11 +229,15 @@ export type NightDetail = AgendaNight & {
   place: { name: string; city: string };
   toReceiveCents: number;
   editable: boolean; // falso: já começou ou foi cancelada
+  receivedCents: number;
+  checkInOpen: boolean; // a partir do dia do passeio
   bookings: {
     id: string;
     people: number;
     totalCents: number;
-    customer: { name: string; phone: string | null };
+    attendance: Attendance | null;
+    payment: Payment | null;
+    customer: { id: string; name: string; phone: string | null };
     travelers: string[]; // vazio até o cliente informar
     guideNote: string | null;
     emergencyContact: { name: string; phone: string } | null;
@@ -277,3 +289,68 @@ export type SignUpData = {
   notifyByWhatsapp: boolean;
   acceptedTerms: boolean;
 };
+
+/* O BALCÃO: reservas, clientes, pagamento e presença */
+export type CancelReason = "customer" | "sky" | "agency";
+export type Attendance = "came" | "missed";
+export type PaymentMethod = "pix" | "card" | "cash";
+export type Payment = {
+  amountCents: number;
+  method: PaymentMethod;
+  date: string;
+  receivedBy: string;
+};
+
+export type DeskBooking = Booking & {
+  code: string;
+  customer: { id: string; name: string; email: string; phone: string | null };
+  attendance: Attendance | null; // null: ninguém marcou
+  payment: Payment | null;
+  checkInOpen: boolean;
+};
+export type DeskBookingDetail = DeskBooking & {
+  travelers: string[];
+  guideNote: string | null;
+  emergencyContact: { name: string; phone: string } | null;
+  cancelledAt: string | null;
+  cancelReason: CancelReason | null;
+  cancellable: boolean;
+  undonePayments: (Payment & { undoneAt: string; undoneBy: string })[];
+};
+export type Page<T> = { data: T[]; page: number; pageSize: number; total: number };
+
+export type BookingsFilter = {
+  search: string;
+  period: "next" | "past" | "all";
+  situation: "all" | "confirmed" | "waiting" | "to_check" | "cancelled";
+  tour: string; // vazio: todos
+};
+export type CustomersFilter = { search: string; order: "name" | "newest" };
+
+export type DeskCustomer = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  trips: number;
+  missed: number;
+  paidCents: number;
+  lastTrip: string | null;
+  nextTrip: string | null;
+};
+export type DeskCustomerDetail = DeskCustomer & {
+  city: string | null;
+  since: string;
+  emergencyContact: { name: string; phone: string } | null;
+  bookings: DeskBooking[];
+};
+
+// Quem já tem cadastro vai pelo id. Um cliente novo, pelos três dados
+export type DeskNewBooking = NewBooking &
+  ({ customerId: string } | { name: string; email: string; phone: string });
+
+export type CheckIn =
+  | { kind: "receive"; method: PaymentMethod }
+  | { kind: "undo" }
+  | { kind: "mark"; attendance: Attendance | null }
+  | { kind: "cancel" };

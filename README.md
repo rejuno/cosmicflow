@@ -55,7 +55,7 @@ Os nomes, as reservas e as notas destas telas são de exemplo.
 | Conta: cadastro, entrada, troca de senha e código do celular | ✅ Pronto |
 | Área do cliente: viagens, previsão, cancelamento e mensagens | ✅ Pronta |
 | E-mails | ✅ Chegam a uma caixa de teste, no computador. No site no ar, o envio ainda não está ligado |
-| Área da dona e área do guia | 🚧 Em construção. A dona já tem a visão geral e a agenda, abre e muda noites, vê quem reservou, muda preços, cuida da equipe e consulta quem mudou o quê. As outras telas podem ser vistas na demonstração |
+| Área da dona e área do guia | 🚧 Em construção. A dona já tem a visão geral e a agenda, abre e muda noites, cuida das reservas e dos clientes, registra pagamento e presença, reserva por alguém, baixa planilhas, muda preços, cuida da equipe e consulta quem mudou o quê. As outras telas podem ser vistas na demonstração |
 
 A [demonstração](https://trilha-celeste.vercel.app) mostra **todas** as telas planejadas, mas roda só no navegador, com dados de exemplo. Entre como cliente, dona ou guia: a cópia é só sua. A versão com servidor e banco é a deste repositório, e dá para [rodar no seu computador](#1-instale).
 
@@ -137,6 +137,7 @@ flowchart LR
 | [Testes de ponta a ponta](docs/decisoes/0016-testes-de-ponta-a-ponta.md) | Como um robô confere a reserva inteira a cada mudança |
 | [Número de cada pedido](docs/decisoes/0017-numero-de-cada-pedido.md) | Como achar, no registro, o erro que alguém viu na tela |
 | [Registro de mudanças](docs/decisoes/0018-registro-de-mudancas.md) | Como saber quem mudou o quê, sem ninguém poder apagar |
+| [Pagamento não se apaga](docs/decisoes/0019-pagamento-nao-se-apaga.md) | Como corrigir um pagamento errado sem o dinheiro sumir da história |
 
 </details>
 

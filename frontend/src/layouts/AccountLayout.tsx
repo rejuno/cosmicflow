@@ -46,10 +46,17 @@ const OFFICE: { name: string; items: MenuItem[] }[] = [
     items: [
       { to: LINKS.account, label: "Visão geral", icon: "overview" },
       { to: LINKS.agenda, label: "Agenda", icon: "date" },
+      { to: LINKS.bookings, label: "Reservas", icon: "trips" },
       { to: LINKS.officeTours, label: "Passeios", icon: "star" },
     ],
   },
-  { name: "Agência", items: [{ to: LINKS.team, label: "Equipe", icon: "people" }] },
+  {
+    name: "Agência",
+    items: [
+      { to: LINKS.customers, label: "Clientes", icon: "heart" },
+      { to: LINKS.team, label: "Equipe", icon: "people" },
+    ],
+  },
   {
     name: "Sistema",
     items: [
@@ -63,15 +70,20 @@ const useCurrentPath = () => useLocation().pathname.replace(/(.)\/$/, "$1");
 
 function OfficeRail({ me, signOut }: AccountContext) {
   const pathname = useCurrentPath();
-  // A página de uma noite faz parte da Agenda
-  const current = pathname === LINKS.night("").split("?")[0] ? LINKS.agenda : pathname;
+  // A página de uma noite faz parte da Agenda, e a ficha de um cliente, de Clientes
+  const PARENTS: Record<string, string> = {
+    [LINKS.night("").split("?")[0]!]: LINKS.agenda,
+    [LINKS.customer("").split("?")[0]!]: LINKS.customers,
+  };
+  const current = PARENTS[pathname] ?? pathname;
   // No celular o menu rola para o lado: a tela aberta precisa aparecer nele
   const menu = useRef<HTMLElement>(null);
   useEffect(() => {
     const link = menu.current?.querySelector("[aria-current]");
     link?.scrollIntoView?.({ block: "nearest", inline: "center" });
   }, [current]);
-  const waiting = useOverviewQuery(me).data?.decisions.length ?? 0;
+  const overview = useOverviewQuery(me).data;
+  const waiting = overview ? overview.decisions.length + (overview.toCheck > 0 ? 1 : 0) : 0;
 
   return (
     <div className="system__rail">

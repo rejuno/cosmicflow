@@ -20,6 +20,8 @@ describe("quem pode o quê", () => {
     ["travelers:read", false, true, false, true],
     ["nights:change", false, true, false, true],
     ["attendance:record", false, true, false, true],
+    ["attendance:undo", false, false, false, true],
+    ["bookings:manage", false, false, false, true],
     ["prices:change", false, false, false, true],
     ["team:manage", false, false, false, true],
     ["audit:read", false, false, false, true],

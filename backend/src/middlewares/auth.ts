@@ -4,7 +4,7 @@
  */
 import { fromNodeHeaders } from "better-auth/node";
 import type { RequestHandler, Response } from "express";
-import { can, needsTwoFactor, type Action } from "../domain/permissions.ts";
+import { can, mayEver, needsTwoFactor, type Action } from "../domain/permissions.ts";
 import { HttpError } from "../lib/errors.ts";
 import type { Me } from "../schemas/account.ts";
 import { findCurrentUser } from "../services/account.ts";
@@ -35,18 +35,25 @@ export const requireUser: WithUser = async (req, res, next) => {
 
 export const TWO_FACTOR_REQUIRED = "Ative o código do celular em Minha conta para continuar";
 
-// Para ações que não dependem de uma noite. As outras chamam can() com a noite na mão
-export function requirePermission(action: Action): WithUser[] {
+type Check = (person: Me, action: Action) => boolean;
+
+function onlyIf(allowed: Check, action: Action): WithUser[] {
   return [
     requireUser,
     (_req, res, next) => {
       const { user } = res.locals;
       if (needsTwoFactor(user) && !user.twoFactor) throw new HttpError(403, TWO_FACTOR_REQUIRED);
-      if (!can(user, action)) throw new HttpError(403, "Sua conta não pode fazer isso");
+      if (!allowed(user, action)) throw new HttpError(403, "Sua conta não pode fazer isso");
       next();
     },
   ];
 }
+
+// Para ações que não dependem de uma noite
+export const requirePermission = (action: Action) => onlyIf(can, action);
+
+// Para as que dependem: aqui só passa quem pode em alguma noite. O serviço chama can() com a noite
+export const requireNightPermission = (action: Action) => onlyIf(mayEver, action);
 
 // O navegador manda o cookie sozinho. Sem isto, outro site poderia agir em nome da pessoa
 export const onlyFromOurSite: RequestHandler = (req, _res, next) => {

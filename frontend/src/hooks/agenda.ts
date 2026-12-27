@@ -21,8 +21,8 @@ export const runsAgency = (me: Person) =>
   me.role === "owner" && (me.twoFactor || me.demoUntil !== null);
 
 // O id de quem entrou faz parte da chave: cada demonstração tem a própria agenda
-const keyOf = (me: Person) => ["agenda", me.id];
-const FRESH = 60 * 1000; // uma reserva nova aparece em no máximo 1 minuto
+export const keyOf = (me: Person) => ["agenda", me.id];
+export const FRESH = 60 * 1000; // uma reserva nova aparece em no máximo 1 minuto
 
 export function useOverviewQuery(me: Person) {
   return useQuery({
@@ -85,7 +85,7 @@ export function useOfficeToursQuery(me: Person) {
 }
 
 // Toda mudança da dona aparece nas telas dela e no site
-function useOfficeAction<T, R>(me: Person, action: (data: T) => Promise<R>) {
+export function useOfficeAction<T, R>(me: Person, action: (data: T) => Promise<R>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: action,
