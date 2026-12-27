@@ -52,12 +52,26 @@ enum MessageKind {
   booking_cancelled
   /// O horário mudou. O texto lê o horário na hora do envio, então só a última importa
   night_changed
-  /// Os três da conta. Os links secretos nascem na hora do envio e nunca ficam nesta tabela
+  /// Os da conta. Os links secretos nascem na hora do envio e nunca ficam nesta tabela
   password_reset
   password_changed
   email_confirmation
+  /// Para um guia novo criar a própria senha
+  team_invite
 
   @@map("message_kind")
+}
+
+/// O que a equipe fez. O texto é montado na leitura (src/domain/audit.ts)
+enum AuditKind {
+  nights_opened
+  night_changed
+  tour_changed
+  guide_invited
+  access_removed
+  access_restored
+
+  @@map("audit_kind")
 }
 
 enum MessageStatus {
@@ -87,6 +101,7 @@ model Workspace {
   bookings  Booking[]
   travelers Traveler[]
   messages  Message[]
+  auditLog  AuditLog[]
 
   @@index([expiresAt])
   @@map("workspaces")
@@ -129,6 +144,7 @@ model User {
   twoFactor TwoFactor?
   bookings  Booking[]
   messages  Message[]
+  auditLog  AuditLog[]
 
   // Para as noites apontarem para alguém da mesma cópia
   @@unique([workspaceId, id])
@@ -355,4 +371,23 @@ model Message {
   @@index([nextAttemptAt], where: raw("(status = 'pending'::message_status)"), map: "messages_waiting")
   @@index([workspaceId, userId])
   @@map("messages")
+}
+
+/// Quem da equipe fez o quê e quando. Gravado na mesma transação da mudança.
+/// Só recebe linhas novas: um gatilho, no SQL da migração, recusa mudar e apagar
+model AuditLog {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId     String    @map("actor_id") @db.Uuid
+  kind        AuditKind
+  /// Os nomes e os valores daquele dia, de antes e de depois
+  details     Json
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String    @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actor     User      @relation(fields: [workspaceId, actorId], references: [workspaceId, id], onDelete: NoAction)
+
+  @@index([workspaceId, createdAt])
+  @@map("audit_log")
 }

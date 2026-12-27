@@ -465,6 +465,12 @@
     background: var(--night);
     border-top: 1px solid var(--line);
   }
+  /* a dona tem mais telas do que cabem: o menu rola, e a última visível aparece cortada */
+  .trilha.system--office .system__menu {
+    grid-auto-columns: minmax(84px, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .trilha .system__brand small,
   .trilha .system__menu p {
     display: none;

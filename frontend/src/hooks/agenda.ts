@@ -1,13 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  changeAccess,
   changeNight,
   changeTour,
+  getActivities,
   getAgenda,
   getAgendaNight,
   getNightOptions,
   getOfficeTours,
   getOverview,
   getTeam,
+  inviteAgain,
+  inviteGuide,
   openNights,
 } from "../services/agenda";
 import type { NightChange, Person, TourChange } from "../services/types";
@@ -30,7 +34,20 @@ export function useOverviewQuery(me: Person) {
 }
 
 export function useTeamQuery(me: Person) {
-  return useQuery({ queryKey: ["team", me.id], queryFn: getTeam, enabled: runsAgency(me) });
+  return useQuery({
+    queryKey: [...keyOf(me), "team"],
+    queryFn: getTeam,
+    enabled: runsAgency(me),
+  });
+}
+
+export function useActivitiesQuery(me: Person, page: number) {
+  return useQuery({
+    queryKey: [...keyOf(me), "activities", page],
+    queryFn: () => getActivities(page),
+    enabled: runsAgency(me),
+    placeholderData: keepPreviousData, // trocar de página não apaga a lista
+  });
 }
 
 export function useAgendaQuery(me: Person, month: string) {
@@ -88,3 +105,7 @@ export const useChangeNight = (me: Person, id: string) =>
 
 export const useChangeTour = (me: Person, slug: string) =>
   useOfficeAction(me, (data: TourChange) => changeTour(slug, data));
+
+export const useInviteGuide = (me: Person) => useOfficeAction(me, inviteGuide);
+export const useInviteAgain = (me: Person) => useOfficeAction(me, inviteAgain);
+export const useChangeAccess = (me: Person) => useOfficeAction(me, changeAccess);

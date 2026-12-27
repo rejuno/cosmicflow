@@ -34,6 +34,16 @@ export function addDays(date: string, days: number): string {
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 export const formatWeekday = (date: string) => WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
 
+// "2026-12-27T01:43:00Z" → "26 de dez., 22:43"
+export const formatMoment = (instant: string) =>
+  new Date(instant).toLocaleString("pt-BR", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
+  });
+
 // "20:30" como se fala: "20h30". Hora cheia fica só "21h"
 export const formatHour = (instant: string) =>
   formatTime(instant).replace(":", "h").replace("h00", "h").replace(/^0/, "");

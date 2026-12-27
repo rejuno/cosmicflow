@@ -25,7 +25,7 @@ export const tourList = z.object({ data: z.array(tourSchema) });
 
 /* NOITES */
 
-const pageNumber = (name: string) =>
+export const pageNumber = (name: string) =>
   z.coerce
     .number({ error: `${name} deve ser um número` })
     .int(`${name} deve ser um número inteiro`)

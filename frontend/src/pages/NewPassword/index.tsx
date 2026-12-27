@@ -1,4 +1,4 @@
-// CRIAR OUTRA SENHA, pelo link que chegou no e-mail. Depois, a pessoa entra com a senha nova
+// CRIAR OUTRA SENHA, ou a primeira, para quem foi convidado. O link chega por e-mail
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
@@ -8,7 +8,7 @@ import SiteLink from "../../components/agency/SiteLink";
 import SubmitButton from "../../components/agency/SubmitButton";
 import { LINKS } from "../../content/links";
 import { useResetPassword } from "../../hooks/session";
-import { useLinkCode } from "../../hooks/useLinkCode";
+import { useIsInvite, useLinkCode } from "../../hooks/useLinkCode";
 import { agencyMeta } from "../../lib/meta";
 import { PASSWORD_RULES } from "../../lib/signUp";
 import { FormError } from "../../services/account";
@@ -22,6 +22,7 @@ export const meta = () =>
 
 export default function NewPassword() {
   const code = useLinkCode();
+  const invite = useIsInvite();
   const navigate = useNavigate();
   const { mutate, isPending, error } = useResetPassword();
   const [password, setPassword] = useState("");
@@ -45,7 +46,11 @@ export default function NewPassword() {
       { code: code ?? "", password },
       {
         // replace: voltar não abre de novo um link que já não vale
-        onSuccess: () => navigate(LINKS.signIn, { replace: true, state: { newPassword: true } }),
+        onSuccess: () =>
+          navigate(LINKS.signIn, {
+            replace: true,
+            state: { newPassword: invite ? "created" : "changed" },
+          }),
       },
     );
   }
@@ -54,21 +59,39 @@ export default function NewPassword() {
     return (
       <div className="access__panel" role="alert">
         <h1>Este link não vale mais</h1>
-        <p>Cada link vale por 1 hora e só funciona uma vez. Peça outro, é rápido.</p>
-        <SiteLink to={LINKS.forgot} className="btn btn--primary">
-          Pedir outro link
-        </SiteLink>
+        {invite ? (
+          <>
+            <p>
+              O convite vale por 7 dias e só funciona uma vez. Já criou a senha? É só entrar. Senão,
+              peça outro convite à agência.
+            </p>
+            <SiteLink to={LINKS.signIn} className="btn btn--primary">
+              Entrar
+            </SiteLink>
+          </>
+        ) : (
+          <>
+            <p>Cada link vale por 1 hora e só funciona uma vez. Peça outro, é rápido.</p>
+            <SiteLink to={LINKS.forgot} className="btn btn--primary">
+              Pedir outro link
+            </SiteLink>
+          </>
+        )}
       </div>
     );
   }
 
   return (
     <div className="access__panel">
-      <h1>Crie outra senha</h1>
-      <p>Por segurança, a sua conta sai de todos os navegadores. Depois, entre com a senha nova.</p>
+      <h1>{invite ? "Boas-vindas à equipe" : "Crie outra senha"}</h1>
+      <p>
+        {invite
+          ? "Crie a sua senha para entrar no sistema. Ninguém da agência consegue vê-la."
+          : "Por segurança, a sua conta sai de todos os navegadores. Depois, entre com a senha nova."}
+      </p>
       <form className="form" method="post" noValidate onSubmit={submit}>
         <Field
-          label="Senha nova"
+          label={invite ? "Senha" : "Senha nova"}
           name="password"
           type="password"
           autoComplete="new-password"
@@ -89,7 +112,11 @@ export default function NewPassword() {
             {error.message}
           </p>
         )}
-        <SubmitButton pending={isPending} label="Trocar a senha" waiting="Trocando…" />
+        <SubmitButton
+          pending={isPending}
+          label={invite ? "Criar a senha" : "Trocar a senha"}
+          waiting="Salvando…"
+        />
       </form>
     </div>
   );

@@ -49,6 +49,8 @@ describe("Rotas", () => {
           { path: "trilha-celeste/conta/agenda", file: "pages/Office/Agenda.tsx" },
           { path: "trilha-celeste/conta/noite", file: "pages/Office/Night.tsx" },
           { path: "trilha-celeste/conta/passeios", file: "pages/Office/Tours.tsx" },
+          { path: "trilha-celeste/conta/equipe", file: "pages/Office/Team.tsx" },
+          { path: "trilha-celeste/conta/atividades", file: "pages/Office/Activities.tsx" },
           { path: "trilha-celeste/conta/dados", file: "pages/Account/Details.tsx" },
         ],
       },

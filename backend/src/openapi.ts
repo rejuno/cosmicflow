@@ -17,7 +17,6 @@ import {
   signInBody,
   signInResult,
   signUpBody,
-  team,
   twoFactorSetup,
 } from "./schemas/account.ts";
 import {
@@ -41,6 +40,14 @@ import {
   overview,
   tourBody,
 } from "./schemas/agenda.ts";
+import {
+  accessBody,
+  activitiesQuery,
+  activityList,
+  inviteBody,
+  team,
+  teamMember,
+} from "./schemas/team.ts";
 import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
@@ -82,6 +89,9 @@ const body = (schema: z.ZodType) => ({
   content: { "application/json": { schema: toSchema(schema, "input") } },
 });
 
+const PERSON_ID = [
+  { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+];
 const BOOKING_ID = [
   { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
 ];
@@ -361,12 +371,82 @@ export const openapi = {
     "/v1/team": {
       get: {
         operationId: "listTeam",
-        summary: "A equipe, com contato. Só para a dona",
+        summary: "A equipe, com contato, e o que cada papel pode. Só para a dona",
         ...NEEDS_LOGIN,
         responses: {
           200: ok("Guias e dona", team),
           ...NO_LOGIN,
           403: error("Só a dona vê a equipe"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+      post: {
+        operationId: "inviteGuide",
+        summary: "Convida um guia. Só para a dona",
+        description:
+          "A pessoa recebe um link por e-mail, que vale 7 dias, e cria a própria senha em /v1/auth/reset-password.",
+        ...NEEDS_LOGIN,
+        requestBody: body(inviteBody),
+        responses: {
+          201: ok("A pessoa, já na equipe", teamMember),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona mexe na equipe"),
+          409: error("O e-mail já está cadastrado, ou este site ainda não envia e-mails"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/team/{id}/invite": {
+      parameters: PERSON_ID,
+      post: {
+        operationId: "resendInvite",
+        summary: "Envia outro link a quem ainda não criou a senha. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("A pessoa", teamMember),
+          ...NO_LOGIN,
+          403: error("Só a dona mexe na equipe"),
+          404: error("Guia não encontrado"),
+          409: error("Não há convite esperando, ou este site ainda não envia e-mails"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/team/{id}/access": {
+      parameters: PERSON_ID,
+      put: {
+        operationId: "changeAccess",
+        summary: "Retira ou devolve o acesso de um guia. Só para a dona",
+        description: "Sem acesso, a pessoa sai do sistema na hora. As noites que guiou continuam.",
+        ...NEEDS_LOGIN,
+        requestBody: body(accessBody),
+        responses: {
+          200: ok("A pessoa como ficou", teamMember),
+          400: error("Algum campo está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona mexe na equipe"),
+          404: error("Guia não encontrado"),
+          409: error("Ainda há noites na agenda desta pessoa"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/activities": {
+      get: {
+        operationId: "listActivities",
+        summary: "Quem da equipe mudou o quê, do mais novo para o mais antigo. Só para a dona",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(activitiesQuery),
+        responses: {
+          200: ok("As mudanças", activityList),
+          400: error("Algum parâmetro está errado"),
+          ...NO_LOGIN,
+          403: error("Só a dona vê o registro"),
           ...TOO_MANY,
           ...INTERNAL,
         },

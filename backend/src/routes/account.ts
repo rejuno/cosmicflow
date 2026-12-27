@@ -8,7 +8,7 @@ import {
   signInLimits,
   signUpLimit,
 } from "../middlewares/accountLimits.ts";
-import { requirePermission, requireUser, sendCookies } from "../middlewares/auth.ts";
+import { requireUser, sendCookies } from "../middlewares/auth.ts";
 import { validateBody, validateQuery } from "../middlewares/validate.ts";
 import {
   demoBody,
@@ -19,7 +19,7 @@ import {
   signUpBody,
 } from "../schemas/account.ts";
 import { nightsQuery } from "../schemas/catalog.ts";
-import { listTeam, signIn, signOut, signUp } from "../services/account.ts";
+import { signIn, signOut, signUp } from "../services/account.ts";
 import { enterDemo } from "../services/demo.ts";
 import {
   askEmailConfirmation,
@@ -98,11 +98,6 @@ router.get("/me/nights", validateQuery(nightsQuery), async (_req, res) => {
   res.json(
     await listNights(res.locals.query, (res.locals as { workspaceId?: string }).workspaceId),
   );
-});
-
-// GET /v1/team → a equipe, com contato. Só para a dona
-router.get("/team", ...requirePermission("team:manage"), async (_req, res) => {
-  res.json({ data: await listTeam(res.locals.workspaceId) });
 });
 
 export default router;

@@ -7,7 +7,7 @@ import { getAuth } from "../lib/auth.ts";
 // eslint-disable-next-line no-restricted-imports -- um e-mail é único entre todas as cópias
 import { getDb } from "../lib/db.ts";
 import { HttpError } from "../lib/errors.ts";
-import { findDemo, MAIN_WORKSPACE, workspaceDb } from "../lib/workspaces.ts";
+import { findDemo, MAIN_WORKSPACE } from "../lib/workspaces.ts";
 import type { Me, SignInBody, SignInResult, SignUpBody } from "../schemas/account.ts";
 
 export interface WithCookies<T> {
@@ -109,12 +109,4 @@ export async function findCurrentUser(
   // Uma demonstração vencida pode ainda não ter sido apagada, mas já não abre
   const demo = await findDemo(workspaceId);
   return { data: demo && { user: toMe(user, demo.expiresAt), workspaceId }, cookies };
-}
-
-export function listTeam(workspaceId: string) {
-  return workspaceDb(workspaceId).user.findMany({
-    select: { id: true, name: true, email: true, phone: true, role: true, active: true },
-    where: { role: { in: ["guide", "owner"] } },
-    orderBy: { name: "asc" },
-  });
 }

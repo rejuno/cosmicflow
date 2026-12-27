@@ -490,6 +490,105 @@
   font-size: 15px;
 }
 
+/* ---------- equipe ---------- */
+.trilha .members {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+.trilha .screen--office .member {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 14px;
+}
+.trilha .member__who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.trilha .member__who .face {
+  width: 60px;
+  height: 60px;
+}
+.trilha .member h2 {
+  font-size: 25px;
+}
+.trilha .member__who p {
+  font-size: 15px;
+  color: #cbc1da;
+}
+.trilha .member .rows {
+  font-size: 15px;
+}
+.trilha .member .rows > div {
+  gap: 14px;
+}
+.trilha .member .rows dt {
+  white-space: nowrap;
+}
+.trilha .member .rows .member__email {
+  font-size: 13px;
+  font-weight: 500;
+}
+.trilha .member__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.trilha .permissions {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 15px;
+  text-align: left;
+}
+.trilha .permissions :is(th, td) {
+  padding: 11px 12px 11px 0;
+  border-top: 1px solid var(--line);
+}
+.trilha .permissions thead th {
+  border: 0;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .permissions tbody th {
+  font-weight: 500;
+}
+.trilha .permissions td {
+  width: 24%;
+  font-weight: 600;
+}
+.trilha .permissions td[data-rule="never"] {
+  font-weight: 400;
+  color: var(--lilac);
+}
+
+/* ---------- atividades ---------- */
+.trilha .activities li {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+}
+.trilha .activities li + li {
+  border-top: 1px solid var(--line);
+}
+.trilha .activities p {
+  overflow-wrap: anywhere;
+}
+.trilha .activities small {
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .activities__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
 /* ---------- janela ---------- */
 html:has(.office-dialog[open]) {
   overflow: hidden;

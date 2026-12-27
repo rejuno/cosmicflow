@@ -8,3 +8,10 @@ export function useLinkCode(): string | null {
   const inBrowser = useUrlParams() !== null;
   return inBrowser ? (new URLSearchParams(hash.slice(1)).get("codigo") ?? "") : null;
 }
+
+// O link do convite traz também a palavra "convite". Só muda o texto da tela: quem confere é o servidor
+export function useIsInvite(): boolean {
+  const { hash } = useLocation();
+  const inBrowser = useUrlParams() !== null;
+  return inBrowser && new URLSearchParams(hash.slice(1)).has("convite");
+}

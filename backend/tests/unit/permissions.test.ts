@@ -22,6 +22,7 @@ describe("quem pode o quê", () => {
     ["attendance:record", false, true, false, true],
     ["prices:change", false, false, false, true],
     ["team:manage", false, false, false, true],
+    ["audit:read", false, false, false, true],
     ["finance:read", false, false, false, true],
   ])("%s", (action, asCustomer, asGuide, asOtherGuide, asOwner) => {
     expect([

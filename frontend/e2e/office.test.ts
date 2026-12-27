@@ -102,3 +102,34 @@ test("a dona muda uma noite e o preço de um passeio", async ({ page }) => {
   await page.goto("/trilha-celeste/passeios/observacao");
   await expect(page.getByText(/R\$\s*250/).first()).toBeVisible();
 });
+
+test("a dona convida um guia, retira o acesso, e o registro conta tudo", async ({ page }) => {
+  await page.goto("/trilha-celeste/entrar");
+  await page.getByRole("button", { name: "Dona" }).click();
+  const dialog = page.getByRole("dialog");
+  const menu = page.getByRole("navigation", { name: "Sistema da agência" });
+
+  await menu.getByRole("link", { name: "Equipe" }).click();
+  await expect(page.getByRole("heading", { name: "O que cada um pode fazer" })).toBeVisible();
+  await checkScreen(page);
+  await page.getByRole("button", { name: "Convidar guia" }).click();
+  await dialog.getByLabel("Nome e sobrenome").fill("Lia Exemplo");
+  await dialog.getByLabel("E-mail").fill("lia@exemplo.com");
+  await dialog.getByLabel("WhatsApp").fill("62999990050");
+  await checkScreen(page);
+  await dialog.getByRole("button", { name: "Convidar" }).click();
+  await expect(page.getByText("Guia, convite enviado")).toBeVisible();
+
+  // Quem tem noites marcadas não sai antes de outra pessoa assumir
+  await page.getByRole("button", { name: "Retirar acesso de Caio Reis" }).click();
+  await expect(dialog.getByText(/ainda guia \d+ noites/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Voltar" }).click();
+  await page.getByRole("button", { name: "Retirar acesso de Lia Exemplo" }).click();
+  await dialog.getByRole("button", { name: "Retirar acesso" }).click();
+  await expect(page.getByText("Guia, sem acesso")).toBeVisible();
+
+  await menu.getByRole("link", { name: "Atividades" }).click();
+  await expect(page.getByText("Retirou o acesso de Lia Exemplo")).toBeVisible();
+  await expect(page.getByText("Convidou Lia Exemplo para a equipe")).toBeVisible();
+  await checkScreen(page);
+});

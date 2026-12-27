@@ -133,3 +133,23 @@ describe("confirmar o e-mail", () => {
     expect(screen.queryByText("Confirme o seu e-mail")).not.toBeInTheDocument();
   });
 });
+
+describe("aceitar o convite da equipe", () => {
+  it("cria a primeira senha e leva ao Entrar", async () => {
+    answer("auth/reset-password", null);
+    const user = open(`/nova-senha#convite&codigo=${CODE}`);
+    expect(
+      await screen.findByRole("heading", { name: "Boas-vindas à equipe" }),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Senha"), "estrela123");
+    await user.type(screen.getByLabelText("Repita a senha"), "estrela123");
+    await user.click(screen.getByRole("button", { name: "Criar a senha" }));
+    expect(await screen.findByText(/Senha criada/)).toBeInTheDocument();
+  });
+
+  it("um convite vencido não oferece um link de trocar a senha", async () => {
+    open("/nova-senha#convite");
+    expect(await screen.findByText(/peça outro convite à agência/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Pedir outro link" })).not.toBeInTheDocument();
+  });
+});

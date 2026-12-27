@@ -55,6 +55,7 @@ O problema central é simples: **o passeio depende do céu, e o céu muda.** O s
 | Registrar presença e pagamento no local | | Só nas noites dele | ✅ |
 | Mudar o preço de um passeio | | | ✅ |
 | Convidar guias e retirar acessos | | | ✅ |
+| Ver quem mudou o quê | | | ✅ |
 | Ver o financeiro completo | | | ✅ |
 
 ## O que não vamos fazer

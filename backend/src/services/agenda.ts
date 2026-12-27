@@ -90,12 +90,16 @@ export const wrong = (field: string, message: string) =>
   new HttpError(400, "Confira os campos", { [field]: message });
 
 // Abre o que dá e diz o que pulou. Só é erro quando nenhuma noite entrou
-export async function openWeeks(workspaceId: string, body: NightsBody): Promise<NightsResult> {
+export async function openWeeks(
+  workspaceId: string,
+  actorId: string,
+  body: NightsBody,
+): Promise<NightsResult> {
   const { tour, guideId, seats } = body;
   const { nights, problem } = planWeeks({ ...body, now: new Date() });
   if (problem) throw wrong("date", DATE_PROBLEMS[problem]);
 
-  const result = await openNights({ workspaceId, tour, guideId, seats, nights });
+  const result = await openNights({ workspaceId, actorId, tour, guideId, seats, nights });
   if (result.status === "tour_not_found") throw wrong("tour", "Escolha o passeio");
   if (result.status === "guide_not_found") throw wrong("guideId", "Escolha quem vai guiar");
 
