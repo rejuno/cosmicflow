@@ -38,7 +38,7 @@ function AgendaOf({ me }: { me: Person }) {
   const today = todayInBrasilia();
   const month = chooseMonth(params.get("mes"), today);
   const mode = params.get("modo") === "lista" ? "lista" : "mes";
-  const { data: team = [] } = useTeamQuery(me);
+  const team = useTeamQuery(me).data?.data ?? [];
   const { data, error, isError, isFetching, refetch } = useAgendaQuery(me, month);
 
   // Um filtro que não existe mais vale como "todos"

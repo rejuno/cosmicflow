@@ -12,10 +12,11 @@ export async function listOfficeTours(workspaceId: string): Promise<OfficeTour[]
 
 export async function editTour(
   workspaceId: string,
+  actorId: string,
   slug: string,
   body: TourBody,
 ): Promise<OfficeTour> {
-  const found = await changeTour(workspaceId, slug, body);
+  const found = await changeTour(workspaceId, actorId, slug, body);
   const tour = found && (await listOfficeTours(workspaceId)).find((item) => item.slug === slug);
   if (!tour) throw new HttpError(404, "Passeio não encontrado");
   return tour;

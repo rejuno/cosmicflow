@@ -10,6 +10,7 @@ import { editTour, listOfficeTours } from "../services/agendaTours.ts";
 
 const router = Router();
 const copyOf = (res: { locals: object }) => (res.locals as { workspaceId: string }).workspaceId;
+const personOf = (res: { locals: object }) => (res.locals as { user: { id: string } }).user.id;
 
 // A permissão vem antes de conferir o pedido: quem não pode nem descobre se ele estava certo
 router.get("/options", ...requirePermission("nights:open"));
@@ -24,7 +25,7 @@ router.get("/options", async (_req, res) => {
 
 // POST /v1/agenda/nights → abre uma noite, ou uma por semana
 router.post("/nights", validateBody(nightsBody), async (_req, res) => {
-  res.status(201).json(await openWeeks(copyOf(res), res.locals.body));
+  res.status(201).json(await openWeeks(copyOf(res), personOf(res), res.locals.body));
 });
 
 // Um id impossível nem chega ao banco
@@ -36,7 +37,7 @@ function nightId(value: unknown): string {
 
 // PUT /v1/agenda/nights/:id → muda horário, guia e vagas, e avisa os clientes do novo horário
 router.put("/nights/:id", validateBody(nightBody), async (req, res) => {
-  res.json(await editNight(copyOf(res), nightId(req.params.id), res.locals.body));
+  res.json(await editNight(copyOf(res), personOf(res), nightId(req.params.id), res.locals.body));
 });
 
 // GET /v1/agenda/tours → os passeios, com o que a dona pode mudar
@@ -46,7 +47,7 @@ router.get("/tours", async (_req, res) => {
 
 // PUT /v1/agenda/tours/:slug → preço, vagas de costume e resumo
 router.put("/tours/:slug", validateBody(tourBody), async (req, res) => {
-  res.json(await editTour(copyOf(res), req.params.slug ?? "", res.locals.body));
+  res.json(await editTour(copyOf(res), personOf(res), req.params.slug ?? "", res.locals.body));
 });
 
 // Daqui para baixo, só leitura

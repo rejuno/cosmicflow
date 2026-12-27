@@ -36,7 +36,9 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Encher a caixa de e-mail de alguém | 5 pedidos por hora para cada endereço. Há teste | ✅ Existe |
 | Um e-mail de verdade sair da demonstração | O carteiro marca as mensagens das cópias como simuladas, sem enviar. Há teste | ✅ Existe |
 | O endereço de alguém parar no log de um e-mail que falhou | O log mostra só o número da mensagem. Há teste | ✅ Existe |
-| Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança | Planejado |
+| Alguém da equipe negar uma mudança | Registro de quem mudou o quê, gravado junto com a mudança, em uma tabela que recusa mudar e apagar ([decisão 0018](decisoes/0018-registro-de-mudancas.md)). Há teste | ✅ Existe |
+| Um guia que saiu continuar no sistema | Retirar o acesso apaga as sessões na hora. Há teste | ✅ Existe |
+| A dona saber a senha de alguém da equipe | Ela só envia o convite: quem cria a senha é a pessoa, por um link que vale uma vez | ✅ Existe |
 | Perder o banco | Cópia de segurança, com restauração testada | Planejado |
 
 ## Quem pode fazer o quê

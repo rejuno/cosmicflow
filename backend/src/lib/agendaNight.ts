@@ -2,12 +2,14 @@
  * UMA NOITE DA AGENDA NO BANCO: ver quem vai e mudar horário, guia e vagas.
  */
 import { agencyTime } from "../domain/agencyDay.ts";
+import { changesBetween } from "../domain/audit.ts";
 import { HOLDS_SEAT } from "../domain/bookings.ts";
 import { countPeople } from "../domain/agenda.ts";
 import { startOf } from "../domain/newNights.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import type { NightBody } from "../schemas/agenda.ts";
 import { CAN_GUIDE } from "./agenda.ts";
+import { record } from "./audit.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
 export function findAgendaNight(workspaceId: string, id: string) {
@@ -61,10 +63,11 @@ export type NightChange =
 
 function tryToChange(
   workspaceId: string,
+  actorId: string,
   id: string,
   { time, guideId, seats }: NightBody,
 ): Promise<NightChange> {
-  return inTransaction(workspaceId, async ({ db, lockNight }): Promise<NightChange> => {
+  return inTransaction(workspaceId, async ({ db, lockNight, lockPerson }): Promise<NightChange> => {
     // Antes de qualquer leitura (decisão 0013): uma reserva feita agora entra na conta, ou espera
     await lockNight(id);
     const night = await db.night.findFirst({
@@ -72,7 +75,10 @@ function tryToChange(
       select: {
         nightDate: true,
         startsAt: true,
+        seats: true,
         status: true,
+        tour: { select: { name: true } },
+        guide: { select: { name: true } },
         bookings: {
           where: { status: { in: HOLDS_SEAT } },
           select: { id: true, people: true, customerId: true },
@@ -90,11 +96,20 @@ function tryToChange(
     const taken = countPeople(night.bookings);
     if (seats < taken) return { status: "seats_taken", taken };
     const where = { ...CAN_GUIDE, id: guideId };
-    if (!(await db.user.findFirst({ select: { id: true }, where }))) {
-      return { status: "guide_not_found" };
-    }
+    await lockPerson(guideId); // retirar o acesso dela agora espera a nossa vez
+    const guide = await db.user.findFirst({ select: { name: true }, where });
+    if (!guide) return { status: "guide_not_found" };
 
     await db.night.update({ where: { id }, data: { startsAt, guideId, seats } });
+    const changes = changesBetween([
+      { field: "time", from: agencyTime(night.startsAt), to: time },
+      { field: "guide", from: night.guide.name, to: guide.name },
+      { field: "seats", from: night.seats, to: seats },
+    ]);
+    if (changes.length > 0) {
+      const details = { tour: night.tour.name, date, changes };
+      await record(db, actorId, { kind: "night_changed", details });
+    }
     if (sameTime) return { status: "done", notified: 0 };
 
     // Na mesma transação: não existe horário novo sem aviso. O texto é montado na hora do envio,
@@ -116,11 +131,12 @@ function tryToChange(
 
 export async function changeNight(
   workspaceId: string,
+  actorId: string,
   id: string,
   body: NightBody,
 ): Promise<NightChange> {
   try {
-    return await tryToChange(workspaceId, id, body);
+    return await tryToChange(workspaceId, actorId, id, body);
   } catch (err) {
     // A data e o passeio não mudam aqui: o único índice que pode recusar é o do guia
     const busy = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";

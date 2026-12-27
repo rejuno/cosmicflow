@@ -33,7 +33,11 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `POST /v1/auth/two-factor/remove` | Desliga, para trocar de celular |
 | `GET /v1/me` | Diz quem entrou |
 | `GET /v1/me/tours` e `/v1/me/nights` | Os passeios e as noites que a pessoa consegue reservar. Na demonstração, são os da cópia dela. |
-| `GET /v1/team` | A equipe, com contato. Só para a dona. |
+| `GET /v1/team` | A equipe, com contato, e o que cada papel pode. Só para a dona. |
+| `POST /v1/team` | Convida um guia. Ele cria a própria senha por um link. Só para a dona. |
+| `POST /v1/team/:id/invite` | Envia outro link a quem ainda não criou a senha. Só para a dona. |
+| `PUT /v1/team/:id/access` | Retira ou devolve o acesso de um guia. Só para a dona. |
+| `GET /v1/activities` | Quem mudou o quê, com `page` e `pageSize`. Só para a dona. |
 | `GET /v1/agenda?month=2026-12` | Todas as noites do mês, com guia e vagas. Só para a dona. |
 | `GET /v1/agenda/overview` | Os números, a próxima saída e o que pede uma decisão. Só para a dona. |
 | `GET /v1/agenda/options` | O que o formulário de nova noite já traz preenchido. Só para a dona. |

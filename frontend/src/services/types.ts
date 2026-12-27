@@ -156,7 +156,23 @@ export type TeamMember = {
   email: string;
   phone: string | null;
   role: "guide" | "owner";
-  active: boolean;
+  active: boolean; // falso: o acesso foi retirado
+  invited: boolean; // ainda não criou a senha
+  nextNights: number;
+};
+type Rule = "always" | "ownNights" | "never";
+export type Team = {
+  data: TeamMember[];
+  permissions: { action: string; guide: Rule; owner: Rule }[];
+};
+export type GuideInvite = { name: string; email: string; phone: string };
+
+// GET /v1/activities
+export type Activities = {
+  data: { id: string; date: string; person: string; text: string }[];
+  page: number;
+  pageSize: number;
+  total: number;
 };
 
 // GET /v1/agenda/overview

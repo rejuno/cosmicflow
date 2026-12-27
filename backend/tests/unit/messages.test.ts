@@ -96,5 +96,7 @@ describe("a mensagem ainda faz sentido?", () => {
 it("o código do link vai depois do #, que não chega aos registros de acesso", () => {
   const { text } = accountEmail("password_reset", "Ana Teste", SITE, "segredo");
   expect(text).toContain(`${SITE}/trilha-celeste/nova-senha#codigo=segredo\n`);
+  const invite = accountEmail("team_invite", "Lia Teste", SITE, "segredo").text;
+  expect(invite).toContain(`${SITE}/trilha-celeste/nova-senha#convite&codigo=segredo`);
   expect(accountEmail("password_changed", "Ana Teste", SITE).text).not.toContain("codigo");
 });

@@ -79,6 +79,10 @@ export const confirmationLimit = limiter(
   (req) => String(req.res?.locals.user.id),
   TOO_MANY_EMAILS,
 );
+// Cada convite é um e-mail para um endereço que a dona digitou
+export const inviteLimit = limiter(60 * MINUTE, 20, (req) => String(req.res?.locals.user.id), {
+  error: "Muitos convites. Tente de novo em uma hora.",
+});
 export const linkLimit = limiter(15 * MINUTE, 20, visitorIp, TOO_MANY_TRIES);
 
 // Cada demonstração cria umas 35 linhas no banco

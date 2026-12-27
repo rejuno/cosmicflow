@@ -148,9 +148,19 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 ## 13. Acesso da equipe
 - **Dado** que a dona informa nome, e-mail e WhatsApp, **quando** convida um guia, **então** ele entra na equipe e recebe um link por e-mail para criar a própria senha.
 - **Dado** que o e-mail já está cadastrado, **quando** a dona tenta convidar de novo, **então** o sistema recusa.
+- **Dado** que o convite foi enviado, **então** o link vale por 7 dias e uma vez só, e a dona pode enviar outro enquanto a pessoa não criar a senha.
+- **Dado** que o site não envia e-mails, **quando** a dona convida alguém, **então** o sistema recusa: o link não teria como chegar.
+- **Dado** que é uma demonstração, **quando** a dona convida alguém, **então** nada é enviado, e o e-mail digitado vira um inventado.
 - **Dado** que quem pede é um guia, **quando** tenta convidar outra pessoa, **então** o sistema recusa. Só a dona mexe na equipe.
-- **Dado** que o guia ainda tem noites marcadas, **quando** a dona tenta retirar o acesso, **então** o sistema pede para trocar o guia antes.
+- **Dado** que o guia ainda tem noites marcadas, **quando** a dona tenta retirar o acesso, **então** o sistema pede para trocar o guia antes. Isso vale mesmo que uma noite seja aberta para ele no mesmo instante.
+- **Dado** que o acesso foi retirado, **então** a pessoa sai na hora de todos os aparelhos. Se o acesso voltar, ela precisa entrar de novo.
 - **Dado** que o acesso foi retirado, **quando** o antigo guia tenta agir como equipe, **então** o sistema recusa, e o histórico dele continua.
+
+### O registro de mudanças
+- **Dado** que a dona abre ou muda uma noite, muda um passeio, convida alguém ou mexe em um acesso, **então** o registro ganha uma linha com quem fez, quando, e os valores de antes e de depois.
+- **Dado** que gravar o registro falhou, **então** a mudança também não acontece.
+- **Dado** que a pessoa salvou sem mudar nada, **então** nenhuma linha é criada.
+- **Dado** que alguém tenta mudar ou apagar uma linha, **então** o banco recusa. Só some a cópia de demonstração vencida, inteira.
 
 ## 14. Preparo da noite
 - **Dado** que a noite é de astrofotografia, **quando** o guia abre a lista de material, **então** aparecem o tripé reserva e as baterias extras.

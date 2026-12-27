@@ -38,6 +38,7 @@ export function stillMakesSense(message: Situation, now: Date): boolean {
     case "password_changed":
       return true;
     case "email_confirmation":
+    case "team_invite":
       return user.active && !user.emailVerified;
   }
 }
@@ -161,6 +162,14 @@ export function accountEmail(
         `Abra este link para confirmar que este e-mail é seu: ${page}/confirmar-email#codigo=${code}`,
         "Ele vale por 24 horas.",
         "Não criou uma conta na Trilha Celeste? Pode ignorar este e-mail.",
+      );
+    case "team_invite":
+      return write(
+        "Convite para a equipe da Trilha Celeste",
+        "Você foi convidado para guiar passeios na Trilha Celeste.",
+        `Abra este link para criar a sua senha: ${page}/nova-senha#convite&codigo=${code}`,
+        "Ele vale por 7 dias e só pode ser usado uma vez. Ninguém da agência vê a sua senha.",
+        "Não esperava este convite? Pode ignorar este e-mail.",
       );
   }
 }

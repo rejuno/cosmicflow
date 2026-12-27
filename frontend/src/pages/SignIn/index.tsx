@@ -81,6 +81,7 @@ function CodeForm({ startAgain }: { startAgain: (message?: string) => void }) {
 export default function SignIn() {
   const choice = useBookingChoice();
   const { state } = useLocation();
+  const newPassword = (state as { newPassword?: "created" | "changed" } | null)?.newPassword;
   const { mutate, isPending, error } = useSignIn();
   const [needsCode, setNeedsCode] = useState(false);
   const [notice, setNotice] = useState("");
@@ -111,9 +112,11 @@ export default function SignIn() {
         </SiteLink>
         <SiteLink to={withChoice(LINKS.signUp, choice)}>Criar conta</SiteLink>
       </nav>
-      {(state as { newPassword?: boolean } | null)?.newPassword && (
+      {newPassword && (
         <p className="access__done" role="status">
-          Senha trocada. Entre com a nova.
+          {newPassword === "created"
+            ? "Senha criada. Agora é só entrar."
+            : "Senha trocada. Entre com a nova."}
         </p>
       )}
       {choice && <p>Depois de entrar, você volta para a noite que escolheu.</p>}

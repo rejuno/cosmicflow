@@ -20,6 +20,7 @@ const RULES = {
   "attendance:record": { guide: "ownNights", owner: "always" },
   "prices:change": { owner: "always" },
   "team:manage": { owner: "always" },
+  "audit:read": { owner: "always" },
   "finance:read": { owner: "always" },
 } satisfies Record<string, Partial<Record<Role, Rule>>>;
 
@@ -42,3 +43,24 @@ export function can(person: Person, action: Action, night?: { guideId: string })
       return false;
   }
 }
+
+// O que a tela Equipe mostra. Sai das mesmas regras: a tabela não tem como mentir.
+// As ações dos clientes ficam de fora
+const LABELS: Partial<Record<Action, string>> = {
+  "agenda:read": "Ver a agenda inteira",
+  "travelers:read": "Ver quem vai em uma noite",
+  "attendance:record": "Marcar presença e receber no local",
+  "nights:change": "Cancelar ou remarcar uma noite",
+  "nights:open": "Abrir noites",
+  "nights:edit": "Mudar horário, vagas e guia",
+  "prices:change": "Mudar preços",
+  "team:manage": "Convidar guias e retirar acessos",
+  "audit:read": "Ver quem mudou o quê",
+  "finance:read": "Ver o financeiro",
+};
+
+export const listPermissions = () =>
+  Object.entries(LABELS).map(([key, action]) => {
+    const rules: Partial<Record<Role, Rule>> = RULES[key as Action];
+    return { action, guide: rules.guide ?? "never", owner: rules.owner ?? "never" } as const;
+  });

@@ -5,6 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { HOLDS_SEAT } from "../domain/bookings.ts";
 import type { SkipReason } from "../schemas/agenda.ts";
+import { record } from "./audit.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
 // from e to em AAAA-MM-DD, os dois incluídos
@@ -67,6 +68,7 @@ export async function findNightOptions(workspaceId: string) {
 
 export interface NewNights {
   workspaceId: string;
+  actorId: string;
   tour: string;
   guideId: string;
   seats: number;
@@ -83,12 +85,13 @@ export type NewNightsResult =
  * depois deixaria passar dois pedidos juntos. Aqui, a noite em conflito é pulada e as outras entram.
  */
 export function openNights(request: NewNights): Promise<NewNightsResult> {
-  const { workspaceId, tour: slug, guideId, seats, nights } = request;
-  return inTransaction(workspaceId, async ({ db }): Promise<NewNightsResult> => {
-    const tour = await db.tour.findFirst({ select: { id: true }, where: { slug } });
+  const { workspaceId, actorId, tour: slug, guideId, seats, nights } = request;
+  return inTransaction(workspaceId, async ({ db, lockPerson }): Promise<NewNightsResult> => {
+    const tour = await db.tour.findFirst({ select: { id: true, name: true }, where: { slug } });
     if (!tour) return { status: "tour_not_found" };
+    await lockPerson(guideId); // retirar o acesso dela agora espera a nossa vez
     const guide = await db.user.findFirst({
-      select: { id: true },
+      select: { name: true },
       where: { ...CAN_GUIDE, id: guideId },
     });
     if (!guide) return { status: "guide_not_found" };
@@ -117,9 +120,14 @@ export function openNights(request: NewNights): Promise<NewNightsResult> {
       open.filter((night) => night.guideId === guideId).map((n) => n.nightDate.getTime()),
     );
     const dateOf = (row: { nightDate: Date }) => row.nightDate.toISOString().slice(0, 10);
+    const created = rows.filter(({ id }) => entered.has(id)).map(dateOf);
+    if (created.length > 0) {
+      const details = { tour: tour.name, guide: guide.name, dates: created };
+      await record(db, actorId, { kind: "nights_opened", details });
+    }
     return {
       status: "done",
-      created: rows.filter(({ id }) => entered.has(id)).map(dateOf),
+      created,
       skipped: rows
         .filter(({ id }) => !entered.has(id))
         .map((row) => ({

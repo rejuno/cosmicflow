@@ -39,10 +39,12 @@ const demoSignIn = {
 } satisfies BetterAuthPlugin;
 
 // Os links que chegam por e-mail. Cada um vale uma vez e por pouco tempo.
-// O começo do nome do primeiro é o que o resetPassword da biblioteca procura
+// O prefixo reset-password é o que o resetPassword da biblioteca procura
 const LINKS = {
   password_reset: { prefix: "reset-password", minutes: 60 },
   email_confirmation: { prefix: "confirm-email", minutes: 24 * 60 },
+  // Criar a primeira senha é igual a trocar: o mesmo prefixo, com um prazo maior
+  team_invite: { prefix: "reset-password", minutes: 7 * 24 * 60 },
 };
 export type LinkKind = keyof typeof LINKS;
 
@@ -55,7 +57,7 @@ const emailLinks = {
         method: "POST",
         body: z.object({
           userId: z.string(),
-          kind: z.enum(["password_reset", "email_confirmation"]),
+          kind: z.enum(["password_reset", "email_confirmation", "team_invite"]),
         }),
       },
       async (ctx) => {
@@ -97,12 +99,18 @@ function createAuth(db: Db, secret: string) {
       // Quem descobriu a senha antiga perde o acesso, em todos os navegadores
       revokeSessionsOnPasswordReset: true,
       onPasswordReset: async ({ user }) => {
+        const invited = await db.user.count({
+          where: { id: user.id, emailVerified: false, messages: { some: { kind: "team_invite" } } },
+        });
         await db.$transaction([
           // Os outros links que a pessoa pediu deixam de valer
           db.verification.deleteMany({ where: { value: user.id } }),
           // Quem abriu o link provou que o e-mail é seu
           db.user.update({ where: { id: user.id }, data: { emailVerified: true } }),
-          db.message.create({ data: { kind: "password_changed", userId: user.id } }),
+          // Quem aceitou um convite criou a primeira senha: não há troca para avisar
+          ...(invited
+            ? []
+            : [db.message.create({ data: { kind: "password_changed", userId: user.id } })]),
         ]);
       },
     },

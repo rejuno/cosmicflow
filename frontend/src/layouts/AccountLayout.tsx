@@ -3,6 +3,7 @@
  * As páginas daqui só aparecem depois que o servidor diz quem é a pessoa. Isso é conforto:
  * quem protege os dados é o servidor, em cada pedido.
  */
+import { useEffect, useRef } from "react";
 import LoadError, { ErrorCode } from "../components/agency/LoadError";
 import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
 import DemoButtons from "../components/agency/DemoButtons";
@@ -48,7 +49,14 @@ const OFFICE: { name: string; items: MenuItem[] }[] = [
       { to: LINKS.officeTours, label: "Passeios", icon: "star" },
     ],
   },
-  { name: "Sistema", items: [{ to: LINKS.details, label: "Minha conta", icon: "person" }] },
+  { name: "Agência", items: [{ to: LINKS.team, label: "Equipe", icon: "people" }] },
+  {
+    name: "Sistema",
+    items: [
+      { to: LINKS.activities, label: "Atividades", icon: "clock" },
+      { to: LINKS.details, label: "Minha conta", icon: "person" },
+    ],
+  },
 ];
 
 const useCurrentPath = () => useLocation().pathname.replace(/(.)\/$/, "$1");
@@ -57,6 +65,12 @@ function OfficeRail({ me, signOut }: AccountContext) {
   const pathname = useCurrentPath();
   // A página de uma noite faz parte da Agenda
   const current = pathname === LINKS.night("").split("?")[0] ? LINKS.agenda : pathname;
+  // No celular o menu rola para o lado: a tela aberta precisa aparecer nele
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const link = menu.current?.querySelector("[aria-current]");
+    link?.scrollIntoView?.({ block: "nearest", inline: "center" });
+  }, [current]);
   const waiting = useOverviewQuery(me).data?.decisions.length ?? 0;
 
   return (
@@ -68,7 +82,7 @@ function OfficeRail({ me, signOut }: AccountContext) {
         </span>
         <em className="sr-only">, ir ao site</em>
       </SiteLink>
-      <nav className="system__menu" aria-label="Sistema da agência">
+      <nav ref={menu} className="system__menu" aria-label="Sistema da agência">
         {OFFICE.map(({ name, items }) => (
           <div key={name}>
             <p>{name}</p>

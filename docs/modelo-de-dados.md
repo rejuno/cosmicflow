@@ -92,7 +92,7 @@ erDiagram
 | Tabela | Para que serve | Entra na melhoria |
 |---|---|---|
 | `messages` | Caixa de saída dos e-mails. É gravada junto com a reserva e enviada depois ([decisão 0014](decisoes/0014-caixa-de-saida.md)). | 21 |
-| `audit_log` | Quem da equipe fez o quê e quando. Só recebe linhas novas. | 23 |
+| `audit_log` | Quem da equipe fez o quê e quando. Só recebe linhas novas ([decisão 0018](decisoes/0018-registro-de-mudancas.md)). | 23 |
 | `sky_watches` | Pedidos de "avise se o céu melhorar". | 26 |
 | `sky_alerts` | Alertas de céu ruim já enviados, para não repetir. | 26 |
 | `night_reports` | O relatório do guia depois do passeio. | 27 |
@@ -111,7 +111,7 @@ O login usa mais quatro, no formato que o Better Auth pede ([decisão 0010](deci
 | `verifications` | Códigos com prazo, como o de criar outra senha |
 | `two_factors` | O segredo do código do celular e os códigos reserva, criptografados ([decisão 0011](decisoes/0011-codigo-do-celular.md)) |
 
-A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers` e `messages` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
+A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers`, `messages` e `audit_log` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
 
 ## Os estados de uma reserva
 

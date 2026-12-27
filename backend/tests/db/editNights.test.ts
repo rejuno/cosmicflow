@@ -146,10 +146,10 @@ describe("mudar a noite", () => {
   });
 
   it("baixar as vagas enquanto clientes reservam nunca deixa gente a mais", async () => {
-    const { copy, mine, night, body, book, customers } = await visitor();
+    const { copy, mine, idOf, night, body, book, customers } = await visitor();
     await Promise.all([
       ...customers.map((_, i) => book(i, 2)),
-      changeNight(copy, night.id, { ...body, seats: 4 }),
+      changeNight(copy, idOf("Marina Lopes"), night.id, { ...body, seats: 4 }),
       ...customers.map((_, i) => book(i, 1)),
     ]);
     const after = await mine.night.findFirst({

@@ -11,7 +11,10 @@ export const MAIN_WORKSPACE = "00000000-0000-4000-8000-000000000001";
 const DEMO_HOURS = 24;
 
 // Só as tabelas que têm a etiqueta. As outras, e o SQL escrito à mão, ficam de fora de propósito
-export type WorkspaceDb = Pick<Db, "user" | "tour" | "night" | "booking" | "traveler" | "message">;
+export type WorkspaceDb = Pick<
+  Db,
+  "user" | "tour" | "night" | "booking" | "traveler" | "message" | "auditLog"
+>;
 
 const FILTERED = new Set([
   "findFirst",
@@ -54,6 +57,8 @@ export function forWorkspace(db: Db, workspaceId: string): WorkspaceDb {
 export interface WorkspaceTransaction {
   db: WorkspaceDb;
   lockNight: (id: string) => Promise<void>;
+  lockTour: (slug: string) => Promise<void>;
+  lockPerson: (id: string) => Promise<void>;
 }
 
 // Tudo ou nada: se algo falhar no meio, nenhuma linha fica gravada
@@ -69,7 +74,15 @@ export function inTransaction<T>(
       const lockNight = async (id: string) => {
         await db.$queryRaw`SELECT id FROM nights WHERE id = ${id}::uuid AND workspace_id = ${workspaceId}::uuid FOR UPDATE`;
       };
-      return run({ db, lockNight });
+      const lockTour = async (slug: string) => {
+        await db.$queryRaw`SELECT id FROM tours WHERE slug = ${slug} AND workspace_id = ${workspaceId}::uuid FOR UPDATE`;
+      };
+      // Quem já trancou a noite pode trancar a pessoa depois, nunca o contrário: as duas ordens
+      // juntas deixariam um pedido esperando o outro para sempre
+      const lockPerson = async (id: string) => {
+        await db.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid AND workspace_id = ${workspaceId}::uuid FOR UPDATE`;
+      };
+      return run({ db, lockNight, lockTour, lockPerson });
     },
     { maxWait: 10_000, timeout: 10_000 },
   );

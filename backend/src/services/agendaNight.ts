@@ -46,10 +46,11 @@ export async function getNightDetail(workspaceId: string, id: string): Promise<N
 
 export async function editNight(
   workspaceId: string,
+  actorId: string,
   id: string,
   body: NightBody,
 ): Promise<NightChanged> {
-  const result = await changeNight(workspaceId, id, body);
+  const result = await changeNight(workspaceId, actorId, id, body);
   switch (result.status) {
     case "not_found":
       throw notFound();

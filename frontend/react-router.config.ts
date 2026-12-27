@@ -25,6 +25,8 @@ export default {
     "/trilha-celeste/conta/agenda",
     "/trilha-celeste/conta/noite",
     "/trilha-celeste/conta/passeios",
+    "/trilha-celeste/conta/equipe",
+    "/trilha-celeste/conta/atividades",
     "/trilha-celeste/conta/dados",
     "/trilha-celeste/reservar",
     "/trilha-celeste/comprovante",

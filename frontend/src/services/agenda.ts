@@ -1,7 +1,9 @@
 // A AGENDA DA AGÊNCIA. Só a dona recebe: para os outros, o servidor responde 403
 import { getOwn, send } from "./account";
 import type {
+  Activities,
   AgendaNight,
+  GuideInvite,
   NewNights,
   NightChange,
   NightChanged,
@@ -10,6 +12,7 @@ import type {
   NightsResult,
   OfficeTour,
   Overview,
+  Team,
   TeamMember,
   TourChange,
 } from "./types";
@@ -18,7 +21,20 @@ import type {
 export const getAgenda = async (month: string) =>
   (await getOwn<{ data: AgendaNight[] }>(`/v1/agenda?month=${encodeURIComponent(month)}`)).data;
 
-export const getTeam = async () => (await getOwn<{ data: TeamMember[] }>("/v1/team")).data;
+export const getTeam = () => getOwn<Team>("/v1/team");
+
+const readMember = async (response: Response) => (await response.json()) as TeamMember;
+const memberAddress = (id: string) => `/v1/team/${encodeURIComponent(id)}`;
+
+export const inviteGuide = async (data: GuideInvite) => readMember(await send("/v1/team", data));
+
+export const inviteAgain = async (id: string) =>
+  readMember(await send(`${memberAddress(id)}/invite`));
+
+export const changeAccess = async ({ id, active }: { id: string; active: boolean }) =>
+  readMember(await send(`${memberAddress(id)}/access`, { active }, "PUT"));
+
+export const getActivities = (page: number) => getOwn<Activities>(`/v1/activities?page=${page}`);
 
 export const getOverview = () => getOwn<Overview>("/v1/agenda/overview");
 

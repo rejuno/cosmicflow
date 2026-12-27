@@ -34,6 +34,8 @@ export const LINKS = {
     `/trilha-celeste/conta/agenda?mes=${date.slice(0, 7)}&passeio=${tour.slug}&modo=lista`,
   night: (id: string) => `/trilha-celeste/conta/noite?noite=${id}`,
   officeTours: "/trilha-celeste/conta/passeios",
+  team: "/trilha-celeste/conta/equipe",
+  activities: "/trilha-celeste/conta/atividades",
   office: `${DEMO}/#/painel`,
   backstage: `${DEMO}/#/bastidores`,
   forecast: `${DEMO}/#/explorar/local`,

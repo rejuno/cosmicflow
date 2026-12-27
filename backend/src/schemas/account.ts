@@ -7,7 +7,7 @@ const MIN_AGE = 18;
 export const text = (max: number) =>
   z.string({ error: "Preencha este campo" }).trim().max(max, `Use no máximo ${max} letras`);
 
-const email = z
+export const email = z
   .string({ error: "Escreva o e-mail" })
   .trim()
   .toLowerCase()
@@ -29,10 +29,15 @@ const newPassword = z
   .regex(/\p{L}/u, "Use pelo menos uma letra")
   .regex(/\d/, "Use pelo menos um número");
 
+export const fullName = text(120).refine(
+  (name) => /\S\s+\S/.test(name),
+  "Escreva nome e sobrenome",
+);
+
 // O papel não está aqui de propósito: quem se cadastra é sempre cliente
 export const signUpBody = z
   .object({
-    name: text(120).refine((name) => /\S\s+\S/.test(name), "Escreva nome e sobrenome"),
+    name: fullName,
     birthDate,
     phone,
     city: text(120).optional(),
@@ -120,19 +125,6 @@ export const signInResult = z.union([me, z.object({ needsCode: z.literal(true) }
 export const twoFactorSetup = z.object({
   uri: z.string().describe("O que vai dentro do QR Code"),
   backupCodes: z.array(z.string()).describe("Cada um vale uma vez, para quem ficar sem o celular"),
-});
-
-export const team = z.object({
-  data: z.array(
-    z.object({
-      id: z.uuid(),
-      name: z.string(),
-      email: z.string(),
-      phone: z.string().nullable(),
-      role,
-      active: z.boolean(),
-    }),
-  ),
 });
 
 export type SignUpBody = z.infer<typeof signUpBody>;
