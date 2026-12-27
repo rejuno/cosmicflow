@@ -103,6 +103,7 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 ### A demonstração
 - **Dado** que alguém escolhe entrar como cliente, guia ou dona, **quando** clica, **então** entra sem cadastro em uma cópia só dele.
 - **Dado** que dois visitantes estão na demonstração, **quando** um muda algo, **então** o outro não vê a mudança.
+- **Dado** que as reservas de exemplo ocupam parte das vagas, **então** toda noite começa com pelo menos 2 livres: o grupo padrão do site sempre cabe.
 - **Dado** que alguém sabe o id de algo de outra cópia, **quando** tenta ler, mudar ou apagar, **então** o sistema age como se aquilo não existisse.
 - **Dado** que a pessoa troca de papel, **quando** entra de novo, **então** continua na mesma cópia.
 - **Dado** que passaram 24 horas, **quando** alguém usa a cópia antiga, **então** o sistema recusa, e ela é apagada na próxima vez que alguém abrir uma nova.

@@ -29,11 +29,13 @@ const GROUPS = [[4, 2], [3, 2], [2, 2, 1], [1], [4, 3, 2], [], [2, 2], [5], [2],
 const NIGHTS_WITH_BOOKINGS = 16;
 
 // As reservas de exemplo, sempre as mesmas. customer: a posição na lista de clientes.
-// Quem não cabe fica de fora, e uma vaga sempre sobra para o visitante reservar
+// Quem não cabe fica de fora. O visitante escolhe a noite antes de ter a cópia dele: o grupo de 2,
+// que é o padrão do site, precisa caber em qualquer uma
+const SEATS_LEFT = 2;
 export function planBookings(nights: { seats: number }[], customers: number) {
   let turn = 0;
   return nights.slice(0, NIGHTS_WITH_BOOKINGS).flatMap(({ seats }, night) => {
-    let free = seats - 1;
+    let free = seats - SEATS_LEFT;
     return (GROUPS[night % GROUPS.length] ?? []).flatMap((people) => {
       if (people > free) return [];
       free -= people;
