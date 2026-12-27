@@ -6,6 +6,7 @@ import LoadError from "../../components/agency/LoadError";
 import { useState } from "react";
 import type { ReactNode, Ref } from "react";
 import Moon from "../../components/agency/Moon";
+import WatchSky from "../../components/agency/WatchSky";
 import SiteLink from "../../components/agency/SiteLink";
 import { LINKS } from "../../content/links";
 import { withChoice } from "../../lib/bookingChoice";
@@ -103,6 +104,12 @@ function Summary({ night, people, slug }: { night: Night; people: number; slug: 
           {sky.status === "too_early" && " A nota do céu sai 7 dias antes."}
         </p>
       </div>
+      <WatchSky
+        key={night.id}
+        night={night}
+        sky={sky}
+        signIn={withChoice(LINKS.signIn, { tour: slug, date, people })}
+      />
       <p className="booking__total">
         <span>Total no dia</span>
         <b>{formatPrice(tour.priceCents * people)}</b>

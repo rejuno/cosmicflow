@@ -9,6 +9,8 @@ import { cancelNightBody } from "../schemas/reschedule.ts";
 import { cancelWholeNight, listTargets } from "../services/reschedule.ts";
 import { getAgendaMonth, getNightOptions, getOverview, openWeeks } from "../services/agenda.ts";
 import { editNight, getNightDetail } from "../services/agendaNight.ts";
+import { alertEmailBody, limitBody } from "../schemas/skyWatch.ts";
+import { changeAlertEmail, changeLimit, checkNow, getSkyOffice } from "../services/skyWatch.ts";
 import { editTour, listOfficeTours } from "../services/agendaTours.ts";
 
 const router = Router();
@@ -20,6 +22,7 @@ router.get("/options", ...requirePermission("nights:open"));
 router.post("/nights", ...requirePermission("nights:open"));
 router.put("/nights/:id", ...requirePermission("nights:edit"));
 router.use("/tours", ...requirePermission("prices:change"));
+router.use("/sky", ...requirePermission("alerts:manage"));
 // O guia também, só nas noites dele. Qual noite é, o serviço confere
 router.get("/nights/:id/targets", ...requireNightPermission("nights:change"));
 router.post("/nights/:id/cancel", ...requireNightPermission("nights:change"));
@@ -69,6 +72,29 @@ router.get("/tours", async (_req, res) => {
 // PUT /v1/agenda/tours/:slug → preço, vagas de costume e resumo
 router.put("/tours/:slug", validateBody(tourBody), async (req, res) => {
   res.json(await editTour(copyOf(res), personOf(res), req.params.slug ?? "", res.locals.body));
+});
+
+// GET /v1/agenda/sky → a previsão, as noites em risco e quem recebe os alertas
+router.get("/sky", async (_req, res) => {
+  res.json(await getSkyOffice(copyOf(res)));
+});
+
+// POST /v1/agenda/sky/check → confere agora, sem esperar o robô. Repetir não repete avisos
+router.post("/sky/check", async (_req, res) => {
+  res.json(await checkNow(copyOf(res)));
+});
+
+// PUT /v1/agenda/sky/limit → abaixo de qual nota a equipe é avisada
+router.put("/sky/limit", validateBody(limitBody), async (_req, res) => {
+  res.json(await changeLimit(copyOf(res), personOf(res), res.locals.body.limit));
+});
+
+// PUT /v1/agenda/sky/people/:id → liga ou desliga os alertas por e-mail de alguém da equipe
+router.put("/sky/people/:id", validateBody(alertEmailBody), async (req, res) => {
+  const id = z.uuid().safeParse(req.params.id);
+  if (!id.success) throw new HttpError(404, "Pessoa não encontrada na equipe");
+  const { byEmail } = res.locals.body;
+  res.json(await changeAlertEmail(copyOf(res), personOf(res), id.data, byEmail));
 });
 
 // Daqui para baixo, só leitura

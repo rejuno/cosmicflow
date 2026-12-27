@@ -98,7 +98,7 @@ erDiagram
 |---|---|---|
 | `messages` | Caixa de saída dos e-mails. É gravada junto com a reserva e enviada depois ([decisão 0014](decisoes/0014-caixa-de-saida.md)). | 21 |
 | `audit_log` | Quem da equipe fez o quê e quando. Só recebe linhas novas ([decisão 0018](decisoes/0018-registro-de-mudancas.md)). | 23 |
-| `sky_watches` | Pedidos de "avise se o céu melhorar". | 26 |
+| `sky_watches` | Pedidos de "avise se o céu melhorar", com a nota do dia do pedido e a do aviso ([decisão 0021](decisoes/0021-vigia-do-ceu.md)). | 26 |
 | `sky_alerts` | Alertas de céu ruim já enviados, para não repetir. | 26 |
 | `night_reports` | O relatório do guia depois do passeio. | 27 |
 | `night_prep_items` | O material já conferido em cada noite. | 27 |
@@ -116,7 +116,7 @@ O login usa mais quatro, no formato que o Better Auth pede ([decisão 0010](deci
 | `verifications` | Códigos com prazo, como o de criar outra senha |
 | `two_factors` | O segredo do código do celular e os códigos reserva, criptografados ([decisão 0011](decisoes/0011-codigo-do-celular.md)) |
 
-A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers`, `payments`, `reschedule_links`, `messages` e `audit_log` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
+A demonstração usa mais uma ([decisão 0012](decisoes/0012-demonstracao-com-copia-particular.md)): `workspaces`, com uma linha para cada cópia dos dados e o prazo dela. `users`, `tours`, `nights`, `bookings`, `travelers`, `payments`, `reschedule_links`, `messages`, `sky_alerts`, `sky_watches` e `audit_log` têm a coluna `workspace_id`, que diz de qual cópia é a linha. As próximas tabelas da agência também terão.
 
 ## Os estados de uma reserva
 
@@ -151,6 +151,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | O link de remarcação não se repete | `token_hash` único. O código original nunca é guardado. |
 | Cada reserva tem só um link aberto | Índice único em `booking_id`, só onde `closed_at` está vazio |
 | O mesmo alerta não sai duas vezes | Índice único em `night_id` e na nota do céu |
+| Um cliente só tem um pedido de aviso esperando por noite | Índice único em `user_id` e `night_id`, só para os que ainda não foram avisados |
 | Vagas de 1 a 30, reserva de 1 a 8 pessoas, preço maior que zero | Restrições `CHECK` |
 | Não existe reserva sem cliente ou sem noite | Chaves estrangeiras |
 | A data da noite combina com o horário | `CHECK`: a noite vai do meio-dia ao meio-dia seguinte, no fuso de Brasília |

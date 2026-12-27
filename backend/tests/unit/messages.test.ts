@@ -65,7 +65,7 @@ it("espera cada vez mais entre as tentativas, e para na sexta", () => {
 
 describe("a mensagem ainda faz sentido?", () => {
   const user = { active: true, emailVerified: false };
-  const base = { createdAt: NOW, user, booking: null };
+  const base = { createdAt: NOW, user, booking: null, night: null };
   const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 
   it.each([

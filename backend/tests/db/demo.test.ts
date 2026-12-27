@@ -183,6 +183,24 @@ describe("uma cópia não enxerga a outra", () => {
     expect(await mine.rescheduleLink.findMany()).toEqual([]);
   });
 
+  it("alertas e pedidos de aviso do céu só aparecem na cópia deles", async () => {
+    const { copy } = await visitor();
+    const mine = forWorkspace(db, copy);
+    const night = await mine.night.findFirstOrThrow();
+    const person = await mine.user.findFirstOrThrow({ where: { role: "customer" } });
+    await mine.skyAlert.create({ data: { nightId: night.id, score: 2, people: 1 } });
+    await mine.skyWatch.create({
+      data: { nightId: night.id, userId: person.id, scoreBefore: 2 },
+    });
+    const main = forWorkspace(db, MAIN_WORKSPACE);
+    expect([await main.skyAlert.count(), await main.skyWatch.count()]).toEqual([0, 0]);
+    expect([await mine.skyAlert.count(), await mine.skyWatch.count()]).toEqual([1, 1]);
+    // Nem dá para pedir o aviso de uma noite de outra cópia
+    await expect(
+      main.skyWatch.create({ data: { nightId: night.id, userId: person.id, scoreBefore: 2 } }),
+    ).rejects.toThrow();
+  });
+
   it("o banco recusa uma noite que mistura duas cópias, mesmo sem passar pelo filtro", async () => {
     const [a, b] = [await visitor(), await visitor()];
     const night = await db.night.findFirstOrThrow({ where: { workspaceId: a.copy } });

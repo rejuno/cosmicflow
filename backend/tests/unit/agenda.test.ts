@@ -6,7 +6,7 @@ import { planBookings } from "../../src/domain/sampleNights.ts";
 const NOW = new Date("2026-12-26T12:00:00Z");
 const sky = (level: "good" | "fair" | "poor") => ({
   status: "available" as const,
-  score: 5,
+  score: level === "poor" ? 3 : 5,
   level,
 });
 const night = (hours: number, takenSeats: number, level?: "good" | "fair" | "poor") => ({
@@ -26,6 +26,10 @@ describe("o que pede uma decisão da dona", () => {
     ["40% das vagas já basta", night(120, 4, "fair"), null],
   ])("%s", (_name, item, expected) => {
     expect(decisionFor(item, NOW)).toBe(expected);
+  });
+
+  it("com um limite mais alto, uma nota média também pede decisão", () => {
+    expect(decisionFor(night(48, 4, "fair"), NOW, 6)).toBe("closed_sky");
   });
 
   it("céu fechado vem antes, mesmo em uma noite mais longe", () => {

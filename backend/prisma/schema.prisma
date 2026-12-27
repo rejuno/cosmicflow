@@ -96,6 +96,9 @@ enum MessageKind {
   night_cancelled
   date_confirmed
   reschedule_expired
+  /// O vigia do céu: para a equipe, e para o cliente que pediu
+  sky_alert
+  sky_improved
   /// Os da conta. Os links secretos nascem na hora do envio e nunca ficam nesta tabela
   password_reset
   password_changed
@@ -123,6 +126,8 @@ enum AuditKind {
   night_cancelled
   /// Outro link de remarcação, para quem perdeu o prazo
   link_sent
+  alert_limit_changed
+  alert_email_changed
 
   @@map("audit_kind")
 }
@@ -144,9 +149,13 @@ enum MessageStatus {
 /// Uma cópia dos dados da agência. A principal é a de verdade e nunca vence.
 /// As outras são demonstrações: cada visitante tem a sua, e apagar a linha apaga tudo dela
 model Workspace {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// Vazio só na principal
-  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+  expiresAt    DateTime? @map("expires_at") @db.Timestamptz(3)
+  /// A equipe recebe um alerta quando a nota de uma noite com reservas fica abaixo disto
+  alertBelow   Decimal   @default(4) @map("alert_below") @db.Decimal(3, 1)
+  /// A última vez que o vigia conferiu esta cópia
+  skyCheckedAt DateTime? @map("sky_checked_at") @db.Timestamptz(3)
 
   users           User[]
   tours           Tour[]
@@ -157,6 +166,8 @@ model Workspace {
   auditLog        AuditLog[]
   payments        Payment[]
   rescheduleLinks RescheduleLink[]
+  skyAlerts       SkyAlert[]
+  skyWatches      SkyWatch[]
 
   @@index([expiresAt])
   @@map("workspaces")
@@ -205,6 +216,7 @@ model User {
   auditLog  AuditLog[]
   received  Payment[]  @relation("received")
   undone    Payment[]  @relation("undone")
+  watches   SkyWatch[]
 
   // Para as noites apontarem para alguém da mesma cópia
   @@unique([workspaceId, id])
@@ -345,6 +357,8 @@ model Night {
   bookings  Booking[]
   leftBy    RescheduleLink[] @relation("from")
   offeredBy RescheduleLink[] @relation("to")
+  alerts    SkyAlert[]
+  watches   SkyWatch[]
 
   // Só entre as noites abertas: uma cancelada não impede marcar de novo
   @@unique([guideId, nightDate], where: raw("(status = 'open'::night_status)"), map: "nights_one_per_guide")
@@ -460,6 +474,51 @@ model RescheduleLink {
   @@map("reschedule_links")
 }
 
+/// Um alerta de céu ruim para a equipe. A mesma nota, na mesma noite, só alerta uma vez
+model SkyAlert {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nightId     String   @map("night_id") @db.Uuid
+  score       Decimal  @db.Decimal(3, 1)
+  /// Quantas pessoas estavam reservadas naquela hora
+  people      Int
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String   @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  night     Night     @relation(fields: [workspaceId, nightId], references: [workspaceId, id], onDelete: Cascade)
+  messages  Message[]
+
+  @@unique([workspaceId, id])
+  @@unique([nightId, score])
+  @@index([workspaceId, createdAt])
+  @@map("sky_alerts")
+}
+
+/// "Avise se o céu melhorar": o pedido de um cliente para uma noite. Avisa uma vez só
+model SkyWatch {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  nightId     String    @map("night_id") @db.Uuid
+  scoreBefore Decimal   @map("score_before") @db.Decimal(3, 1)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Os dois só existem depois do aviso
+  scoreAfter  Decimal?  @map("score_after") @db.Decimal(3, 1)
+  notifiedAt  DateTime? @map("notified_at") @db.Timestamptz(3)
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String    @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [workspaceId, userId], references: [workspaceId, id], onDelete: Cascade)
+  night     Night     @relation(fields: [workspaceId, nightId], references: [workspaceId, id], onDelete: Cascade)
+  messages  Message[]
+
+  @@unique([workspaceId, id])
+  @@unique([userId, nightId], where: raw("(notified_at IS NULL)"), map: "sky_watches_one_open")
+  @@index([workspaceId, nightId])
+  @@map("sky_watches")
+}
+
 /// A caixa de saída: gravada junto com a reserva, entregue depois pelo carteiro (decisão 0014).
 /// Guarda só para quem e sobre o quê: o nome, o e-mail e o texto não são copiados para cá
 model Message {
@@ -468,6 +527,9 @@ model Message {
   userId        String        @map("user_id") @db.Uuid
   /// Só nas mensagens de reserva
   bookingId     String?       @map("booking_id") @db.Uuid
+  /// Só nas do vigia do céu: uma ou outra
+  alertId       String?       @map("alert_id") @db.Uuid
+  watchId       String?       @unique @map("watch_id") @db.Uuid
   status        MessageStatus @default(pending)
   attempts      Int           @default(0)
   /// Quando tentar de novo. Durante uma tentativa, é até quando ela está reservada
@@ -482,6 +544,10 @@ model Message {
   user      User      @relation(fields: [workspaceId, userId], references: [workspaceId, id], onDelete: Cascade)
   booking   Booking?  @relation(fields: [workspaceId, bookingId], references: [workspaceId, id], onDelete: Cascade)
 
+  alert SkyAlert? @relation(fields: [workspaceId, alertId], references: [workspaceId, id], onDelete: Cascade)
+  watch SkyWatch? @relation(fields: [workspaceId, watchId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([userId, alertId])
   // Uma reserva é confirmada uma vez e cancelada uma vez. O aviso de horário novo substitui o anterior
   @@unique([bookingId, kind])
   // O carteiro só procura entre as que esperam, que são poucas

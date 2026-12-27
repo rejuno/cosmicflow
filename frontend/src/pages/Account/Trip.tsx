@@ -5,6 +5,7 @@
 import LoadError from "../../components/agency/LoadError";
 import { Navigate, useSearchParams } from "react-router";
 import { CheckIcon } from "../../components/agency/icons";
+import WatchSky from "../../components/agency/WatchSky";
 import Photo from "../../components/agency/Photo";
 import Schedule from "../../components/agency/Schedule";
 import SiteLink from "../../components/agency/SiteLink";
@@ -273,6 +274,7 @@ function TripView({ me, booking }: { me: Person; booking: BookingDetail }) {
                 </button>
               )
             )}
+            <WatchSky night={night} sky={sky} />
           </SkyCard>
         )}
         <Tabs label="Partes da viagem" options={parts} selected={part} onSelect={open} />

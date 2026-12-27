@@ -1,7 +1,12 @@
 /*
  * AS MENSAGENS: o texto de cada e-mail e quando tentar de novo. Regra pura.
  */
-import type { BookingStatus, MessageKind, NightCancelReason } from "../generated/prisma/enums.ts";
+import type {
+  BookingStatus,
+  MessageKind,
+  NightCancelReason,
+  NightStatus,
+} from "../generated/prisma/enums.ts";
 import { NIGHT_REASONS } from "./audit.ts";
 import { bookingCode, freeCancelUntil } from "./bookings.ts";
 
@@ -21,12 +26,14 @@ interface Situation {
   createdAt: Date;
   user: { active: boolean; emailVerified: boolean };
   booking: { status: BookingStatus; waitsAnswer: boolean } | null;
+  /** Só nas do vigia do céu */
+  night: { status: NightStatus; startsAt: Date } | null;
 }
 
 // Entre o pedido e o envio, algo pode ter mudado. Avisar que uma reserva cancelada
 // está confirmada seria mentira
 export function stillMakesSense(message: Situation, now: Date): boolean {
-  const { kind, createdAt, user, booking } = message;
+  const { kind, createdAt, user, booking, night } = message;
   switch (kind) {
     case "booking_confirmed":
     case "date_confirmed":
@@ -42,6 +49,10 @@ export function stillMakesSense(message: Situation, now: Date): boolean {
       return booking?.status === "choose_date" && !booking.waitsAnswer;
     case "booking_cancelled":
       return booking?.status === "cancelled";
+    // A noite pode ter sido cancelada, ou já ter começado
+    case "sky_alert":
+    case "sky_improved":
+      return user.active && night?.status === "open" && night.startsAt > now;
     case "password_reset":
       // Depois de uma hora, um link que a pessoa já esqueceu só assusta
       return user.active && now.getTime() - createdAt.getTime() < HOUR;
@@ -63,7 +74,11 @@ export const BOOKING_KINDS = [
   "reschedule_expired",
 ] as const satisfies MessageKind[];
 export type BookingKind = (typeof BOOKING_KINDS)[number];
-export type AccountKind = Exclude<MessageKind, BookingKind>;
+export type SkyKind = "sky_alert" | "sky_improved";
+export type AccountKind = Exclude<MessageKind, BookingKind | SkyKind>;
+
+// As que o cliente lê no site
+export const SITE_KINDS = [...BOOKING_KINDS, "sky_improved"] as const satisfies MessageKind[];
 
 export interface BookingFacts {
   bookingId: string;
@@ -202,6 +217,57 @@ function rescheduleEmail(
         "Ainda quer ir? Fale com a agência: enviamos outro link para você escolher a data.",
       );
   }
+}
+
+export interface SkyFacts {
+  name: string;
+  tour: { slug: string; name: string };
+  date: string;
+  startsAt: Date;
+  score: number;
+  /** Só no alerta */
+  people?: number;
+  /** Só no aviso ao cliente: a nota do dia em que ele pediu */
+  before?: number;
+  /** Só para quem pode abrir a página da noite */
+  nightUrl?: string | undefined;
+}
+const grade = (score: number) => score.toFixed(1).replace(".", ",");
+const SHORT_DAY = inBrasilia({ day: "numeric", month: "long" });
+
+export function skyEmail(
+  kind: SkyKind,
+  facts: SkyFacts,
+  siteUrl: string,
+): { subject: string; text: string } {
+  const { name, tour, date, startsAt, score, people = 0, before = 0, nightUrl } = facts;
+  const night = `${tour.name}, ${when(startsAt)}`;
+  if (kind === "sky_alert") {
+    const group = people === 1 ? "Há 1 pessoa reservada" : `Há ${people} pessoas reservadas`;
+    return {
+      subject: `Céu ruim em ${SHORT_DAY.format(startsAt)}: ${tour.name}`,
+      text: [
+        greet(name),
+        `O céu deve fechar nesta noite: ${night}. A nota do céu está em ${grade(score)}. ${group}.`,
+        nightUrl
+          ? `Mantenha, remarque ou cancele a noite: ${nightUrl}`
+          : "A agência decide se a noite acontece. Se você acha melhor remarcar, fale com ela.",
+        "Você só recebe outro aviso desta noite se a nota mudar.",
+        "Trilha Celeste",
+      ].join("\n\n"),
+    };
+  }
+  const book = `${siteUrl}/trilha-celeste/passeios/${tour.slug}?noite=${date}#reservar`;
+  return {
+    subject: `O céu de ${SHORT_DAY.format(startsAt)} melhorou`,
+    text: [
+      greet(name),
+      `Você pediu um aviso, e a notícia é boa: ${night}. A nota do céu subiu de ${grade(before)} para ${grade(score)}.`,
+      "Já tem reserva nesta noite? Ela continua valendo, e você não precisa fazer nada.",
+      `Ainda não tem? Escolha as suas vagas: ${book}`,
+      "Trilha Celeste",
+    ].join("\n\n"),
+  };
 }
 
 // O código vai depois do "#": essa parte o navegador não manda para servidor nenhum,

@@ -26,7 +26,7 @@ export function useBookingQuery(me: Person | null | undefined, id: string) {
   return useQuery({
     queryKey: [...bookingsKey(me), id],
     queryFn: () => getBooking(id),
-    enabled: Boolean(me && id),
+    enabled: me?.role === "customer" && Boolean(id),
   });
 }
 

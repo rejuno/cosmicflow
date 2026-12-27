@@ -57,6 +57,8 @@ O problema central é simples: **o passeio depende do céu, e o céu muda.** O s
 | Ver todas as reservas e clientes, e reservar por alguém | | | ✅ |
 | Mudar o preço de um passeio | | | ✅ |
 | Convidar guias e retirar acessos | | | ✅ |
+| Pedir um aviso se o céu melhorar | ✅ | | |
+| Mudar o limite do alerta de céu e quem recebe | | | ✅ |
 | Ver quem mudou o quê | | | ✅ |
 | Ver o financeiro completo | | | ✅ |
 

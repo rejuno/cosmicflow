@@ -34,6 +34,7 @@ export default [
     route("trilha-celeste/conta/cliente", "pages/Office/Customer.tsx"),
     route("trilha-celeste/conta/passeios", "pages/Office/Tours.tsx"),
     route("trilha-celeste/conta/equipe", "pages/Office/Team.tsx"),
+    route("trilha-celeste/conta/ceu", "pages/Office/Sky.tsx"),
     route("trilha-celeste/conta/atividades", "pages/Office/Activities.tsx"),
     route("trilha-celeste/conta/dados", "pages/Account/Details.tsx"),
   ]),

@@ -12,6 +12,7 @@ type Rule = "always" | "ownNights";
 const RULES = {
   "bookings:own": { customer: "always" },
   "messages:own": { customer: "always" },
+  "sky:watch": { customer: "always" },
   "agenda:read": { owner: "always" },
   "nights:open": { owner: "always" },
   "nights:edit": { owner: "always" }, // horário, guia e vagas. Cancelar é "nights:change"
@@ -23,6 +24,7 @@ const RULES = {
   "prices:change": { owner: "always" },
   "team:manage": { owner: "always" },
   "audit:read": { owner: "always" },
+  "alerts:manage": { owner: "always" }, // o limite, quem recebe, e verificar na hora
   "finance:read": { owner: "always" },
 } satisfies Record<string, Partial<Record<Role, Rule>>>;
 
@@ -64,6 +66,7 @@ const LABELS: Partial<Record<Action, string>> = {
   "prices:change": "Mudar preços",
   "team:manage": "Convidar guias e retirar acessos",
   "audit:read": "Ver quem mudou o quê",
+  "alerts:manage": "Cuidar dos alertas de céu",
   "finance:read": "Ver o financeiro",
 };
 

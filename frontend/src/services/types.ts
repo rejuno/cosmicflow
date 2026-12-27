@@ -143,7 +143,8 @@ export type Message = {
     | "night_moved"
     | "night_cancelled"
     | "date_confirmed"
-    | "reschedule_expired";
+    | "reschedule_expired"
+    | "sky_improved";
   status: "pending" | "sent" | "simulated" | "failed";
   date: string;
   subject: string;
@@ -200,6 +201,7 @@ export type Overview = {
     weekPeople: number;
   };
   waiting: number; // clientes que não responderam a uma remarcação
+  skyLate: boolean; // o robô que confere o céu não aparece há mais de um dia
   toCheck: number; // noites que passaram sem pagamento nem falta
   next: AgendaNight | null;
   week: AgendaNight[];
@@ -402,3 +404,40 @@ export type CheckIn =
   | { kind: "undo" }
   | { kind: "mark"; attendance: Attendance | null }
   | { kind: "cancel" | "link" };
+
+/* O VIGIA DO CÉU */
+
+export type Watches = {
+  emailed: boolean; // false: o aviso aparece só em Mensagens
+  data: (Pick<Night, "id" | "date" | "startsAt" | "sky"> & {
+    tour: { slug: string; name: string };
+  })[];
+};
+
+export type SkyChecked = {
+  nights: number;
+  alerts: number;
+  improved: number;
+  unavailable: number;
+};
+
+export type SkyOffice = {
+  limit: number;
+  checkedAt: string | null;
+  late: boolean;
+  emailed: boolean;
+  risky: AgendaNight[];
+  places: {
+    name: string;
+    days: { date: string; sky: NightSky; night: { id: string; tour: string } | null }[];
+  }[];
+  people: { id: string; name: string; role: "guide" | "owner"; byEmail: boolean }[];
+  alerts: {
+    id: string;
+    date: string;
+    score: number;
+    people: number;
+    night: { id: string; date: string; tour: string };
+    to: string[];
+  }[];
+};

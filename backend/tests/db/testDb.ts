@@ -16,7 +16,9 @@ export async function clearBookings(workspaceId: string): Promise<void> {
   await db.booking.deleteMany({ where: { workspaceId } });
 }
 
+// O carteiro pode ainda estar olhando os prazos: ele lê os links e depois as noites. Trancar na
+// mesma ordem evita que um fique esperando o outro para sempre
 export async function clearDb(): Promise<void> {
-  await db.$executeRaw`TRUNCATE "nights", "tours", "places", "users" CASCADE`;
+  await db.$executeRaw`TRUNCATE "reschedule_links", "messages", "nights", "tours", "places", "users" CASCADE`;
   await db.workspace.deleteMany({ where: { expiresAt: { not: null } } }); // a principal fica
 }

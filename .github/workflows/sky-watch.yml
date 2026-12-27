@@ -1,0 +1,39 @@
+# O VIGIA DO CÉU: acorda o servidor duas vezes por dia para conferir a previsão (decisão 0021).
+# O horário do GitHub pode atrasar ou falhar, e chamar de novo não repete nenhum aviso.
+# Em repositório público, 60 dias sem atividade desligam a agenda: a tela "Céu e alertas" avisa a dona.
+name: Vigia do céu
+
+on:
+  schedule:
+    # 6h17 e 18h17 em Brasília. Longe da hora cheia, quando a fila do GitHub é maior
+    - cron: "17 9,21 * * *"
+  workflow_dispatch: # o botão "Run workflow"
+
+concurrency:
+  group: sky-watch
+
+# Não lê nem muda nada no repositório
+permissions: {}
+
+jobs:
+  check:
+    name: Conferir o céu
+    # Uma cópia do projeto não deve chamar o nosso servidor
+    if: github.repository == 'rejuno/cosmicflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Chamar o servidor
+        env:
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          if [ -z "$JOB_SECRET" ]; then
+            echo "::error::Falta o segredo JOB_SECRET em Settings, Secrets and variables, Actions"
+            exit 1
+          fi
+          # O segredo entra pela entrada padrão, e não na linha do comando.
+          # O servidor grátis pode estar dormindo: espera até 2 minutos e tenta até 5 vezes
+          printf 'Authorization: Bearer %s' "$JOB_SECRET" | curl --silent --show-error \
+            --fail-with-body --request POST --header @- \
+            --max-time 120 --retry 4 --retry-delay 30 --retry-connrefused \
+            https://cosmicflow.onrender.com/v1/jobs/sky-watch

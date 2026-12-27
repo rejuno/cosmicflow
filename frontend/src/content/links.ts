@@ -41,6 +41,7 @@ export const LINKS = {
   customer: (id: string) => `/trilha-celeste/conta/cliente?cliente=${id}`,
   officeTours: "/trilha-celeste/conta/passeios",
   team: "/trilha-celeste/conta/equipe",
+  sky: "/trilha-celeste/conta/ceu",
   activities: "/trilha-celeste/conta/atividades",
   office: `${DEMO}/#/painel`,
   backstage: `${DEMO}/#/bastidores`,

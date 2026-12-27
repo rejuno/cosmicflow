@@ -14,8 +14,9 @@ export const notFound: RequestHandler = (req, res) => {
 };
 
 // Erros "do cliente" que o próprio Express já marca (ex.: JSON mal formado → 400).
-// Todo o resto é problema nosso: 500
+// Todo o resto é problema nosso: 500. HttpError é escrito por nós, então o status dele vale sempre
 function errorStatus(err: unknown): number {
+  if (err instanceof HttpError) return err.status;
   if (typeof err !== "object" || err === null || !("status" in err)) return 500;
   const { status } = err;
   return typeof status === "number" && status >= 400 && status < 500 ? status : 500;

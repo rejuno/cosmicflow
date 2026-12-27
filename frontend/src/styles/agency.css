@@ -238,6 +238,40 @@ html:has(.trilha) {
 .trilha .link:hover {
   text-decoration: underline;
 }
+.trilha .icon {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* o pedido de aviso, nas noites de céu fechado */
+.trilha .watch {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.trilha .watch [role="status"] {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.trilha .watch [role="status"] .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--good);
+}
+.trilha .watch button.link {
+  min-height: 44px;
+  justify-self: start;
+  cursor: pointer;
+}
 .trilha .dot-good {
   background: var(--good);
 }

@@ -30,6 +30,7 @@ export default {
     "/trilha-celeste/conta/cliente",
     "/trilha-celeste/conta/passeios",
     "/trilha-celeste/conta/equipe",
+    "/trilha-celeste/conta/ceu",
     "/trilha-celeste/conta/atividades",
     "/trilha-celeste/conta/dados",
     "/trilha-celeste/reservar",

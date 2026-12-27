@@ -4,6 +4,7 @@
  */
 import { useState } from "react";
 import { LineIcon } from "../../components/agency/icons";
+import WatchSky from "../../components/agency/WatchSky";
 import Photo from "../../components/agency/Photo";
 import SiteLink from "../../components/agency/SiteLink";
 import { LINKS } from "../../content/links";
@@ -21,6 +22,7 @@ import OtherNights, { type Filter } from "./OtherNights";
 import SkyCard from "./SkyCard";
 import Tabs from "./Tabs";
 import TripCover from "./TripCover";
+import WatchedNights from "./WatchedNights";
 
 function EmptyCover({ first }: { first: boolean }) {
   return (
@@ -158,6 +160,7 @@ export default function CustomerHome({ me }: { me: Person }) {
                 >
                   Ver previsão
                 </SiteLink>
+                <WatchSky night={trip.night} sky={detail.sky} />
               </SkyCard>
             )}
             <div className="home-grid">
@@ -197,6 +200,7 @@ export default function CustomerHome({ me }: { me: Person }) {
                 onDay={pickDay}
               />
             </div>
+            <WatchedNights me={me} mine={mine} />
             {open.length > 0 && (
               <OtherNights
                 nights={open}

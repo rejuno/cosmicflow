@@ -63,6 +63,8 @@ interface Details {
     bookings: number;
   };
   link_sent: { code: string };
+  alert_limit_changed: { from: number; to: number };
+  alert_email_changed: { person: string; on: boolean };
 }
 export type AuditEvent = { [K in AuditKind]: { kind: K; details: Details[K] } }[AuditKind];
 
@@ -77,6 +79,7 @@ const PRICE = new Intl.NumberFormat("pt-BR", {
 });
 
 const money = (value: Value) => PRICE.format(Number(value) / 100);
+const grade = (value: number) => value.toLocaleString("pt-BR");
 const day = (date: string) => `${date.slice(8)}/${date.slice(5, 7)}`;
 
 function describeChange({ field, from, to }: Change): string {
@@ -141,6 +144,10 @@ export function describeEvent({ kind, details }: AuditEvent): string {
     }
     case "link_sent":
       return `Enviou outro link de remarcação para a reserva ${details.code}`;
+    case "alert_limit_changed":
+      return `Mudou o limite do alerta de céu de ${grade(details.from)} para ${grade(details.to)}`;
+    case "alert_email_changed":
+      return `${details.on ? "Ligou" : "Desligou"} os alertas de céu por e-mail de ${details.person}`;
     case "sheet_downloaded": {
       const { sheet, rows } = details;
       const what = sheet === "bookings" ? "reservas" : "clientes";

@@ -1,14 +1,4 @@
 /* ENTRAR E CRIAR CONTA, e as peças de formulário que as próximas telas do sistema vão usar */
-.trilha .icon {
-  width: 21px;
-  height: 21px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 /* ---------- a tela ---------- */
 .trilha.access {

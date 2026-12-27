@@ -47,6 +47,7 @@ const OFFICE: { name: string; items: MenuItem[] }[] = [
       { to: LINKS.account, label: "Visão geral", icon: "overview" },
       { to: LINKS.agenda, label: "Agenda", icon: "date" },
       { to: LINKS.bookings, label: "Reservas", icon: "trips" },
+      { to: LINKS.sky, label: "Céu e alertas", icon: "cloud" },
       { to: LINKS.officeTours, label: "Passeios", icon: "star" },
     ],
   },
