@@ -43,6 +43,8 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | A lista de clientes sair da agência sem ninguém saber | Só a dona baixa planilhas, e cada download entra no registro | ✅ Existe |
 | Um guia que saiu continuar no sistema | Retirar o acesso apaga as sessões na hora. Há teste | ✅ Existe |
 | A dona saber a senha de alguém da equipe | Ela só envia o convite: quem cria a senha é a pessoa, por um link que vale uma vez | ✅ Existe |
+| Os dados de um grupo ficarem no celular do guia | O aparelho guarda só o número da reserva e a marca de chegada. Os telefones somem da tela depois do dia seguinte ao passeio ([decisão 0022](decisoes/0022-o-guia-em-campo.md)). Há testes | ✅ Existe |
+| O motivo de uma troca, que pode ser de saúde, ficar à vista | Só a dona e o guia leem. O registro de mudanças diz que houve um pedido, sem o motivo | ✅ Existe |
 | Alguém de fora acordar o robô do céu | A rota só abre com um segredo, comparado sempre no mesmo tempo, com limite de tentativas ([decisão 0021](decisoes/0021-vigia-do-ceu.md)). Há teste | ✅ Existe |
 | Perder o banco | Cópia de segurança, com restauração testada | Planejado |
 

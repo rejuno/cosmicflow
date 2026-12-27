@@ -83,6 +83,8 @@ describe("Visão geral", () => {
         waiting: 0,
         toCheck: 2,
         skyLate: false,
+        swaps: [],
+        issues: [],
         next: night,
         week: [night],
         decisions: [{ kind: "closed_sky", night }],
@@ -185,12 +187,13 @@ describe("Agenda", () => {
   });
 
   it.each([
-    ["o guia", { ...MARINA, role: "guide" }],
-    ["a dona sem o código do celular", { ...MARINA, twoFactor: false }],
-  ])("%s volta para o início, e nada da agenda é pedido", async (_name, me) => {
+    ["o guia", { ...MARINA, role: "guide" }, /^Bo[am] .+, Marina$/],
+    ["a dona sem o código do celular", { ...MARINA, twoFactor: false }, "Olá, Marina"],
+  ])("%s volta para o início, e nada da agenda é pedido", async (_name, me, title) => {
+    server.use(http.get("*/v1/guide", () => HttpResponse.json({ nights: [], toReport: [] })));
     const asked = answerAgenda(() => [own]);
     open(AGENDA, me);
-    expect(await screen.findByRole("heading", { name: "Olá, Marina" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Agenda" })).not.toBeInTheDocument();
     await waitFor(() => expect(asked).toEqual([]));
   });

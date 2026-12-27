@@ -203,7 +203,7 @@ const REFUSALS: Record<Reason, string> = {
   no_payment: "Esta reserva não tem pagamento para desfazer",
 };
 
-async function answer(desk: Desk, id: string, result: DeskResult): Promise<DeskBookingDetail> {
+export function checkDesk(result: DeskResult): void {
   switch (result.status) {
     case "not_found":
       throw notFound();
@@ -212,8 +212,12 @@ async function answer(desk: Desk, id: string, result: DeskResult): Promise<DeskB
     case "refused":
       throw new HttpError(409, REFUSALS[result.reason]);
     case "done":
-      return getDeskBooking(desk, id);
   }
+}
+
+async function answer(desk: Desk, id: string, result: DeskResult): Promise<DeskBookingDetail> {
+  checkDesk(result);
+  return getDeskBooking(desk, id);
 }
 
 // Dois toques no botão: o segundo recebe "já está paga", e só há um pagamento

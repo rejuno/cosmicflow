@@ -55,6 +55,37 @@ export function planOutcomes(count: number) {
   });
 }
 
+// O que os guias contaram das noites que passaram. A mais nova de cada um fica por fazer
+const SEEN = [
+  { sky: "clear", seen: "Via Láctea inteira, Júpiter no telescópio e três meteoros." },
+  { sky: "some_clouds", seen: "Órion e as Plêiades entre as nuvens. O grupo adorou as histórias." },
+  {
+    sky: "clear",
+    seen: "Saturno bem nítido e o Cruzeiro do Sul no fim da noite.",
+    issue: "Uma das lanternas vermelhas parou de funcionar.",
+  },
+  { sky: "many_clouds", seen: "Só as estrelas mais fortes. Compensamos com chá e mitologia." },
+] as const;
+
+// nights: da mais antiga para a mais nova
+export function planReports<N extends { guideId: string }>(nights: N[]) {
+  return nights.flatMap((night, i) => {
+    const isNewest = !nights.slice(i + 1).some(({ guideId }) => guideId === night.guideId);
+    const report = SEEN[i % SEEN.length];
+    return isNewest || !report ? [] : [{ night, issue: null, ...report }];
+  });
+}
+
+// A demonstração tem passado, para mostrar números, e sempre um grupo hoje: em qualquer dia da
+// semana, quem entra como guia tem uma chegada para fazer
+const DEMO_PAST_DAYS = 14;
+export function planDemoNights(today: string): PlannedNight[] {
+  const nights = planNights(today, DEMO_PAST_DAYS);
+  if (nights.some(({ date, guide }) => date === today && guide === CAIO)) return nights;
+  const startsAt = new Date(`${today}T20:30:00-03:00`);
+  return [...nights, { tour: "observacao", guide: CAIO, date: today, startsAt }];
+}
+
 // As noites dos próximos 30 dias, contando hoje. daysBack: também as que já aconteceram
 export function planNights(today: string, daysBack = 0): PlannedNight[] {
   const first = Date.parse(`${today}T00:00:00Z`) - daysBack * ONE_DAY;

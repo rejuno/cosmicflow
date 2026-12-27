@@ -41,6 +41,11 @@ export const NIGHT_REASONS: Record<NightCancelReason, string> = {
   road: "problema na estrada",
 };
 
+interface NightFacts {
+  tour: string;
+  date: string;
+}
+
 interface Details {
   nights_opened: { tour: string; guide: string; dates: string[] };
   night_changed: { tour: string; date: string; changes: Change[] };
@@ -65,6 +70,13 @@ interface Details {
   link_sent: { code: string };
   alert_limit_changed: { from: number; to: number };
   alert_email_changed: { person: string; on: boolean };
+  // O motivo da troca não entra: ele pode falar da vida do guia, e esta tabela não se apaga
+  swap_requested: NightFacts;
+  swap_withdrawn: NightFacts;
+  swap_refused: NightFacts & { guide: string };
+  day_off_marked: { date: string };
+  day_off_removed: { date: string };
+  report_sent: NightFacts & { again: boolean };
 }
 export type AuditEvent = { [K in AuditKind]: { kind: K; details: Details[K] } }[AuditKind];
 
@@ -98,6 +110,7 @@ function describeChange({ field, from, to }: Change): string {
       return `vagas de ${from} para ${to}`;
   }
 }
+const describeNight = ({ tour, date }: NightFacts) => `na noite de ${day(date)}, ${tour}`;
 const describeChanges = (changes: Change[]) => LIST.format(changes.map(describeChange));
 
 const describeBooking = ({ code, tour, date, people }: BookingFacts) =>
@@ -148,6 +161,18 @@ export function describeEvent({ kind, details }: AuditEvent): string {
       return `Mudou o limite do alerta de céu de ${grade(details.from)} para ${grade(details.to)}`;
     case "alert_email_changed":
       return `${details.on ? "Ligou" : "Desligou"} os alertas de céu por e-mail de ${details.person}`;
+    case "swap_requested":
+      return `Pediu troca de guia ${describeNight(details)}`;
+    case "swap_withdrawn":
+      return `Desistiu da troca de guia ${describeNight(details)}`;
+    case "swap_refused":
+      return `Manteve ${details.guide} ${describeNight(details)}`;
+    case "day_off_marked":
+      return `Marcou folga em ${day(details.date)}`;
+    case "day_off_removed":
+      return `Tirou a folga de ${day(details.date)}`;
+    case "report_sent":
+      return `${details.again ? "Corrigiu" : "Enviou"} o relatório ${describeNight(details).replace("na", "da")}`;
     case "sheet_downloaded": {
       const { sheet, rows } = details;
       const what = sheet === "bookings" ? "reservas" : "clientes";

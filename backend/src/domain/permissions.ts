@@ -18,6 +18,10 @@ const RULES = {
   "nights:edit": { owner: "always" }, // horário, guia e vagas. Cancelar é "nights:change"
   "travelers:read": { guide: "ownNights", owner: "always" },
   "nights:change": { guide: "ownNights", owner: "always" },
+  "guide:own": { guide: "always" }, // as próprias noites e folgas
+  "nights:field": { guide: "ownNights", owner: "ownNights" }, // o material e o relatório: quem guiou
+  "swaps:ask": { guide: "ownNights" },
+  "swaps:answer": { owner: "always" },
   "bookings:manage": { owner: "always" }, // todas as reservas e clientes, e reservar por alguém
   "attendance:record": { guide: "ownNights", owner: "always" },
   "attendance:undo": { owner: "always" }, // desfazer um pagamento ou apagar a presença
@@ -59,6 +63,10 @@ const LABELS: Partial<Record<Action, string>> = {
   "travelers:read": "Ver quem vai em uma noite",
   "attendance:record": "Marcar presença e receber no local",
   "attendance:undo": "Desfazer um pagamento",
+  "nights:field": "Conferir o material e fazer o relatório",
+  "guide:own": "Marcar as próprias folgas",
+  "swaps:ask": "Pedir troca de guia",
+  "swaps:answer": "Responder a um pedido de troca",
   "bookings:manage": "Ver reservas e clientes, e reservar por alguém",
   "nights:change": "Cancelar ou remarcar uma noite",
   "nights:open": "Abrir noites",

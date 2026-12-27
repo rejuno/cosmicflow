@@ -6,7 +6,7 @@ import { createRoutesStub } from "react-router";
 import AccountLayout from "../../layouts/AccountLayout";
 import { addDays, todayInBrasilia } from "../../lib/format";
 import type { NightDetail, OfficeTour } from "../../services/types";
-import { agendaNight, answerOverview } from "../../test/agenda";
+import { agendaNight, answerOverview, NO_WORK } from "../../test/agenda";
 import { renderWithProviders } from "../../test/render";
 import { server } from "../../test/server";
 import Night from "./Night";
@@ -30,6 +30,7 @@ const NIGHT: NightDetail = {
   checkInOpen: false,
   cancelReason: null,
   editable: true,
+  work: NO_WORK,
   bookings: [
     {
       id: "b1",
@@ -208,8 +209,8 @@ describe("Os passeios da agência", () => {
     expect(sent).toEqual({ priceCents: 25000, defaultSeats: 10, summary: TOUR.summary });
   });
 
-  it.each([TOURS_PAGE, `${NIGHT_PAGE}?noite=n1`])("o guia não entra em %s", async (address) => {
-    open(address, { ...MARINA, role: "guide" });
+  it("o guia não muda os passeios", async () => {
+    open(TOURS_PAGE, { ...MARINA, role: "guide" });
     expect(await screen.findByText("Início da conta")).toBeInTheDocument();
   });
 });

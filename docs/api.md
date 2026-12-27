@@ -42,7 +42,19 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/agenda/overview` | Os números, a próxima saída e o que pede uma decisão. Só para a dona. |
 | `GET /v1/agenda/options` | O que o formulário de nova noite já traz preenchido. Só para a dona. |
 | `POST /v1/agenda/nights` | Abre uma noite, ou uma por semana, e diz quais datas pulou. Só para a dona. |
-| `GET /v1/agenda/nights/:id` | Uma noite, com quem reservou e os contatos. Só para a dona. |
+| `GET /v1/agenda/nights/:id` | Uma noite, com quem reservou, os contatos e o trabalho do guia. Para a dona e para o guia da noite. |
+| `PUT /v1/agenda/nights/:id/prep` | Marca ou desmarca um item do material. Só para quem guia a noite. |
+| `PUT /v1/agenda/nights/:id/report` | Envia ou corrige o relatório, depois que o passeio começa. Só para quem guia a noite. |
+| `POST /v1/agenda/nights/:id/swap` | O guia pede a troca, com o motivo. |
+| `DELETE /v1/agenda/nights/:id/swap` | O guia desiste do pedido. |
+| `POST /v1/agenda/nights/:id/swap/refuse` | A dona mantém o guia. Para aceitar, ela muda o guia da noite. |
+| `GET /v1/guide` | As próximas noites do guia e os relatórios que faltam. Só para guias. |
+| `GET /v1/guide/nights-done` | As noites que ele já guiou, com quem veio e o céu que fez. Só para guias. |
+| `GET /v1/guide/days-off` | As folgas marcadas. Só para guias. |
+| `PUT /v1/guide/days-off/:date` | Marca uma folga. Com passeio no dia, responde 409. Só para guias. |
+| `DELETE /v1/guide/days-off/:date` | Tira a folga. Só para guias. |
+| `PUT /v1/guide/bookings/:id/attendance` | Marca `came` ou `missed` em campo. Repetir não muda nada. Para quem guia a noite. |
+| `POST /v1/guide/bookings/:id/payment` | Recebe no local, em campo. Para quem guia a noite. |
 | `GET /v1/agenda/nights/:id/targets` | As noites que podem receber o grupo, com vagas e nota do céu. Para a dona e para o guia da noite. |
 | `POST /v1/agenda/nights/:id/cancel` | Cancela a noite. Com `moveTo`, move o grupo; sem, cada cliente escolhe. Para a dona e para o guia da noite. |
 | `GET /v1/agenda/bookings` | As reservas, com busca, filtros e páginas. Só para a dona. |
@@ -51,9 +63,9 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `GET /v1/agenda/bookings/:id` | Uma reserva, com os pagamentos desfeitos. Só para a dona. |
 | `POST /v1/agenda/bookings/:id/cancel` | Cancela a pedido do cliente, mesmo fora do prazo. Só para a dona. |
 | `POST /v1/agenda/bookings/:id/link` | Envia outro link de remarcação, quando o prazo do anterior acabou. Só para a dona. |
-| `POST /v1/agenda/bookings/:id/payment` | Recebe no local: `pix`, `card` ou `cash`. Para a dona e para o guia da noite. |
+| `POST /v1/agenda/bookings/:id/payment` | Recebe no local: `pix`, `card` ou `cash`. Só para a dona. |
 | `POST /v1/agenda/bookings/:id/payment/undo` | Desfaz o pagamento, sem apagar. Só para a dona. |
-| `PUT /v1/agenda/bookings/:id/attendance` | Marca `came` ou `missed`. Para a dona e para o guia da noite. Apagar a marca, com `null`, é só para a dona. |
+| `PUT /v1/agenda/bookings/:id/attendance` | Marca `came` ou `missed`, ou apaga a marca com `null`. Só para a dona. |
 | `GET /v1/agenda/customers` | Os clientes, com busca e páginas. Só para a dona. |
 | `GET /v1/agenda/customers/sheet` | A planilha (CSV) dos clientes. Só para a dona. |
 | `GET /v1/agenda/customers/:id` | A ficha de um cliente, com todas as reservas. Só para a dona. |

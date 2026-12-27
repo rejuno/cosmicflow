@@ -15,7 +15,7 @@ import { clearOldDemos, createDemo, findDemo, workspaceDb, type Demo } from "../
 import type { DemoBody, Me } from "../schemas/account.ts";
 import { accessRemoved, toMe, type WithCookies } from "./account.ts";
 
-// Um teto para o banco grátis: com umas 70 linhas cada uma, dá uns 35 mil linhas
+// Um teto para o banco grátis: com umas 80 linhas cada uma, dá uns 40 mil linhas
 export const MAX_DEMOS = 500;
 
 // O cookie guarda qual é a cópia do navegador, para trocar de papel sem perder o que foi feito.

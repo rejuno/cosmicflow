@@ -32,6 +32,8 @@ export default {
     "/trilha-celeste/conta/equipe",
     "/trilha-celeste/conta/ceu",
     "/trilha-celeste/conta/atividades",
+    "/trilha-celeste/conta/noites-feitas",
+    "/trilha-celeste/conta/folgas",
     "/trilha-celeste/conta/dados",
     "/trilha-celeste/reservar",
     "/trilha-celeste/comprovante",

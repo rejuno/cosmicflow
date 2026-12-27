@@ -107,8 +107,16 @@ export function openNights(request: NewNights): Promise<NewNightsResult> {
     });
     if (!guide) return { status: "guide_not_found" };
 
+    // A folga tranca a mesma pessoa: ou ela já está aqui, ou espera estas noites entrarem
+    const off = await db.dayOff.findMany({
+      select: { date: true },
+      where: { guideId, date: { in: nights.map(({ date }) => new Date(date)) } },
+    });
+    const daysOff = new Set(off.map(({ date }) => date.toISOString().slice(0, 10)));
+    const working = nights.filter(({ date }) => !daysOff.has(date));
+
     // Os ids nascem aqui para saber, depois, quais entraram
-    const rows = nights.map(({ date, startsAt }) => ({
+    const rows = working.map(({ date, startsAt }) => ({
       id: randomUUID(),
       nightDate: new Date(date),
       startsAt,
@@ -136,15 +144,18 @@ export function openNights(request: NewNights): Promise<NewNightsResult> {
       const details = { tour: tour.name, guide: guide.name, dates: created };
       await record(db, actorId, { kind: "nights_opened", details });
     }
+    const reasons = new Map<string, SkipReason>([...daysOff].map((d) => [d, "guide_day_off"]));
+    for (const row of rows.filter(({ id }) => !entered.has(id))) {
+      const isBusy = busy.has(row.nightDate.getTime());
+      reasons.set(dateOf(row), isBusy ? "guide_busy" : "tour_repeated");
+    }
     return {
       status: "done",
       created,
-      skipped: rows
-        .filter(({ id }) => !entered.has(id))
-        .map((row) => ({
-          date: dateOf(row),
-          reason: busy.has(row.nightDate.getTime()) ? "guide_busy" : "tour_repeated",
-        })),
+      skipped: nights.flatMap(({ date }) => {
+        const reason = reasons.get(date);
+        return reason ? [{ date, reason }] : [];
+      }),
     };
   });
 }

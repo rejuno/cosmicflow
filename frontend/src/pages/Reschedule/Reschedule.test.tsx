@@ -5,7 +5,7 @@ import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
 import AccountLayout from "../../layouts/AccountLayout";
 import type { NightDetail, NightTarget, Offer } from "../../services/types";
-import { agendaNight, answerOverview } from "../../test/agenda";
+import { agendaNight, answerOverview, NO_WORK } from "../../test/agenda";
 import { renderWithProviders } from "../../test/render";
 import { server } from "../../test/server";
 import Night from "../Office/Night";
@@ -115,6 +115,7 @@ describe("a dona cancela a noite", () => {
     checkInOpen: false,
     cancelReason: null,
     editable: true,
+    work: NO_WORK,
     bookings: [
       {
         id: "b1",

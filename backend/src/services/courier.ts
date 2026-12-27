@@ -36,8 +36,14 @@ async function deliverOne(db: Db, id: string, send: SendEmail | null, now: Date)
   if (!message) return; // a demonstração se apagou
   const { booking } = message;
   const waitsAnswer = booking?.links.some(({ outcome }) => outcome === null) ?? false;
-  const night = (message.alert ?? message.watch)?.night ?? null;
-  const situation = { ...message, night, booking: booking && { ...booking, waitsAnswer } };
+  const { alert, watch, swap } = message;
+  const night = message.night ?? (alert ?? watch ?? swap)?.night ?? null;
+  const situation = {
+    ...message,
+    night,
+    swap: swap && { waiting: swap.closedAt === null },
+    booking: booking && { ...booking, waitsAnswer },
+  };
   if (!stillMakesSense(situation, now)) {
     return finishMessage(db, id, "skipped", now);
   }

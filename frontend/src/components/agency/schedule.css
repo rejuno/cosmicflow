@@ -46,6 +46,17 @@
   color: #cfc5de;
   margin-top: 4px;
 }
+.trilha .tour-schedule__now {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font: 700 14px/1.2 var(--sans);
+  letter-spacing: 0;
+  vertical-align: middle;
+  color: var(--pink-ink);
+  background: var(--pink);
+}
 @media (max-width: 639px) {
   .trilha .tour-schedule li {
     grid-template-columns: 56px minmax(0, 1fr);

@@ -20,6 +20,9 @@ import type { NightChange, Person, TourChange } from "../services/types";
 export const runsAgency = (me: Person) =>
   me.role === "owner" && (me.twoFactor || me.demoUntil !== null);
 
+// Quem trabalha na agência. Cada um vê só o que o servidor deixar
+export const worksHere = (me: Person) => me.role === "guide" || runsAgency(me);
+
 // O id de quem entrou faz parte da chave: cada demonstração tem a própria agenda
 export const keyOf = (me: Person) => ["agenda", me.id];
 export const FRESH = 60 * 1000; // uma reserva nova aparece em no máximo 1 minuto
@@ -71,8 +74,10 @@ export function useAgendaNightQuery(me: Person, id: string) {
   return useQuery({
     queryKey: [...keyOf(me), "night", id],
     queryFn: () => getAgendaNight(id),
-    enabled: runsAgency(me) && Boolean(id),
+    enabled: worksHere(me) && Boolean(id),
     staleTime: FRESH,
+    // Em campo o sinal some: a noite aberta uma vez continua à mão até o celular recarregar a página
+    gcTime: 12 * 60 * 60 * 1000,
   });
 }
 

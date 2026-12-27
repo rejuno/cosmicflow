@@ -78,7 +78,7 @@ async function visitor(role: Role = "owner") {
 }
 
 describe("quem vê e quem muda", () => {
-  it("só a dona. O guia recebe 403, até nas noites dele", async () => {
+  it("só a dona muda. O guia só lê, e o cliente nem isso", async () => {
     for (const [method, path] of [
       ["get", `/v1/agenda/nights/${randomUUID()}`],
       ["put", `/v1/agenda/nights/${randomUUID()}`],
@@ -89,7 +89,7 @@ describe("quem vê e quem muda", () => {
     }
     for (const role of ["guide", "customer"] as const) {
       const { cookie, path, body } = await visitor(role);
-      expect((await send("get", path, cookie)).status).toBe(403);
+      expect((await send("get", path, cookie)).status).toBe(role === "guide" ? 200 : 403);
       expect((await send("put", path, cookie).send({ ...body, seats: 5 })).status).toBe(403);
       expect((await send("get", "/v1/agenda/tours", cookie)).status).toBe(403);
       expect((await send("put", "/v1/agenda/tours/observacao", cookie).send({})).status).toBe(403);

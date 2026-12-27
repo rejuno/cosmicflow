@@ -120,7 +120,7 @@ export async function cancelWholeNight(
     case "refused":
       throw cancelRefusal(result);
     case "done":
-      if (result.notified > 0) wakeCourier();
+      wakeCourier();
       return { notified: result.notified, movedTo: moveTo ?? null, emailed: canSendEmail() };
   }
 }

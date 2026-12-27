@@ -51,6 +51,7 @@ import {
   deskBookings,
   deskCustomerDetail,
   deskCustomers,
+  fieldAttendanceBody,
   paymentBody,
 } from "./schemas/desk.ts";
 import {
@@ -78,6 +79,8 @@ import {
   skyOffice,
   watchList,
 } from "./schemas/skyWatch.ts";
+import { prepBody, reportBody, swapBody } from "./schemas/fieldWork.ts";
+import { daysOff, guideHome, nightsDone } from "./schemas/guide.ts";
 import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
@@ -140,6 +143,23 @@ const SHEET = {
 };
 const INTERNAL = {
   500: error("Erro interno no servidor. Informe o número do cabeçalho X-Request-Id"),
+};
+
+// O que quem está em campo muda devolve a noite, como ficou
+const FIELD = {
+  200: ok("A noite, como ficou", nightDetail),
+  ...NO_LOGIN,
+  403: error("A noite é de outro guia, ou a sua conta não pode"),
+  404: error("Não encontramos"),
+  409: error("Não é possível agora. A mensagem diz por quê"),
+  ...TOO_MANY,
+  ...INTERNAL,
+};
+const GUIDE_ONLY = {
+  ...NO_LOGIN,
+  403: error("Só para guias"),
+  ...TOO_MANY,
+  ...INTERNAL,
 };
 
 export const openapi = {
@@ -561,12 +581,14 @@ export const openapi = {
       ],
       get: {
         operationId: "getAgendaNight",
-        summary: "Uma noite, com quem reservou. Só para a dona",
+        summary: "Uma noite, com quem reservou. O guia abre só as dele",
+        description:
+          "Para o guia, os telefones somem dois dias depois do passeio: ele já não precisa deles.",
         ...NEEDS_LOGIN,
         responses: {
           200: ok("A noite", nightDetail),
           ...NO_LOGIN,
-          403: error("Só a dona vê a agenda inteira"),
+          403: error("A noite é de outro guia"),
           404: error("Noite não encontrada"),
           ...TOO_MANY,
           ...INTERNAL,
@@ -584,10 +606,130 @@ export const openapi = {
           ...NO_LOGIN,
           403: error("Só a dona muda a agenda"),
           404: error("Noite não encontrada"),
-          409: error("Já começou, o guia está ocupado ou há mais pessoas do que as vagas pedidas"),
+          409: error(
+            "Já começou, o guia está ocupado ou de folga, ou há mais pessoas do que as vagas pedidas",
+          ),
           ...TOO_MANY,
           ...INTERNAL,
         },
+      },
+    },
+    "/v1/agenda/nights/{id}/prep": {
+      parameters: [ID],
+      put: {
+        operationId: "markPrep",
+        summary: "Marca um item do material. Só quem guia a noite",
+        ...NEEDS_LOGIN,
+        requestBody: body(prepBody),
+        responses: { ...FIELD, 400: error("O item não existe") },
+      },
+    },
+    "/v1/agenda/nights/{id}/report": {
+      parameters: [ID],
+      put: {
+        operationId: "sendReport",
+        summary: "Envia ou corrige o relatório, depois do início. Só quem guiou",
+        ...NEEDS_LOGIN,
+        requestBody: body(reportBody),
+        responses: { ...FIELD, 400: error("Falta dizer o céu ou o que deu para ver") },
+      },
+    },
+    "/v1/agenda/nights/{id}/swap": {
+      parameters: [ID],
+      post: {
+        operationId: "askSwap",
+        summary: "O guia pede para trocar. Até a dona responder, a noite continua dele",
+        ...NEEDS_LOGIN,
+        requestBody: body(swapBody),
+        responses: { ...FIELD, 400: error("Falta o motivo") },
+      },
+      delete: {
+        operationId: "withdrawSwap",
+        summary: "O guia desiste do pedido",
+        ...NEEDS_LOGIN,
+        responses: FIELD,
+      },
+    },
+    "/v1/agenda/nights/{id}/swap/refuse": {
+      parameters: [ID],
+      post: {
+        operationId: "refuseSwap",
+        summary: "Mantém quem pediu. Para aceitar, mude o guia da noite. Só para a dona",
+        ...NEEDS_LOGIN,
+        responses: FIELD,
+      },
+    },
+    "/v1/guide": {
+      get: {
+        operationId: "getGuideHome",
+        summary: "As próximas noites de quem guia, e o que pede atenção",
+        ...NEEDS_LOGIN,
+        responses: { 200: ok("O início do guia", guideHome), ...GUIDE_ONLY },
+      },
+    },
+    "/v1/guide/nights-done": {
+      get: {
+        operationId: "getNightsDone",
+        summary: "As noites que quem entrou já guiou",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("As noites, da mais nova para a mais antiga", nightsDone),
+          ...GUIDE_ONLY,
+        },
+      },
+    },
+    "/v1/guide/days-off": {
+      get: {
+        operationId: "getDaysOff",
+        summary: "As próximas folgas de quem entrou",
+        ...NEEDS_LOGIN,
+        responses: { 200: ok("As datas", daysOff), ...GUIDE_ONLY },
+      },
+    },
+    "/v1/guide/days-off/{date}": {
+      parameters: [
+        { name: "date", in: "path", required: true, schema: { type: "string", format: "date" } },
+      ],
+      put: {
+        operationId: "markDayOff",
+        summary: "Marca folga neste dia. Repetir não muda nada",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("As datas, como ficaram", daysOff),
+          400: error("A data já passou ou está longe demais"),
+          409: error("Há um passeio seu neste dia: peça a troca"),
+          ...GUIDE_ONLY,
+        },
+      },
+      delete: {
+        operationId: "removeDayOff",
+        summary: "Tira a folga",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: ok("As datas, como ficaram", daysOff),
+          400: error("A data não existe"),
+          ...GUIDE_ONLY,
+        },
+      },
+    },
+    "/v1/guide/bookings/{id}/attendance": {
+      parameters: [ID],
+      put: {
+        operationId: "markInField",
+        summary: "O guia marca quem chegou, nas noites dele. Repetir não muda nada",
+        ...NEEDS_LOGIN,
+        requestBody: body(fieldAttendanceBody),
+        responses: { ...FIELD, 400: error("Falta dizer se veio ou faltou") },
+      },
+    },
+    "/v1/guide/bookings/{id}/payment": {
+      parameters: [ID],
+      post: {
+        operationId: "receiveInField",
+        summary: "O guia recebe no local, nas noites dele",
+        ...NEEDS_LOGIN,
+        requestBody: body(paymentBody),
+        responses: { ...FIELD, 400: error("Falta a forma de pagamento") },
       },
     },
     "/v1/agenda/nights/{id}/targets": {

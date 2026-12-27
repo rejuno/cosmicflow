@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { planNights } from "../../src/domain/sampleNights.ts";
+import { planDemoNights, planNights } from "../../src/domain/sampleNights.ts";
 
 const addMissingNights = vi.hoisted(() => vi.fn());
 vi.mock("../../src/lib/sampleNights.ts", () => ({ addMissingNights }));
@@ -53,3 +53,13 @@ describe("renovar uma vez por dia", () => {
     expect(addMissingNights).toHaveBeenCalledTimes(2);
   });
 });
+
+it.each(["2026-12-28", "2026-12-29", "2026-12-30", "2027-01-01", "2027-01-03"])(
+  "na demonstração, o Caio sempre tem um grupo hoje: %s",
+  (today) => {
+    const his = planDemoNights(today).filter(
+      ({ date, guide }) => date === today && guide.startsWith("caio"),
+    );
+    expect(his).toHaveLength(1);
+  },
+);

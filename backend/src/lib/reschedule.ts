@@ -33,6 +33,7 @@ import { VALID_PAYMENT } from "./agenda.ts";
 import { record } from "./audit.ts";
 import type { Db } from "./db.ts";
 import { errorMessage } from "./errors.ts";
+import { closeSwap, tellGuide } from "./fieldWork.ts";
 import { hashCode, linkCode } from "./linkCode.ts";
 import { log } from "./log.ts";
 import { inTransaction, workspaceDb, type WorkspaceDb } from "./workspaces.ts";
@@ -172,6 +173,12 @@ export function cancelNight(request: NightCancel, now?: Date): Promise<NightCanc
     if (refusal) return { status: "refused", reason: refusal, freeSeats: free, people };
 
     await db.night.update({ where: { id }, data: { status: "cancelled", cancelReason: reason } });
+    await closeSwap(db, id, "night_cancelled", at);
+    await tellGuide(db, "night_updated", {
+      nightId: id,
+      guideId: night.guideId,
+      actorId: actor.id,
+    });
     const event = target ? "agency_moves" : "night_cancelled";
     const bookingId = { in: night.bookings.map((booking) => booking.id) };
     // Uma confirmação ou um horário novo que ainda não saíram falariam da noite que caiu

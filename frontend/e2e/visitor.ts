@@ -12,7 +12,9 @@ export const test = base.extend({
     page.on("console", (message) => {
       // Ninguém entrou: o servidor responde 401 a "quem sou eu?", e o Chrome sempre anota
       const signedOut = message.text().includes("401") && message.location().url.endsWith("/v1/me");
-      if (message.type() === "error" && !signedOut) errors.push(message.text());
+      // O teste que corta o sinal: o Chrome anota cada pedido que não saiu
+      const offline = message.text().includes("ERR_INTERNET_DISCONNECTED");
+      if (message.type() === "error" && !signedOut && !offline) errors.push(message.text());
     });
     page.on("pageerror", (error) => errors.push(error.message));
     // Nada de internet: as fontes do Google viram um arquivo vazio

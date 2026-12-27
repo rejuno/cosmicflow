@@ -24,6 +24,10 @@ export type WorkspaceDb = Pick<
   | "rescheduleLink"
   | "skyAlert"
   | "skyWatch"
+  | "nightReport"
+  | "prepItem"
+  | "dayOff"
+  | "swapRequest"
 >;
 
 const FILTERED = new Set([

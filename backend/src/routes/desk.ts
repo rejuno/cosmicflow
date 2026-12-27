@@ -4,7 +4,7 @@ import { z } from "zod";
 import { agencyToday } from "../domain/agencyDay.ts";
 import { HttpError } from "../lib/errors.ts";
 import { deskBookingLimit } from "../middlewares/accountLimits.ts";
-import { requireNightPermission, requirePermission } from "../middlewares/auth.ts";
+import { requirePermission } from "../middlewares/auth.ts";
 import { validateBody, validateQuery } from "../middlewares/validate.ts";
 import type { Me } from "../schemas/account.ts";
 import {
@@ -49,9 +49,9 @@ function sendSheet(res: Response, name: string, csv: string): void {
   res.type("text/csv").attachment(file).send(csv);
 }
 
-// O guia recebe e marca presença nas noites dele. Qual noite é, o serviço confere
-router.post("/bookings/:id/payment", ...requireNightPermission("attendance:record"));
-router.put("/bookings/:id/attendance", ...requireNightPermission("attendance:record"));
+// O guia tem as próprias rotas (/v1/guide): a resposta daqui traz o e-mail do cliente
+router.post("/bookings/:id/payment", ...requirePermission("attendance:record"));
+router.put("/bookings/:id/attendance", ...requirePermission("attendance:record"));
 router.post("/bookings/:id/payment/undo", ...requirePermission("attendance:undo"));
 
 // POST /v1/agenda/bookings/:id/payment → recebeu no local. O valor é o da reserva

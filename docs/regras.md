@@ -198,16 +198,26 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 
 ## 14. Preparo da noite
 - **Dado** que a noite é de astrofotografia, **quando** o guia abre a lista de material, **então** aparecem o tripé reserva e as baterias extras.
+- **Dado** que o passeio já começou, **quando** alguém marca um item, **então** o sistema recusa: a lista fica como estava.
+- **Dado** que a noite é de outro guia, **quando** alguém marca o material ou faz o relatório, **então** o servidor responde 403.
 
 ## 15. Relatório da noite
 - **Dado** que o passeio começa às 20h, **quando** o guia tenta fazer o relatório às 19h, **então** o sistema recusa.
+- **Dado** que o relatório já foi enviado, **quando** o guia envia de novo, **então** a correção fica no lugar do anterior.
+- **Dado** que o guia escreveu algo para a dona, **então** aparece na visão geral dela por 7 dias.
 
 ## 16. Folga e troca
 - **Dado** que o guia tem um passeio no dia, **quando** tenta marcar folga, **então** o sistema recusa e sugere pedir a troca.
 - **Dado** que o guia pediu a troca, **quando** a dona ainda não respondeu, **então** a noite continua com ele.
+- **Dado** que a dona escolhe outro guia, **então** o pedido é aceito, e os dois guias são avisados. Se ela mantém o guia, ele é avisado da resposta.
+- **Dado** que alguém marcou folga, **quando** a dona tenta dar uma noite a essa pessoa na data, **então** o sistema recusa. Isso vale mesmo que os dois aconteçam no mesmo instante.
+- **Dado** que o guia marca uma folga, **então** a data vai de amanhã até 180 dias.
+- **Dado** que há um motivo no pedido de troca, **então** só a dona e o guia leem: o registro de mudanças não o guarda.
 
 ## 17. Recado ao grupo
 - **Dado** que a noite tem 4 reservas ativas e 1 cancelada, **quando** o guia prepara um recado, **então** ele vai para as 4.
+- **Dado** que o guia toca em uma pessoa, **então** o WhatsApp abre com o texto pronto. O sistema não envia nada sozinho.
+- **Dado** que é uma demonstração, **então** o WhatsApp abre sem número: os telefones são inventados.
 
 ## 18. E-mails da reserva
 - **Dado** que o serviço de e-mail está fora do ar, **quando** o cliente reserva, **então** a reserva funciona, e a mensagem sai depois.
@@ -228,6 +238,15 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que alguém pediu 5 links para o mesmo e-mail em uma hora, **então** o sexto pedido espera.
 - **Dado** que a pessoa ainda não confirmou o e-mail, **então** ela pode reservar, e a tela Conta oferece outro link.
 - **Dado** que o site não tem serviço de e-mail, **quando** alguém pede um link, **então** a tela diz isso.
+
+## 20. O guia em campo
+- **Dado** que o celular está sem sinal, **quando** o guia marca a chegada, **então** a marca aparece na hora, fica guardada no aparelho e é enviada quando a internet volta.
+- **Dado** que a página foi fechada com marcas guardadas, **quando** o guia volta com internet, **então** elas são enviadas.
+- **Dado** que a mesma marca chega duas vezes ao servidor, **então** nada muda na segunda.
+- **Dado** que o servidor recusa uma marca guardada, **então** ela sai da fila, e o guia vê o motivo.
+- **Dado** que o celular está sem sinal, **quando** o guia tenta receber, **então** a tela mostra o erro: um pagamento só conta quando o servidor confirma.
+- **Dado** que passou o dia seguinte ao passeio, **então** o guia já não vê os telefones do grupo.
+- **Dado** que a luz vermelha está ligada, **então** a tela inteira usa só vermelho e preto, até o guia desligar.
 
 ## O que ainda não está na demonstração
 

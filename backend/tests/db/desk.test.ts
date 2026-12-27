@@ -15,6 +15,7 @@ type Role = "customer" | "guide" | "owner";
 type Method = "get" | "post" | "put";
 
 const DESK = "/v1/agenda/bookings";
+const FIELD = "/v1/guide/bookings";
 const CUSTOMERS = "/v1/agenda/customers";
 const RITA = { name: "Rita Conceição", email: "rita@exemplo.com", phone: "(62) 99999-0077" };
 
@@ -81,9 +82,16 @@ describe("quem pode", () => {
       expect([path, (await send(method, path, guide.cookie)).status]).toEqual([path, 403]);
       expect([path, (await send(method, path, customer.cookie)).status]).toEqual([path, 403]);
     }
+    // A resposta do balcão traz o e-mail do cliente: o guia usa as rotas dele
     for (const [method, path] of [
       ["post", `${DESK}/${id}/payment`],
       ["put", `${DESK}/${id}/attendance`],
+    ] as const) {
+      expect((await send(method, path, guide.cookie)).status).toBe(403);
+    }
+    for (const [method, path] of [
+      ["post", `${FIELD}/${id}/payment`],
+      ["put", `${FIELD}/${id}/attendance`],
     ] as const) {
       expect((await send(method, path)).status).toBe(401);
       expect((await send(method, path, customer.cookie)).status).toBe(403);
@@ -104,18 +112,20 @@ describe("quem pode", () => {
     const own = await find({ guideId: caio.id });
     const other = await find({ NOT: { guideId: caio.id } });
     const pay = (id: string) =>
-      send("post", `${DESK}/${id}/payment`, cookie).send({ method: "pix" });
+      send("post", `${FIELD}/${id}/payment`, cookie).send({ method: "pix" });
 
     expect((await pay(other.id)).status).toBe(403);
     expect(await mine.payment.count({ where: { bookingId: other.id } })).toBe(0);
-    expect((await pay(own.id)).body).toMatchObject({
+    const paid = await pay(own.id);
+    expect(paid.body.bookings.find((b: { id: string }) => b.id === own.id)).toMatchObject({
       attendance: "came",
       payment: { method: "pix", receivedBy: "Caio Reis" },
     });
+    expect(JSON.stringify(paid.body)).not.toContain("@");
     expect((await send("post", `${DESK}/${own.id}/payment/undo`, cookie)).status).toBe(403);
     // Apagar a presença também é desfazer
-    const erase = send("put", `${DESK}/${own.id}/attendance`, cookie).send({ attendance: null });
-    expect((await erase).status).toBe(403);
+    const erase = send("put", `${FIELD}/${own.id}/attendance`, cookie).send({ attendance: null });
+    expect((await erase).status).toBe(400);
   });
 
   it("uma cópia não vê nem muda a reserva e o cliente de outra", async () => {

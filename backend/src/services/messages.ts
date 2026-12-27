@@ -6,6 +6,9 @@ import {
   BOOKING_KINDS,
   bookingEmail,
   skyEmail,
+  TEAM_KINDS,
+  teamEmail,
+  type TeamKind,
   type BookingKind,
 } from "../domain/messages.ts";
 import { answerBy } from "../domain/reschedule.ts";
@@ -71,6 +74,11 @@ function writeBooking({ kind, name, booking, writtenAt, now, secret }: Writing) 
 const isAboutBooking = (kind: MessageKind): kind is BookingKind =>
   (BOOKING_KINDS as readonly MessageKind[]).includes(kind);
 
+const isAboutTeam = (kind: MessageKind): kind is TeamKind =>
+  (TEAM_KINDS as readonly MessageKind[]).includes(kind);
+
+const nightPage = (id: string) => `${siteUrl()}/trilha-celeste/conta/noite?noite=${id}`;
+
 // O alerta da equipe e o aviso do cliente. null: a mensagem não é do vigia do céu
 function writeSky({ user, alert, watch }: MessageRow) {
   const night = (alert ?? watch)?.night;
@@ -82,10 +90,7 @@ function writeSky({ user, alert, watch }: MessageRow) {
     startsAt: night.startsAt,
   };
   if (alert) {
-    const nightUrl =
-      user.role === "owner"
-        ? `${siteUrl()}/trilha-celeste/conta/noite?noite=${night.id}`
-        : undefined;
+    const nightUrl = nightPage(night.id);
     const { people, score } = alert;
     return skyEmail("sky_alert", { ...facts, people, nightUrl, score: Number(score) }, siteUrl());
   }
@@ -110,6 +115,21 @@ export async function writeEmail(message: MessageRow, now: Date) {
       writtenAt: createdAt,
       now,
       secret: true,
+    });
+  }
+  if (isAboutTeam(kind)) {
+    const { swap } = message;
+    const night = message.night ?? swap?.night;
+    if (!night) throw new Error("mensagem da equipe sem a noite");
+    return teamEmail(kind, {
+      name: user.name,
+      tourName: night.tour.name,
+      startsAt: night.startsAt,
+      nightUrl: nightPage(night.id),
+      now:
+        night.status !== "open" ? "cancelled" : night.guideId === user.id ? "yours" : "not_yours",
+      asker: swap?.guide.name,
+      reason: swap?.reason,
     });
   }
   if (kind === "password_changed") return accountEmail(kind, user.name, siteUrl());

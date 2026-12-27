@@ -9,7 +9,7 @@ import {
   openLink,
 } from "../services/reschedule";
 import type { NightCancel, OfferAnswer, Person } from "../services/types";
-import { keyOf, runsAgency, useOfficeAction } from "./agenda";
+import { keyOf, useOfficeAction, worksHere } from "./agenda";
 import { bookingsKey } from "./bookings";
 import { messagesKey } from "./messages";
 
@@ -19,7 +19,7 @@ export const useNightTargetsQuery = (me: Person, id: string) =>
   useQuery({
     queryKey: [...keyOf(me), "targets", id],
     queryFn: () => getNightTargets(id),
-    enabled: runsAgency(me),
+    enabled: worksHere(me),
     staleTime: 0, // as vagas mudam: cada vez que a janela abre, pergunta de novo
   });
 

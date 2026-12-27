@@ -1,6 +1,6 @@
 // A AGENDA DE MENTIRA dos testes: a visão geral vazia e uma noite que cada teste ajusta
 import { http, HttpResponse } from "msw";
-import type { AgendaNight, Overview } from "../services/types";
+import type { AgendaNight, NightWork, Overview } from "../services/types";
 
 export const EMPTY_OVERVIEW: Overview = {
   numbers: {
@@ -14,6 +14,8 @@ export const EMPTY_OVERVIEW: Overview = {
   waiting: 0,
   toCheck: 0,
   skyLate: false,
+  swaps: [],
+  issues: [],
   next: null,
   week: [],
   decisions: [],
@@ -38,3 +40,6 @@ export const agendaNight = (
   sky: { status: "available", score: 8.2, level: "good" },
   ...changes,
 });
+
+// O trabalho do guia em uma noite que ainda não teve nada
+export const NO_WORK: NightWork = { prep: [], reportOpen: false, report: null, swap: null };
