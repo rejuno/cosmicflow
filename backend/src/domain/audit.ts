@@ -2,7 +2,7 @@
  * O REGISTRO: o que a equipe fez, em palavras. Regra pura.
  * Os nomes e os valores são os do dia da mudança: se o passeio mudar de nome, a linha antiga não muda.
  */
-import type { AuditKind } from "../generated/prisma/enums.ts";
+import type { Attendance, AuditKind, PaymentMethod } from "../generated/prisma/enums.ts";
 
 type Value = string | number;
 export interface Change {
@@ -11,6 +11,24 @@ export interface Change {
   to: Value;
 }
 
+interface BookingFacts {
+  code: string;
+  tour: string;
+  date: string;
+  people: number;
+}
+interface PaymentFacts {
+  code: string;
+  amountCents: number;
+  method: PaymentMethod;
+}
+
+export const METHODS: Record<PaymentMethod, string> = {
+  pix: "Pix",
+  card: "cartão",
+  cash: "dinheiro",
+};
+
 interface Details {
   nights_opened: { tour: string; guide: string; dates: string[] };
   night_changed: { tour: string; date: string; changes: Change[] };
@@ -18,6 +36,13 @@ interface Details {
   guide_invited: { person: string };
   access_removed: { person: string };
   access_restored: { person: string };
+  // Do cliente fica só o código da reserva: esta tabela não se apaga, e o nome dele precisa poder sumir
+  booking_made: BookingFacts;
+  booking_cancelled: BookingFacts;
+  payment_received: PaymentFacts;
+  payment_undone: PaymentFacts;
+  attendance_marked: { code: string; attendance: Attendance | null };
+  sheet_downloaded: { sheet: "bookings" | "customers"; rows: number };
 }
 export type AuditEvent = { [K in AuditKind]: { kind: K; details: Details[K] } }[AuditKind];
 
@@ -52,6 +77,9 @@ function describeChange({ field, from, to }: Change): string {
 }
 const describeChanges = (changes: Change[]) => LIST.format(changes.map(describeChange));
 
+const describeBooking = ({ code, tour, date, people }: BookingFacts) =>
+  `${code}, de ${tour}, em ${day(date)}, para ${people === 1 ? "1 pessoa" : `${people} pessoas`}`;
+
 export function describeEvent({ kind, details }: AuditEvent): string {
   switch (kind) {
     case "nights_opened": {
@@ -69,5 +97,23 @@ export function describeEvent({ kind, details }: AuditEvent): string {
       return `Retirou o acesso de ${details.person}`;
     case "access_restored":
       return `Devolveu o acesso de ${details.person}`;
+    case "booking_made":
+      return `Fez a reserva ${describeBooking(details)}`;
+    case "booking_cancelled":
+      return `Cancelou a reserva ${describeBooking(details)}`;
+    case "payment_received":
+      return `Recebeu ${money(details.amountCents)} da reserva ${details.code}, em ${METHODS[details.method]}`;
+    case "payment_undone":
+      return `Desfez o pagamento de ${money(details.amountCents)} da reserva ${details.code}, em ${METHODS[details.method]}`;
+    case "attendance_marked": {
+      const { code, attendance } = details;
+      if (attendance === null) return `Apagou a presença da reserva ${code}`;
+      return `Marcou ${attendance === "came" ? "a chegada" : "a falta"} da reserva ${code}`;
+    }
+    case "sheet_downloaded": {
+      const { sheet, rows } = details;
+      const what = sheet === "bookings" ? "reservas" : "clientes";
+      return `Baixou a planilha de ${what}, com ${rows === 1 ? "1 linha" : `${rows} linhas`}`;
+    }
   }
 }

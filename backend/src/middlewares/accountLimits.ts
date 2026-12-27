@@ -83,6 +83,10 @@ export const confirmationLimit = limiter(
 export const inviteLimit = limiter(60 * MINUTE, 20, (req) => String(req.res?.locals.user.id), {
   error: "Muitos convites. Tente de novo em uma hora.",
 });
+// Cada reserva feita pela equipe é um e-mail para o cliente
+export const deskBookingLimit = limiter(60 * MINUTE, 60, (req) => String(req.res?.locals.user.id), {
+  error: "Muitas reservas seguidas. Tente de novo em uma hora.",
+});
 export const linkLimit = limiter(15 * MINUTE, 20, visitorIp, TOO_MANY_TRIES);
 
 // Cada demonstração cria umas 35 linhas no banco

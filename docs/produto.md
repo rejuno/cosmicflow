@@ -53,6 +53,8 @@ O problema central é simples: **o passeio depende do céu, e o céu muda.** O s
 | Abrir noites e mudar horário, vagas e guia | | | ✅ |
 | Cancelar ou remarcar uma noite | | Só as noites dele | ✅ |
 | Registrar presença e pagamento no local | | Só nas noites dele | ✅ |
+| Desfazer um pagamento | | | ✅ |
+| Ver todas as reservas e clientes, e reservar por alguém | | | ✅ |
 | Mudar o preço de um passeio | | | ✅ |
 | Convidar guias e retirar acessos | | | ✅ |
 | Ver quem mudou o quê | | | ✅ |

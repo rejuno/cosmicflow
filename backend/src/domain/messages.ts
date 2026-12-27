@@ -2,7 +2,7 @@
  * AS MENSAGENS: o texto de cada e-mail e quando tentar de novo. Regra pura.
  */
 import type { BookingStatus, MessageKind } from "../generated/prisma/enums.ts";
-import { freeCancelUntil } from "./bookings.ts";
+import { bookingCode, freeCancelUntil } from "./bookings.ts";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -74,7 +74,7 @@ export function bookingEmail(
   now: Date,
 ): { subject: string; text: string } {
   const { bookingId, tourName, startsAt, people } = facts;
-  const code = bookingId.slice(0, 8).toUpperCase(); // o mesmo código que aparece no site
+  const code = bookingCode(bookingId);
   const hello = greet(facts.customerName);
   const trip = `${siteUrl}/trilha-celeste/conta/viagem?reserva=${bookingId}`;
 

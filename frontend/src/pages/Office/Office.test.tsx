@@ -80,6 +80,7 @@ describe("Visão geral", () => {
           weekNights: 1,
           weekPeople: 4,
         },
+        toCheck: 2,
         next: night,
         week: [night],
         decisions: [{ kind: "closed_sky", night }],
@@ -95,7 +96,7 @@ describe("Visão geral", () => {
     expect(task).toHaveAttribute("href", `${HOME}/noite?noite=n1`);
     // O menu avisa em qualquer tela
     const menu = screen.getByRole("navigation", { name: "Sistema da agência" });
-    expect(within(menu).getByRole("link", { name: /Visão geral 1 esperando/ })).toHaveAttribute(
+    expect(within(menu).getByRole("link", { name: /Visão geral 2 esperando/ })).toHaveAttribute(
       "aria-current",
       "page",
     );

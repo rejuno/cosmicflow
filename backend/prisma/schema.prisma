@@ -42,8 +42,26 @@ enum BookingStatus {
 enum CancelReason {
   customer
   sky
+  /// A equipe cancelou a pedido do cliente
+  agency
 
   @@map("cancel_reason")
+}
+
+/// Marcada no dia do passeio. Vazia: ninguém marcou ainda
+enum Attendance {
+  came
+  missed
+
+  @@map("attendance")
+}
+
+enum PaymentMethod {
+  pix
+  card
+  cash
+
+  @@map("payment_method")
 }
 
 /// O que cada mensagem conta. O texto é montado na hora do envio (src/domain/messages.ts)
@@ -70,6 +88,12 @@ enum AuditKind {
   guide_invited
   access_removed
   access_restored
+  booking_made
+  booking_cancelled
+  payment_received
+  payment_undone
+  attendance_marked
+  sheet_downloaded
 
   @@map("audit_kind")
 }
@@ -102,6 +126,7 @@ model Workspace {
   travelers Traveler[]
   messages  Message[]
   auditLog  AuditLog[]
+  payments  Payment[]
 
   @@index([expiresAt])
   @@map("workspaces")
@@ -117,6 +142,9 @@ model User {
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  /// Nome, e-mail e telefone sem acento nem maiúscula, para a busca. Quem preenche é o banco
+  searchText String? @default(dbgenerated()) @map("search_text")
 
   /// De qual cópia dos dados é esta linha. O padrão é a principal
   workspaceId String @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
@@ -145,6 +173,8 @@ model User {
   bookings  Booking[]
   messages  Message[]
   auditLog  AuditLog[]
+  received  Payment[]  @relation("received")
+  undone    Payment[]  @relation("undone")
 
   // Para as noites apontarem para alguém da mesma cópia
   @@unique([workspaceId, id])
@@ -307,6 +337,7 @@ model Booking {
   cancelReason   CancelReason? @map("cancel_reason")
   /// Um recado do cliente para o guia
   guideNote      String?       @map("guide_note")
+  attendance     Attendance?
   /// De qual cópia dos dados é esta linha. O padrão é a principal
   workspaceId    String        @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
 
@@ -316,6 +347,7 @@ model Booking {
 
   travelers Traveler[]
   messages  Message[]
+  payments  Payment[]
 
   @@unique([workspaceId, id])
   @@unique([customerId, idempotencyKey])
@@ -323,6 +355,30 @@ model Booking {
   @@unique([customerId, nightId], where: raw("(status = ANY (ARRAY['confirmed'::booking_status, 'awaiting_customer'::booking_status]))"), map: "bookings_one_per_customer")
   @@index([workspaceId, nightId])
   @@map("bookings")
+}
+
+/// O que foi pago no local. Desfazer não apaga: a linha fica, com quem desfez e quando.
+/// Um gatilho, no SQL da migração, recusa qualquer outra mudança
+model Payment {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId   String        @map("booking_id") @db.Uuid
+  amountCents Int           @map("amount_cents")
+  method      PaymentMethod
+  receivedBy  String        @map("received_by") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  undoneAt    DateTime?     @map("undone_at") @db.Timestamptz(3)
+  undoneBy    String?       @map("undone_by") @db.Uuid
+  /// De qual cópia dos dados é esta linha. O padrão é a principal
+  workspaceId String        @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  booking   Booking   @relation(fields: [workspaceId, bookingId], references: [workspaceId, id], onDelete: NoAction)
+  receiver  User      @relation("received", fields: [workspaceId, receivedBy], references: [workspaceId, id], onDelete: NoAction)
+  undoer    User?     @relation("undone", fields: [workspaceId, undoneBy], references: [workspaceId, id], onDelete: NoAction)
+
+  @@unique([bookingId], where: raw("(undone_at IS NULL)"), map: "payments_one_valid")
+  @@index([workspaceId, bookingId])
+  @@map("payments")
 }
 
 /// Quem vai na viagem: um nome para cada vaga da reserva

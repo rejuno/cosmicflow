@@ -121,6 +121,16 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que o passeio é amanhã, **quando** a equipe tenta registrar o pagamento, **então** o sistema recusa.
 - **Dado** que a reserva já está paga, **quando** alguém registra de novo, **então** o sistema recusa.
 - **Dado** que há um pagamento errado, **quando** um guia tenta desfazer, **então** o sistema recusa. Só a dona desfaz.
+- **Dado** que é o dia do passeio ou depois, **quando** a equipe recebe, **então** o valor é o combinado na reserva, e a chegada fica marcada. O pedido não escolhe o valor.
+- **Dado** que duas pessoas tocam em Receber juntas, **então** só um pagamento é gravado.
+- **Dado** que um guia tenta receber ou marcar presença na noite de outro, **então** o servidor responde 403.
+- **Dado** que a dona desfaz um pagamento, **então** ele não é apagado: fica guardado com quem desfez e quando, e dá para receber de novo.
+- **Dado** que alguém tenta apagar ou corrigir um pagamento direto no banco, **então** o banco recusa.
+- **Dado** que a pessoa faltou, **quando** a equipe tenta receber, **então** o sistema recusa. É preciso marcar a chegada antes.
+- **Dado** que a reserva está paga, **quando** alguém tenta marcar falta, **então** o sistema recusa.
+- **Dado** que quem tenta apagar a marca de presença é um guia, **então** o sistema recusa. Só a dona apaga.
+- **Dado** que a noite passou sem pagamento nem falta, **então** a reserva aparece como "A conferir".
+- **Dado** que a chegada já foi marcada, **então** a reserva não pode mais ser cancelada.
 
 ## 11. Agenda
 - **Dado** que quem pede a agenda inteira é um cliente ou um guia, **quando** o pedido chega, **então** o servidor responde 403, mesmo sem usar a tela.
@@ -144,6 +154,13 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 
 ## 12. Reserva feita pela equipe
 - **Dado** que restam 2 vagas, **quando** a equipe tenta reservar para 3 pessoas, **então** o sistema recusa, como no site.
+- **Dado** que a dona e um cliente pedem a última vaga ao mesmo tempo, **então** só um consegue.
+- **Dado** que o cliente é novo, **quando** a dona reserva, **então** a ficha e a reserva nascem juntas. Se a reserva é recusada, a ficha também não fica.
+- **Dado** que o e-mail já tem cadastro, **então** o sistema recusa e pede para escolher a pessoa na busca.
+- **Dado** que o prazo de 48 horas já passou, **quando** a dona cancela a pedido do cliente, **então** o sistema aceita até o passeio começar, avisa o cliente e devolve as vagas.
+- **Dado** que a dona busca por "conceicao" ou por um telefone só com números, **então** encontra "Conceição" e "(61) 99999-0001".
+- **Dado** que um cliente se cadastrou com um nome que começa com `=`, `+`, `-` ou `@`, **quando** a dona baixa a planilha, **então** o nome sai como texto, e nunca como fórmula.
+- **Dado** que a dona baixou uma planilha, **então** isso entra no registro, com o número de linhas.
 
 ## 13. Acesso da equipe
 - **Dado** que a dona informa nome, e-mail e WhatsApp, **quando** convida um guia, **então** ele entra na equipe e recebe um link por e-mail para criar a própria senha.

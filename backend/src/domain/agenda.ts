@@ -2,6 +2,7 @@
  * A AGENDA DA AGÊNCIA: os números da visão geral e o que pede uma decisão da dona.
  * Regra pura: recebe as noites já lidas e a hora.
  */
+import type { Attendance } from "../generated/prisma/enums.ts";
 import type { NightSky } from "../schemas/catalog.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -14,9 +15,22 @@ export type DecisionKind = (typeof DECISIONS)[number];
 
 type Night = { startsAt: string; seats: number; takenSeats: number; sky: NightSky | null };
 
-// Quem ocupa vaga paga no dia. O preço é o combinado na reserva, não o da tabela
-export const toReceive = (bookings: { people: number; unitPriceCents: number }[]) =>
-  bookings.reduce((sum, { people, unitPriceCents }) => sum + people * unitPriceCents, 0);
+interface Bill {
+  people: number;
+  unitPriceCents: number;
+  attendance?: Attendance | null;
+  payments?: { amountCents: number }[]; // só os que valem
+}
+
+// Quem ocupa vaga paga no dia. O preço é o combinado na reserva, não o da tabela.
+// Quem já pagou ou faltou não deve mais nada
+export const toReceive = (bookings: Bill[]) =>
+  bookings
+    .filter(({ attendance, payments }) => attendance !== "missed" && !payments?.length)
+    .reduce((sum, { people, unitPriceCents }) => sum + people * unitPriceCents, 0);
+
+export const received = (bookings: Bill[]) =>
+  bookings.flatMap(({ payments }) => payments ?? []).reduce((n, p) => n + p.amountCents, 0);
 
 export const countPeople = (bookings: { people: number }[]) =>
   bookings.reduce((sum, { people }) => sum + people, 0);

@@ -4,6 +4,7 @@
  */
 import express from "express";
 import helmet from "helmet";
+import deskRouter from "./routes/desk.ts";
 import healthRouter from "./routes/health.ts";
 import apodRouter from "./routes/apod.ts";
 import moonRouter from "./routes/moon.ts";
@@ -67,6 +68,7 @@ app.use("/v1/nights", nightsRouter);
 app.use("/v1/openapi.json", openapiRouter);
 app.use("/v1", accountRouter);
 app.use("/v1", teamRouter);
+app.use("/v1/agenda", deskRouter);
 app.use("/v1/agenda", agendaRouter);
 app.use("/v1/bookings", bookingsRouter);
 app.use("/v1/messages", messagesRouter);

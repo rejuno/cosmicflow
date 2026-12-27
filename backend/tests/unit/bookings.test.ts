@@ -6,9 +6,15 @@ const MINUTE = 60 * 1000;
 const before = (hours: number, minutes = 0) =>
   new Date(startsAt.getTime() - (hours * 60 + minutes) * MINUTE);
 const ask = (now: Date, sky: "good" | "fair" | "poor" | null = "good", status = "confirmed") =>
-  cancelAnswer({ now, startsAt, status: status as "confirmed", sky });
+  cancelAnswer({ now, startsAt, status: status as "confirmed", sky, checkedIn: false });
 
 describe("cancelar a reserva", () => {
+  it("depois da chegada marcada, não dá mais, nem com o céu fechado", () => {
+    const now = before(5);
+    const request = { now, startsAt, status: "confirmed", sky: "poor", checkedIn: true } as const;
+    expect(cancelAnswer(request)).toBe("checked_in");
+  });
+
   it.each([
     ["48h01 antes", before(48, 1), "in_time"],
     ["48h em ponto", before(48), "in_time"],

@@ -8,7 +8,7 @@ import { countPeople } from "../domain/agenda.ts";
 import { startOf } from "../domain/newNights.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import type { NightBody } from "../schemas/agenda.ts";
-import { CAN_GUIDE } from "./agenda.ts";
+import { CAN_GUIDE, VALID_PAYMENT } from "./agenda.ts";
 import { record } from "./audit.ts";
 import { inTransaction, workspaceDb } from "./workspaces.ts";
 
@@ -36,9 +36,12 @@ export function findAgendaNight(workspaceId: string, id: string) {
           people: true,
           unitPriceCents: true,
           guideNote: true,
+          attendance: true,
+          payments: VALID_PAYMENT,
           travelers: { select: { name: true }, orderBy: { position: "asc" } },
           customer: {
             select: {
+              id: true,
               name: true,
               phone: true,
               emergencyContactName: true,

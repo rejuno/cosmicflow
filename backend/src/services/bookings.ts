@@ -49,7 +49,10 @@ function toBooking({ night, ...booking }: BookingRow): Booking {
   };
 }
 
-function refusal({ reason, freeSeats }: Extract<BookingResult, { status: "refused" }>): HttpError {
+export function refusal(
+  { reason, freeSeats }: Extract<BookingResult, { status: "refused" }>,
+  byStaff = false,
+): HttpError {
   switch (reason) {
     case "not_found":
       return new HttpError(404, "Noite não encontrada");
@@ -58,7 +61,14 @@ function refusal({ reason, freeSeats }: Extract<BookingResult, { status: "refuse
     case "started":
       return new HttpError(409, "Este passeio já começou. Escolha outra noite.");
     case "repeated":
-      return new HttpError(409, "Você já tem uma reserva nesta noite");
+      return new HttpError(
+        409,
+        byStaff
+          ? "Este cliente já tem uma reserva nesta noite"
+          : "Você já tem uma reserva nesta noite",
+      );
+    case "customer_not_found":
+      return new HttpError(400, "Confira os campos", { customerId: "Escolha o cliente" });
     case "key_reused":
       return new HttpError(409, "Este pedido já foi usado em outra reserva. Tente de novo.");
     case "price_changed":
@@ -103,7 +113,8 @@ export async function getBookingDetail(own: OwnBooking, now = new Date()): Promi
   const { customer, travelers, guideNote, cancelledAt, cancelReason } = row;
   const { startsAt } = row.night;
   const sky: NightSky = startsAt > now ? await skyOf(row) : { status: "unavailable" };
-  const answer = cancelAnswer({ now, startsAt, status: row.status, sky: levelOf(sky) });
+  const checkedIn = row.attendance !== null;
+  const answer = cancelAnswer({ now, startsAt, status: row.status, sky: levelOf(sky), checkedIn });
   const { emergencyContactName: name, emergencyContactPhone: phone } = customer;
 
   return {
@@ -125,6 +136,7 @@ export async function getBookingDetail(own: OwnBooking, now = new Date()): Promi
 const CANCEL_REFUSALS: Partial<Record<CancelAnswer, string>> = {
   started: "Este passeio já começou",
   too_late: "Faltam menos de 48 horas para o passeio. Fale com a agência para cancelar.",
+  checked_in: "Sua chegada já foi registrada. Fale com quem está guiando.",
   sky_unknown:
     "Faltam menos de 48 horas, e não conseguimos conferir a previsão do céu agora. Tente de novo em instantes ou fale com a agência.",
 };

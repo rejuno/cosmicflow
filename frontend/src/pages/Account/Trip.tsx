@@ -242,6 +242,7 @@ function TripView({ me, booking }: { me: Person; booking: BookingDetail }) {
                 <h2>Viagem cancelada</h2>
                 <p>
                   {cancelReason === "sky" ? "Foi por causa da previsão do céu. " : ""}
+                  {cancelReason === "agency" ? "A agência cancelou a seu pedido. " : ""}
                   Sua vaga voltou para a agenda, e nada foi cobrado.
                 </p>
               </div>

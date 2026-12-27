@@ -4,11 +4,13 @@ import Face from "../../components/agency/Face";
 import { LINKS } from "../../content/links";
 import { runsAgency, useActivitiesQuery } from "../../hooks/agenda";
 import { useAccount } from "../../hooks/useAccount";
+import { choosePage } from "../../lib/desk";
 import { formatMoment } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
 import type { Activities, Person } from "../../services/types";
 import OfficePage from "./OfficePage";
 import OfficeState from "./OfficeState";
+import Pages from "./Pages";
 
 export const meta = () =>
   agencyMeta({
@@ -49,37 +51,20 @@ function List({ activities: { data, page, pageSize, total }, onPage }: ListProps
           </li>
         ))}
       </ul>
-      {last > 1 && (
-        <nav className="activities__pages" aria-label="Páginas das atividades">
-          <button
-            type="button"
-            className="btn"
-            disabled={page <= 1}
-            onClick={() => onPage(page - 1)}
-          >
-            Mais novas
-          </button>
-          <span aria-live="polite">
-            Página {page} de {last}
-          </span>
-          <button
-            type="button"
-            className="btn"
-            disabled={page >= last}
-            onClick={() => onPage(page + 1)}
-          >
-            Mais antigas
-          </button>
-        </nav>
-      )}
+      <Pages
+        label="Páginas das atividades"
+        names={["Mais novas", "Mais antigas"]}
+        page={page}
+        last={last}
+        onPage={onPage}
+      />
     </section>
   );
 }
 
 function ActivitiesOf({ me }: { me: Person }) {
   const [params, setParams] = useSearchParams();
-  const asked = Number(params.get("pagina"));
-  const page = Number.isInteger(asked) && asked >= 1 && asked <= 1000 ? asked : 1;
+  const page = choosePage(params.get("pagina"));
   const { data, error, isError, isFetching, refetch } = useActivitiesQuery(me, page);
 
   return (

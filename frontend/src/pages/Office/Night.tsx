@@ -11,14 +11,18 @@ import { LINKS } from "../../content/links";
 import { TOURS } from "../../content/tours";
 import { runsAgency, useAgendaNightQuery } from "../../hooks/agenda";
 import { useAccount } from "../../hooks/useAccount";
+import { phoneLink } from "../../lib/desk";
 import { capitalize, formatHour, formatLongDate, formatPrice, plural } from "../../lib/format";
 import { agencyMeta } from "../../lib/meta";
 import { ApiError } from "../../services/api";
 import type { NightDetail, Person } from "../../services/types";
 import TripSky from "../Account/TripSky";
+import CheckInPanel from "./CheckInPanel";
 import EditNight from "./EditNight";
+import NewBooking from "./NewBooking";
 import OfficePage from "./OfficePage";
 import OfficeState from "./OfficeState";
+import PrintList from "./PrintList";
 import Seats from "./Seats";
 
 export const meta = () =>
@@ -29,12 +33,13 @@ export const meta = () =>
   });
 
 const Phone = ({ number }: { number: string }) => (
-  <a className="link" href={`tel:${number.replace(/[^\d+]/g, "")}`}>
+  <a className="link" href={phoneLink(number)}>
     {number}
   </a>
 );
 
-function Bookings({ bookings }: { bookings: NightDetail["bookings"] }) {
+function Bookings({ me, night }: { me: Person; night: NightDetail }) {
+  const { bookings } = night;
   return (
     <section className="card">
       <h2>Quem vai</h2>
@@ -48,7 +53,9 @@ function Bookings({ bookings }: { bookings: NightDetail["bookings"] }) {
           return (
             <li key={id}>
               <div className="guests__head">
-                <h3>{customer.name}</h3>
+                <h3>
+                  <SiteLink to={LINKS.customer(customer.id)}>{customer.name}</SiteLink>
+                </h3>
                 <span>
                   {plural(people, "pessoa", "pessoas")}, {formatPrice(totalCents)}
                 </span>
@@ -81,6 +88,7 @@ function Bookings({ bookings }: { bookings: NightDetail["bookings"] }) {
                   </div>
                 )}
               </dl>
+              {night.checkInOpen && <CheckInPanel me={me} booking={booking} />}
             </li>
           );
         })}
@@ -124,9 +132,15 @@ function Summary({ night }: { night: NightDetail }) {
           </div>
         )}
         <div>
-          <dt>A receber no dia</dt>
+          <dt>{night.checkInOpen ? "Falta receber" : "A receber no dia"}</dt>
           <dd>{formatPrice(night.toReceiveCents)}</dd>
         </div>
+        {night.receivedCents > 0 && (
+          <div>
+            <dt>Já recebido</dt>
+            <dd>{formatPrice(night.receivedCents)}</dd>
+          </div>
+        )}
       </dl>
     </section>
   );
@@ -139,6 +153,7 @@ function savedText(notified: number) {
 
 function NightView({ me, night }: { me: Person; night: NightDetail }) {
   const [editing, setEditing] = useState(false);
+  const [booking, setBooking] = useState(false);
   const [saved, setSaved] = useState("");
   const tour = TOURS.find(({ slug }) => slug === night.tour.slug);
   const when = `${capitalize(formatLongDate(night.date))}, às ${formatHour(night.startsAt)}`;
@@ -173,6 +188,18 @@ function NightView({ me, night }: { me: Person; night: NightDetail }) {
           }}
         />
       )}
+      {booking && (
+        <NewBooking
+          me={me}
+          nightId={night.id}
+          onClose={() => setBooking(false)}
+          onSaved={({ customer }) => {
+            setBooking(false);
+            setSaved(`Reserva feita para ${customer.name}.`);
+          }}
+        />
+      )}
+      <PrintList night={night} />
       <div className="night-top">
         <SiteLink to={`${LINKS.agenda}?mes=${night.date.slice(0, 7)}`} className="link">
           ← Agenda
@@ -182,12 +209,31 @@ function NightView({ me, night }: { me: Person; night: NightDetail }) {
         ) : (
           !night.editable && <span className="score__none">Já começou ou já aconteceu</span>
         )}
+        <div className="night-top__actions">
+          {night.editable && night.takenSeats < night.seats && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setSaved("");
+                setBooking(true);
+              }}
+            >
+              Nova reserva
+            </button>
+          )}
+          {night.bookings.length > 0 && (
+            <button type="button" className="btn" onClick={() => window.print()}>
+              Imprimir lista
+            </button>
+          )}
+        </div>
       </div>
       <p className="saved" role="status">
         {saved}
       </p>
       <div className="office-pair">
-        <Bookings bookings={night.bookings} />
+        <Bookings me={me} night={night} />
         <div className="office-stack">
           <Summary night={night} />
           {tour && night.sky?.status === "available" && (

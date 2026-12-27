@@ -17,7 +17,9 @@ const RULES = {
   "nights:edit": { owner: "always" }, // horário, guia e vagas. Cancelar é "nights:change"
   "travelers:read": { guide: "ownNights", owner: "always" },
   "nights:change": { guide: "ownNights", owner: "always" },
+  "bookings:manage": { owner: "always" }, // todas as reservas e clientes, e reservar por alguém
   "attendance:record": { guide: "ownNights", owner: "always" },
+  "attendance:undo": { owner: "always" }, // desfazer um pagamento ou apagar a presença
   "prices:change": { owner: "always" },
   "team:manage": { owner: "always" },
   "audit:read": { owner: "always" },
@@ -44,12 +46,18 @@ export function can(person: Person, action: Action, night?: { guideId: string })
   }
 }
 
+// Para barrar logo na entrada quem não pode em noite nenhuma. Quem passa ainda depende de can()
+export const mayEver = (person: Person, action: Action) =>
+  can(person, action, { guideId: person.id });
+
 // O que a tela Equipe mostra. Sai das mesmas regras: a tabela não tem como mentir.
 // As ações dos clientes ficam de fora
 const LABELS: Partial<Record<Action, string>> = {
   "agenda:read": "Ver a agenda inteira",
   "travelers:read": "Ver quem vai em uma noite",
   "attendance:record": "Marcar presença e receber no local",
+  "attendance:undo": "Desfazer um pagamento",
+  "bookings:manage": "Ver reservas e clientes, e reservar por alguém",
   "nights:change": "Cancelar ou remarcar uma noite",
   "nights:open": "Abrir noites",
   "nights:edit": "Mudar horário, vagas e guia",

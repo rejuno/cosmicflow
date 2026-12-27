@@ -3,11 +3,13 @@
  * Uma noite cancelada continua cancelada: basta ela existir, em qualquer situação, para o dia contar
  * como preenchido.
  */
-import { agencyToday } from "../domain/agencyDay.ts";
+import { addDays, agencyToday } from "../domain/agencyDay.ts";
 import { sampleEmail, TOURS } from "../domain/sampleData.ts";
 import { planNights } from "../domain/sampleNights.ts";
 import type { Db } from "./db.ts";
 import { forWorkspace, MAIN_WORKSPACE } from "./workspaces.ts";
+
+const DEMO_PAST_DAYS = 14;
 
 const emailIn = (workspaceId: string, email: string) =>
   sampleEmail(email, workspaceId === MAIN_WORKSPACE ? null : workspaceId);
@@ -35,7 +37,13 @@ export async function fillWorkspace(
     }),
     skipDuplicates: true,
   });
-  await addMissingNights(allDb, now, workspaceId);
+  // Só a demonstração tem passado: na principal, ele seria uma mentira
+  await addMissingNights(
+    allDb,
+    now,
+    workspaceId,
+    workspaceId === MAIN_WORKSPACE ? 0 : DEMO_PAST_DAYS,
+  );
 }
 
 // Diz quantas noites criou
@@ -43,15 +51,16 @@ export async function addMissingNights(
   allDb: Db,
   now: Date,
   workspaceId = MAIN_WORKSPACE,
+  daysBack = 0,
 ): Promise<number> {
   const db = forWorkspace(allDb, workspaceId);
-  const planned = planNights(agencyToday(now));
+  const planned = planNights(agencyToday(now), daysBack);
   const [tours, guides, existing] = await Promise.all([
     db.tour.findMany({ select: { id: true, slug: true, defaultSeats: true } }),
     db.user.findMany({ select: { id: true, email: true }, where: { active: true } }),
     db.night.findMany({
       select: { nightDate: true, tour: { select: { slug: true } } },
-      where: { nightDate: { gte: new Date(agencyToday(now)) } },
+      where: { nightDate: { gte: new Date(addDays(agencyToday(now), -daysBack)) } },
     }),
   ]);
 

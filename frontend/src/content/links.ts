@@ -33,6 +33,10 @@ export const LINKS = {
   agendaOf: ({ date, tour }: { date: string; tour: { slug: string } }) =>
     `/trilha-celeste/conta/agenda?mes=${date.slice(0, 7)}&passeio=${tour.slug}&modo=lista`,
   night: (id: string) => `/trilha-celeste/conta/noite?noite=${id}`,
+  bookings: "/trilha-celeste/conta/reservas",
+  bookingsToCheck: "/trilha-celeste/conta/reservas?periodo=passadas&situacao=conferir",
+  customers: "/trilha-celeste/conta/clientes",
+  customer: (id: string) => `/trilha-celeste/conta/cliente?cliente=${id}`,
   officeTours: "/trilha-celeste/conta/passeios",
   team: "/trilha-celeste/conta/equipe",
   activities: "/trilha-celeste/conta/atividades",

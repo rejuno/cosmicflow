@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { seed } from "../../prisma/seed.ts";
-import { clearDb, db, TEST_DATABASE_URL } from "./testDb.ts";
+import { clearBookings, clearDb, db, TEST_DATABASE_URL } from "./testDb.ts";
 
 // A previsão é de mentira. O resto passa pelo banco de verdade
 const mocks = vi.hoisted(() => ({ getSkyScore: vi.fn() }));
@@ -120,7 +120,7 @@ describe("a visão geral", () => {
   // Uma cópia só com as noites do teste
   async function scene() {
     const visit = await visitor();
-    await visit.mine.booking.deleteMany();
+    await clearBookings(visit.copy);
     const nights = await visit.mine.night.findMany({
       orderBy: { startsAt: "asc" },
       where: { startsAt: { gt: new Date() } },
