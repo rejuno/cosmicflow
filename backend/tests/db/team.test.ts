@@ -235,7 +235,8 @@ describe("retirar e devolver o acesso", () => {
     await clearBookings(copy);
     await mine.nightReport.deleteMany();
     await mine.night.deleteMany({ where: { guideId: id } });
-    const tour = (await mine.tour.findFirst())!;
+    // A observação é só dele: nos outros passeios, a data pode já ter uma noite
+    const tour = (await mine.tour.findFirst({ where: { slug: "observacao" } }))!;
     await mine.night.create({
       data: {
         tourId: tour.id,
