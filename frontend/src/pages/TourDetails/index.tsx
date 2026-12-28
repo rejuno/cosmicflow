@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
+import Emphasis from "../../components/agency/Emphasis";
 import Footer from "../../components/agency/Footer";
 import IncludedList from "../../components/agency/IncludedList";
 import Photo from "../../components/agency/Photo";
@@ -11,13 +12,15 @@ import Schedule from "../../components/agency/Schedule";
 import SiteLink from "../../components/agency/SiteLink";
 import TourCards from "../../components/agency/TourCards";
 import { findGuide } from "../../content/guides";
-import { LINKS } from "../../content/links";
 import { photoUrl } from "../../content/photos";
-import { TOURS, type TourContent } from "../../content/tours";
+import { COMMON } from "../../content/texts/common";
+import { TOUR_PAGE } from "../../content/texts/tour";
+import { toursIn, type TourContent } from "../../content/tours";
 import { useNextNightsQuery, useToursQuery } from "../../hooks/queries";
 import { useGuideProfile } from "../../hooks/useGuideProfile";
+import { useFormat, useLinks, useSiteLanguage } from "../../hooks/useSite";
 import { MAX_PEOPLE, suggestNight } from "../../lib/departures";
-import { formatHour, formatPrice } from "../../lib/format";
+import { languageOf, type SiteLanguage } from "../../lib/language";
 import { agencyMeta } from "../../lib/meta";
 import { prefersReducedMotion } from "../../scenes/motion";
 import { startReveal } from "../../scenes/reveal";
@@ -26,20 +29,29 @@ import Booking from "./Booking";
 import Gallery from "./Gallery";
 import "./tour-details.css";
 
-const findTour = (slug?: string) => TOURS.find((tour) => tour.slug === slug);
+const findTour = (language: SiteLanguage, slug?: string) =>
+  toursIn(language).find((tour) => tour.slug === slug);
 
-export function meta({ params }: { params: { slug?: string } }) {
-  const tour = findTour(params.slug);
+type Address = { params: { slug?: string }; location: { pathname: string } };
+
+export function meta({ params, location: { pathname } }: Address) {
+  const language = languageOf(pathname);
+  const t = TOUR_PAGE[language].meta;
+  const tour = findTour(language, params.slug);
   return agencyMeta({
-    title: `${tour?.name ?? "Passeio não encontrado"} · Trilha Celeste`,
-    description: tour
-      ? `${tour.tagline} ${tour.duration} em ${tour.place.name}. Reserve agora e pague só no dia.`
-      : "Veja os passeios para ver estrelas na Chapada dos Veadeiros.",
+    title: `${tour?.name ?? t.unknown} · Trilha Celeste`,
+    description: tour ? t.text(tour.tagline, tour.duration, tour.place.name) : t.unknownText,
     image: tour?.cover ?? "via-lactea",
+    pathname: tour ? pathname : undefined,
   });
 }
 
 function Details({ tour }: { tour: TourContent }) {
+  const language = useSiteLanguage();
+  const t = TOUR_PAGE[language];
+  const common = COMMON[language];
+  const links = useLinks();
+  const format = useFormat();
   const page = useRef<HTMLDivElement>(null);
   const booking = useRef<HTMLElement>(null);
   const [link] = useSearchParams();
@@ -64,14 +76,14 @@ function Details({ tour }: { tour: TourContent }) {
     nights.find((night) => night.id === choice.night && fits(night)) ??
     nights.find((night) => night.date === link.get("noite") && fits(night)) ??
     suggestNight(nights, people);
-  const guide = findGuide(selected?.guide.name);
+  const guide = findGuide(selected?.guide.name, language);
   const profile = useGuideProfile(guide);
 
-  const unknown = loading ? <span aria-label="carregando">…</span> : "Consulte";
+  const unknown = loading ? <span aria-label={common.loading}>…</span> : common.ask;
   const priceText = (
     <>
-      <b className="price">{price === undefined ? unknown : formatPrice(price)}</b>
-      {(price !== undefined || loading) && " por pessoa"}
+      <b className="price">{price === undefined ? unknown : format.price(price)}</b>
+      {(price !== undefined || loading) && ` ${common.perPerson}`}
     </>
   );
 
@@ -79,8 +91,8 @@ function Details({ tour }: { tour: TourContent }) {
     <div ref={page}>
       <section className="tour-head">
         <div className="wrap">
-          <SiteLink to={LINKS.tours} className="link">
-            ← Todos os passeios
+          <SiteLink to={links.tours} className="link">
+            {t.all}
           </SiteLink>
           <h1 className="section-title">{live?.name ?? tour.name}</h1>
           <p className="tour-head__text">{tour.tagline}</p>
@@ -116,46 +128,46 @@ function Details({ tour }: { tour: TourContent }) {
           <div className="tour-text">
             <dl className="tour-facts">
               <div>
-                <dt>Duração</dt>
+                <dt>{t.facts.duration}</dt>
                 <dd>{tour.duration}</dd>
               </div>
               <div>
-                <dt>Saída</dt>
-                <dd>{selected ? formatHour(selected.startsAt) : unknown}</dd>
+                <dt>{t.facts.starts}</dt>
+                <dd>{selected ? format.hour(selected.startsAt) : unknown}</dd>
               </div>
               <div>
-                <dt>Grupo</dt>
-                <dd>{selected ? `Até ${selected.seats}` : unknown}</dd>
+                <dt>{t.facts.group}</dt>
+                <dd>{selected ? t.facts.upTo(selected.seats) : unknown}</dd>
               </div>
               <div>
-                <dt>Nível</dt>
+                <dt>{t.facts.level}</dt>
                 <dd>{tour.level}</dd>
               </div>
             </dl>
             <div>
-              <h2>Como é a noite</h2>
+              <h2>{t.night}</h2>
               {tour.about.map((text) => (
                 <p key={text}>{text}</p>
               ))}
               <p>
-                <b>Ideal para:</b> {tour.idealFor[0].toLowerCase() + tour.idealFor.slice(1)}.
+                <b>{t.idealFor}</b> {tour.idealFor[0].toLowerCase() + tour.idealFor.slice(1)}.
               </p>
             </div>
             <div>
-              <h2>Roteiro</h2>
+              <h2>{t.schedule}</h2>
               <Schedule items={tour.schedule} startsAt={selected?.startsAt} />
             </div>
             <div>
-              <h2>O que está incluído</h2>
+              <h2>{t.included}</h2>
               <IncludedList />
             </div>
             <div className="tour-pair">
               <div>
-                <h2>O que levar</h2>
+                <h2>{t.bring}</h2>
                 <p>{tour.bring}</p>
               </div>
               <div>
-                <h2>Ponto de encontro</h2>
+                <h2>{t.meeting}</h2>
                 <p>
                   <b>{tour.meeting.place}</b>
                   <br />
@@ -174,10 +186,10 @@ function Details({ tour }: { tour: TourContent }) {
                   loading="lazy"
                 />
                 <div>
-                  <h2>{guide.name} leva você</h2>
+                  <h2>{t.guide(guide.name)}</h2>
                   <p>{guide.about}</p>
                   <button type="button" className="btn" {...profile.hover} onClick={profile.open}>
-                    Ver perfil completo
+                    {common.guide.profile}
                   </button>
                 </div>
                 {profile.element}
@@ -195,7 +207,7 @@ function Details({ tour }: { tour: TourContent }) {
                   })
                 }
               >
-                Escolher a noite
+                {t.chooseNight}
               </button>
             </p>
           </div>
@@ -203,12 +215,8 @@ function Details({ tour }: { tour: TourContent }) {
       </section>
 
       <TourCards
-        title={
-          <>
-            Outros jeitos de <em>ver o céu</em>
-          </>
-        }
-        tours={TOURS.filter(({ slug }) => slug !== tour.slug)}
+        title={<Emphasis text={t.others} />}
+        tours={toursIn(language).filter(({ slug }) => slug !== tour.slug)}
       />
       <Footer />
     </div>
@@ -216,15 +224,17 @@ function Details({ tour }: { tour: TourContent }) {
 }
 
 function UnknownTour() {
+  const t = TOUR_PAGE[useSiteLanguage()].unknown;
+  const links = useLinks();
   return (
     <>
       <section className="tour-unknown wrap">
         <h1 className="section-title">
-          Este passeio <em>não existe</em>
+          <Emphasis text={t.title} />
         </h1>
-        <p>O endereço pode estar errado, ou o passeio saiu da agenda.</p>
-        <SiteLink to={LINKS.tours} className="btn btn--primary">
-          Ver todos os passeios
+        <p>{t.text}</p>
+        <SiteLink to={links.tours} className="btn btn--primary">
+          {t.all}
         </SiteLink>
       </section>
       <Footer />
@@ -233,7 +243,7 @@ function UnknownTour() {
 }
 
 export default function TourDetails() {
-  const tour = findTour(useParams().slug);
+  const tour = findTour(useSiteLanguage(), useParams().slug);
   // A key faz a página de outro passeio começar do zero, sem herdar a noite escolhida
   return tour ? <Details key={tour.slug} tour={tour} /> : <UnknownTour />;
 }

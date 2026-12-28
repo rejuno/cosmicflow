@@ -2,6 +2,14 @@ import path from "node:path";
 import type { Config } from "@react-router/dev/config";
 import { prepareStaticPages } from "./scripts/static-pages.ts";
 import { TOURS } from "./src/content/tours.ts";
+import { PUBLIC_PAGES } from "./src/lib/language.ts";
+
+// As páginas do site público, nos dois idiomas. A de um passeio vira uma por passeio
+const publicPages = Object.values(PUBLIC_PAGES)
+  .flatMap(({ pt, en }) => [pt, en])
+  .flatMap((address) =>
+    address.includes(":slug") ? TOURS.map(({ slug }) => address.replace(":slug", slug)) : [address],
+  );
 
 export default {
   appDirectory: "src",
@@ -11,8 +19,7 @@ export default {
   // Páginas geradas na publicação. Endereço novo do site público entra aqui
   prerender: [
     "/",
-    "/trilha-celeste",
-    "/trilha-celeste/passeios",
+    ...publicPages,
     "/trilha-celeste/entrar",
     "/trilha-celeste/criar-conta",
     "/trilha-celeste/esqueci-a-senha",
@@ -38,7 +45,6 @@ export default {
     "/trilha-celeste/conta/dados",
     "/trilha-celeste/reservar",
     "/trilha-celeste/comprovante",
-    ...TOURS.map(({ slug }) => `/trilha-celeste/passeios/${slug}`),
   ],
   async buildEnd({ reactRouterConfig }) {
     await prepareStaticPages(path.join(reactRouterConfig.buildDirectory, "client"));

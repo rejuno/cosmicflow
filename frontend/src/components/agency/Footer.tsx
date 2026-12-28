@@ -1,50 +1,53 @@
-import { LINKS } from "../../content/links";
+import { COMMON } from "../../content/texts/common";
+import { useLinks, useTexts } from "../../hooks/useSite";
 import { LogoMark } from "./Logo";
 import SiteLink from "./SiteLink";
 
-const COLUMNS = [
-  {
-    title: "Passeios",
-    links: [
-      { to: LINKS.tours, label: "Todos os passeios" },
-      { to: LINKS.explore, label: "Explorar o céu" },
-      { to: LINKS.forecast, label: "Previsão do céu" },
-    ],
-  },
-  {
-    title: "Agência",
-    links: [
-      { to: LINKS.about, label: "Sobre e guias" },
-      { to: LINKS.questions, label: "Perguntas frequentes" },
-      { to: LINKS.contact, label: "Contato" },
-      { to: LINKS.backstage, label: "Como foi feito" },
-    ],
-  },
-  {
-    title: "Sua conta",
-    links: [
-      { to: LINKS.account, label: "Área do cliente" },
-      { to: LINKS.office, label: "Sistema da agência" },
-    ],
-  },
-];
-
 export default function Footer() {
+  const links = useLinks();
+  const t = useTexts(COMMON).footer;
+  const columns = [
+    {
+      title: t.tours,
+      items: [
+        { to: links.tours, label: t.allTours },
+        { to: links.explore, label: t.explore },
+        { to: links.forecast, label: t.forecast },
+      ],
+    },
+    {
+      title: t.agency,
+      items: [
+        { to: links.about, label: t.about },
+        { to: links.questions, label: t.questions },
+        { to: links.contact, label: t.contact },
+        { to: links.backstage, label: t.backstage },
+      ],
+    },
+    {
+      title: t.account,
+      items: [
+        { to: links.account, label: t.customer },
+        { to: links.signIn, label: t.demo },
+      ],
+    },
+  ];
+
   return (
     <footer className="footer">
       <div className="wrap footer__columns">
         <div className="grid content-start gap-2.5">
-          <SiteLink to={LINKS.home} className="logo">
+          <SiteLink to={links.home} className="logo">
             <LogoMark />
             Trilha Celeste
           </SiteLink>
-          <p>O céu como destino.</p>
+          <p>{t.motto}</p>
         </div>
-        {COLUMNS.map(({ title, links }) => (
+        {columns.map(({ title, items }) => (
           <div key={title}>
             <h2>{title}</h2>
             <ul>
-              {links.map(({ to, label }) => (
+              {items.map(({ to, label }) => (
                 <li key={label}>
                   <SiteLink to={to}>{label}</SiteLink>
                 </li>
@@ -54,8 +57,8 @@ export default function Footer() {
         ))}
       </div>
       <div className="wrap footer__end">
-        <span>Trilha Celeste, agência fictícia de um projeto de portfólio</span>
-        <span>Pagamento no local · Cancelamento grátis até 48h antes</span>
+        <span>{t.fictional}</span>
+        <span>{t.payment}</span>
       </div>
     </footer>
   );

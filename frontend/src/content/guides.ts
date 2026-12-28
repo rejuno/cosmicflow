@@ -1,5 +1,7 @@
 /* OS GUIAS: textos, fotos e o desenho da constelação de cada um. Todas as pessoas são inventadas. */
 
+import type { SiteLanguage } from "../lib/language";
+
 export const SKILLS = [
   "Diversão",
   "Aventura",
@@ -155,4 +157,47 @@ export const GUIDES: Guide[] = [
   },
 ];
 
-export const findGuide = (name?: string) => GUIDES.find((guide) => guide.name === name);
+export const SKILLS_IN: Record<SiteLanguage, readonly string[]> = {
+  pt: SKILLS,
+  en: ["Fun", "Adventure", "Astronomy", "Photography", "Care", "Orientation"],
+};
+
+type GuideTexts = Pick<Guide, "role" | "title" | "style" | "about" | "extra">;
+const ENGLISH: Record<string, GuideTexts> = {
+  caio: {
+    role: "Stargazing guide",
+    title: "Serpent of Space",
+    style: "The funny one who gets lost",
+    about:
+      "Caio makes everyone laugh. Sometimes he gets lost halfway through an explanation, and that is when the tour gets even more fun.",
+    extra: { label: "Favorite line", text: "“Relax, I know where north is. I think.”" },
+  },
+  marina: {
+    role: "Founder and astronomer",
+    title: "Knight of\u00a0Pegasus",
+    style: "The curious explorer",
+    about:
+      "Marina wants to see everything up close. She knows every trail and always finds a new spot to watch the sky.",
+    extra: { label: "Fun fact", text: "She is an anime fan, and her favorite is Naruto." },
+  },
+  bia: {
+    role: "Stargazing guide",
+    title: "Warrior of\u00a0Centaurus",
+    style: "The mother of the group",
+    about:
+      "Bia is mature, calm and looks after everyone. With her, nobody gets cold, goes hungry or is left behind.",
+    extra: {
+      label: "The question she always asks",
+      text: "“Did you bring a coat? Then take mine.”",
+    },
+  },
+};
+
+const GUIDES_IN: Record<SiteLanguage, Guide[]> = {
+  pt: GUIDES,
+  en: GUIDES.map((guide) => ({ ...guide, ...ENGLISH[guide.id] })),
+};
+export const guidesIn = (language: SiteLanguage) => GUIDES_IN[language];
+
+export const findGuide = (name?: string, language: SiteLanguage = "pt") =>
+  guidesIn(language).find((guide) => guide.name === name);

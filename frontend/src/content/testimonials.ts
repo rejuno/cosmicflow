@@ -1,5 +1,7 @@
+import { inTwoLanguages } from "../lib/language";
+
 // Depoimentos inventados: a agência é fictícia
-export const TESTIMONIALS = [
+const PORTUGUESE = [
   {
     text: "Escolhemos a noite pela nota e foi a mais estrelada da viagem. A guia mostrou Saturno no telescópio.",
     author: "Lívia, de Brasília",
@@ -33,3 +35,40 @@ export const TESTIMONIALS = [
     author: "Teo, de Cuiabá",
   },
 ];
+
+const ENGLISH = [
+  {
+    text: "We picked the night by its score and it was the starriest of the trip. Our guide showed us Saturn through the telescope.",
+    author: "Lívia, from Brasília",
+  },
+  {
+    text: "It rained on our date, and the agency rescheduled before we even left the hotel. I just confirmed by e-mail.",
+    author: "Rafael, from Goiânia",
+  },
+  {
+    text: "The children loved the constellation stories. Bring a coat, it gets really cold.",
+    author: "Helena, from São Paulo",
+  },
+  {
+    text: "I left with my first photo of the Milky Way. The small group made all the difference.",
+    author: "Otávio, from Uberlândia",
+  },
+  {
+    text: "I had never seen the sky without city lights. I went ten minutes without saying a word.",
+    author: "Nádia, from Anápolis",
+  },
+  {
+    text: "The cloudy sky warning came two days ahead. Plenty of time to switch without stress.",
+    author: "Igor, from Palmas",
+  },
+  {
+    text: "My father is 74 and went at his own pace. Chair, blanket and hot chocolate.",
+    author: "Clara, from Belo Horizonte",
+  },
+  {
+    text: "I came for the waterfalls and went home talking about Jupiter. I have already booked again.",
+    author: "Teo, from Cuiabá",
+  },
+];
+
+export const TESTIMONIALS = inTwoLanguages({ pt: PORTUGUESE, en: ENGLISH });

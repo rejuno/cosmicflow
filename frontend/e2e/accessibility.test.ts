@@ -4,6 +4,13 @@ import { checkScreen, expect, test } from "./visitor.ts";
 const PAGES = [
   ["o início", "/trilha-celeste"],
   ["os passeios", "/trilha-celeste/passeios"],
+  ["explorar o céu", "/trilha-celeste/explorar"],
+  ["sobre a agência", "/trilha-celeste/sobre"],
+  ["o início, em inglês", "/trilha-celeste/en"],
+  ["os passeios, em inglês", "/trilha-celeste/en/tours"],
+  ["um passeio, em inglês", "/trilha-celeste/en/tours/observacao"],
+  ["explorar o céu, em inglês", "/trilha-celeste/en/explore"],
+  ["sobre a agência, em inglês", "/trilha-celeste/en/about"],
   ["entrar", "/trilha-celeste/entrar"],
   ["esqueci a senha", "/trilha-celeste/esqueci-a-senha"],
   ["criar outra senha", `/trilha-celeste/nova-senha#codigo=${"a".repeat(32)}`],

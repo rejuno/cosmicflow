@@ -71,9 +71,12 @@ function decodeEntities(html: string): string {
     .replace(/&amp;/g, "&");
 }
 
+// Só estas tags separam palavras. As outras (link, negrito) ficam no meio do texto: "<a>horizon</a>s"
+const LINE_TAGS = /<\/?(?:br|p|div|li|ul|ol|h[1-6]|center)\b[^>]*>/gi;
+
 // HTML → texto simples, sem tags e sem espaços sobrando
 function htmlToText(html: string): string {
-  return decodeEntities(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " "))
+  return decodeEntities(html.replace(LINE_TAGS, " ").replace(/<[^>]+>/g, ""))
     .replace(/\s+/g, " ")
     .replace(/\s+([.,;:!?)])/g, "$1")
     .replace(/\(\s+/g, "(")

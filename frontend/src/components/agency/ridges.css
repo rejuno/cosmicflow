@@ -1,0 +1,14 @@
+.trilha .ridges {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 38vh;
+  will-change: transform;
+}
+@media (max-width: 639px) {
+  .trilha .ridges {
+    height: 26vh;
+  }
+}

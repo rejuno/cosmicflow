@@ -63,6 +63,17 @@ describe("parseApodPost", () => {
     });
   });
 
+  it("não separa a palavra que tem só um pedaço dentro do link", () => {
+    const apod = parseApodPost(
+      fakePost(
+        '<p><strong>Explanation:</strong> Event <a href="#">horizon</a>s of <b>black</b>\n' +
+          '<a href="#">hole</a>s.<br>Next line.</p>',
+      ),
+    );
+
+    expect(apod.explanation).toBe("Event horizons of black holes. Next line.");
+  });
+
   it("para o texto na linha em branco (ignora 'Tomorrow's picture' e extras)", () => {
     const apod = parseApodPost(
       fakePost(

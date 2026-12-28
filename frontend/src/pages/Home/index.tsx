@@ -3,6 +3,8 @@
  * O texto vai pronto no HTML. A nota do céu, os preços e as próximas noites são buscados no navegador.
  */
 import { useEffect, useRef } from "react";
+import { HOME } from "../../content/texts/home";
+import { languageOf } from "../../lib/language";
 import { agencyMeta } from "../../lib/meta";
 import { startClouds } from "../../scenes/clouds";
 import { startPassages } from "../../scenes/passages";
@@ -14,12 +16,11 @@ import Stage from "./Stage";
 import Testimonials from "./Testimonials";
 import "./home.css";
 
-export const meta = () =>
+export const meta = ({ location: { pathname } }: { location: { pathname: string } }) =>
   agencyMeta({
-    title: "Trilha Celeste: passeios para ver estrelas na Chapada dos Veadeiros",
-    description:
-      "Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu.",
+    ...HOME[languageOf(pathname)].meta,
     image: "via-lactea",
+    pathname,
   });
 
 export default function Home() {

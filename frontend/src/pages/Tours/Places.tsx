@@ -2,46 +2,49 @@
 import { useState } from "react";
 import Photo from "../../components/agency/Photo";
 import SiteLink from "../../components/agency/SiteLink";
-import { LINKS } from "../../content/links";
 import { findPhoto, photoUrl } from "../../content/photos";
-import { PLACES, type PlaceContent } from "../../content/places";
-import { TOURS } from "../../content/tours";
+import { coordinatesOf, placesIn, type PlaceContent } from "../../content/places";
+import { COMMON } from "../../content/texts/common";
+import { TOURS_PAGE } from "../../content/texts/tours";
 import { useSkyScoreQuery } from "../../hooks/queries";
-import { formatScore } from "../../lib/format";
-
-const coordinates = ({ tour }: PlaceContent) => TOURS.find(({ slug }) => slug === tour)!.place;
+import { useFormat, useLinks, useSiteLanguage } from "../../hooks/useSite";
 
 function PlaceText({ place }: { place: PlaceContent }) {
-  const sky = useSkyScoreQuery(coordinates(place));
+  const language = useSiteLanguage();
+  const t = TOURS_PAGE[language].places;
+  const common = COMMON[language];
+  const links = useLinks();
+  const format = useFormat();
+  const sky = useSkyScoreQuery(coordinatesOf(place));
   return (
     <div className="places__text">
       <p>{place.text}</p>
       <dl>
         {place.facts.map(([label, value]) => (
           <div key={label}>
-            <dt>{label} (aprox.)</dt>
+            <dt>{t.about(label)}</dt>
             <dd>{value}</dd>
           </div>
         ))}
         <div>
-          <dt>Nota do céu hoje</dt>
+          <dt>{common.scoreToday}</dt>
           <dd>
             {typeof sky.data?.score === "number" ? (
-              formatScore(sky.data.score)
+              format.score(sky.data.score)
             ) : sky.isPending ? (
-              <span aria-label="carregando">…</span>
+              <span aria-label={common.loading}>…</span>
             ) : (
-              "Sem nota"
+              common.noScore
             )}
           </dd>
         </div>
       </dl>
       <div className="actions">
-        <SiteLink to={LINKS.chooseNight(place.tour)} className="btn btn--primary">
-          Marcar uma data
+        <SiteLink to={links.chooseNight(place.tour)} className="btn btn--primary">
+          {common.pickDate}
         </SiteLink>
-        <SiteLink to={LINKS.forecast} className="btn">
-          Previsão do céu
+        <SiteLink to={links.forecast} className="btn">
+          {common.forecast}
         </SiteLink>
       </div>
     </div>
@@ -49,14 +52,17 @@ function PlaceText({ place }: { place: PlaceContent }) {
 }
 
 export default function Places() {
+  const language = useSiteLanguage();
+  const t = TOURS_PAGE[language].places;
+  const places = placesIn(language);
   const [current, setCurrent] = useState(0);
-  const place = PLACES[current];
-  const go = (step: number) => setCurrent((current + step + PLACES.length) % PLACES.length);
+  const place = places[current];
+  const go = (step: number) => setCurrent((current + step + places.length) % places.length);
 
   return (
-    <section className="places" aria-label="Nossos destinos">
+    <section className="places" aria-label={t.title}>
       <div className="places__photos" aria-hidden="true">
-        {PLACES.map(({ photo }, i) => (
+        {places.map(({ photo }, i) => (
           <Photo
             key={photo}
             src={photoUrl(photo)}
@@ -70,9 +76,9 @@ export default function Places() {
       </div>
       <div className="places__veil" aria-hidden="true" />
       <div className="wrap places__grid">
-        <h2 className="sr-only">Nossos destinos</h2>
+        <h2 className="sr-only">{t.title}</h2>
         <ol className="places__names">
-          {PLACES.map(({ name }, i) => (
+          {places.map(({ name }, i) => (
             <li key={name}>
               <button
                 type="button"
@@ -97,27 +103,22 @@ export default function Places() {
             <button
               type="button"
               className="btn btn--sm"
-              aria-label="Destino anterior"
+              aria-label={t.previous}
               onClick={() => go(-1)}
             >
               ←
             </button>
-            <button
-              type="button"
-              className="btn btn--sm"
-              aria-label="Próximo destino"
-              onClick={() => go(1)}
-            >
+            <button type="button" className="btn btn--sm" aria-label={t.next} onClick={() => go(1)}>
               →
             </button>
           </div>
           <div className="places__cards">
-            {PLACES.map(({ name, photo }, i) => (
+            {places.map(({ name, photo }, i) => (
               <button
                 key={name}
                 type="button"
                 className={i === current ? "active" : undefined}
-                aria-label={`Ver ${name}`}
+                aria-label={t.see(name)}
                 onClick={() => setCurrent(i)}
               >
                 <Photo src={photoUrl(photo)} alt="" loading="lazy" width="200" height="240" />
@@ -125,7 +126,9 @@ export default function Places() {
               </button>
             ))}
           </div>
-          <p className="places__credit">Foto: {findPhoto(place.photo).credit}</p>
+          <p className="places__credit">
+            {COMMON[language].photoBy} {findPhoto(place.photo, language).credit}
+          </p>
         </div>
       </div>
     </section>

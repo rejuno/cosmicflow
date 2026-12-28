@@ -86,7 +86,7 @@ function Forecast({ places }: Pick<SkyOffice, "places">) {
                 {days.map(({ date, sky, night }) => {
                   const ready = sky.status === "available";
                   const score = ready ? formatScore(sky.score) : "–";
-                  const label = ready ? LEVEL_NAMES[sky.level] : "Sem nota";
+                  const label = ready ? LEVEL_NAMES.pt[sky.level] : "Sem nota";
                   const content = (
                     <>
                       <b>{score}</b> <small>{label.replace("Céu ", "")}</small>

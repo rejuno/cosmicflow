@@ -1,6 +1,8 @@
 // O ROTEIRO DA NOITE. Com a hora de saída, mostra os horários; sem ela, quanto tempo depois
+import { COMMON } from "../../content/texts/common";
 import type { TourContent } from "../../content/tours";
-import { addMinutes, formatDuration, formatHour } from "../../lib/format";
+import { useFormat, useTexts } from "../../hooks/useSite";
+import { addMinutes } from "../../lib/format";
 import "./schedule.css";
 
 type Props = { items: TourContent["schedule"]; startsAt?: string; now?: Date };
@@ -14,6 +16,8 @@ function currentStep(items: Props["items"], startsAt: string, now: Date): number
 }
 
 export default function Schedule({ items, startsAt, now }: Props) {
+  const format = useFormat();
+  const t = useTexts(COMMON).schedule;
   const current = startsAt && now ? currentStep(items, startsAt, now) : -1;
   return (
     <ol className="tour-schedule">
@@ -21,14 +25,14 @@ export default function Schedule({ items, startsAt, now }: Props) {
         <li key={title} aria-current={i === current ? "step" : undefined}>
           <span className="tour-schedule__time">
             {startsAt
-              ? formatHour(addMinutes(startsAt, after))
+              ? format.hour(addMinutes(startsAt, after))
               : after
-                ? `+${formatDuration(after)}`
-                : "Início"}
+                ? `+${format.duration(after)}`
+                : t.start}
           </span>
           <h3>
             {title}
-            {i === current && <b className="tour-schedule__now">Agora</b>}
+            {i === current && <b className="tour-schedule__now">{t.now}</b>}
           </h3>
           <p>{text}</p>
         </li>

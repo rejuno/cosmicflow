@@ -2,9 +2,10 @@
  * "AVISE SE O CÉU MELHORAR": só existe em noite de céu fechado. Quem ainda não entrou vai entrar
  * antes, e volta para a mesma noite. Quem confere a nota é o servidor.
  */
+import { COMMON } from "../../content/texts/common";
 import { useMe } from "../../hooks/session";
 import { useWatch, useWatchesQuery } from "../../hooks/sky";
-import { formatLongDate } from "../../lib/format";
+import { useFormat, useTexts } from "../../hooks/useSite";
 import type { NightSky } from "../../services/types";
 import { CheckIcon, LineIcon } from "./icons";
 import SiteLink from "./SiteLink";
@@ -12,6 +13,8 @@ import SiteLink from "./SiteLink";
 type Props = { night: { id: string; date: string }; sky: NightSky; signIn?: string };
 
 export default function WatchSky({ night, sky, signIn }: Props) {
+  const t = useTexts(COMMON).watch;
+  const format = useFormat();
   const { data: me } = useMe();
   const { data: watches } = useWatchesQuery(me);
   const { mutate, isPending, error } = useWatch(me);
@@ -20,16 +23,16 @@ export default function WatchSky({ night, sky, signIn }: Props) {
     return signIn ? (
       <p className="watch">
         <SiteLink to={signIn} className="link">
-          Entre na sua conta
+          {t.signIn}
         </SiteLink>{" "}
-        para receber um aviso se o céu melhorar.
+        {t.signInWhy}
       </p>
     ) : null;
   }
   if (me.role !== "customer" || !watches) return null;
 
   const watching = watches.data.some(({ id }) => id === night.id);
-  const day = formatLongDate(night.date);
+  const day = format.longDate(night.date);
   return (
     <div className="watch">
       <p role="status">
@@ -38,11 +41,11 @@ export default function WatchSky({ night, sky, signIn }: Props) {
             <CheckIcon />
             {watches.emailed ? (
               <span>
-                Avisaremos em <b>{me.email}</b> se melhorar.
+                {t.byEmail[0]} <b>{me.email}</b> {t.byEmail[1]}
               </span>
             ) : (
               <span>
-                Se melhorar, o aviso chega em <b>Mensagens</b>.
+                {t.onScreen[0]} <b>{t.onScreen[1]}</b>.
               </span>
             )}
           </>
@@ -56,14 +59,14 @@ export default function WatchSky({ night, sky, signIn }: Props) {
         onClick={() => !isPending && mutate({ id: night.id, on: !watching })}
       >
         {watching ? (
-          "Não avisar mais"
+          t.off
         ) : (
           <>
             <LineIcon name="bell" />
-            Avisar se melhorar
+            {t.on}
           </>
         )}
-        <span className="sr-only">: céu de {day}</span>
+        <span className="sr-only">{t.skyOf(day)}</span>
       </button>
       {error && (
         <p className="form__error" role="alert">

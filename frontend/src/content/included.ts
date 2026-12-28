@@ -1,3 +1,5 @@
+import type { SiteLanguage } from "../lib/language";
+
 /* O que está no preço. É igual nos três passeios. */
 export const INCLUDED = [
   {
@@ -21,3 +23,16 @@ export const INCLUDED = [
     icon: "M5 6h14v14H5zM5 10.5h14M9 3.5v4M15 3.5v4M9.5 15.3l1.8 1.7 3.4-3.5",
   },
 ];
+
+const ENGLISH = [
+  "A guide all night long",
+  "10-inch telescope",
+  "Hot tea and coffee",
+  "Group photo under the stars",
+  "Another date at no cost if the sky closes",
+];
+const INCLUDED_IN: Record<SiteLanguage, typeof INCLUDED> = {
+  pt: INCLUDED,
+  en: INCLUDED.map(({ icon }, i) => ({ label: ENGLISH[i], icon })),
+};
+export const includedIn = (language: SiteLanguage) => INCLUDED_IN[language];

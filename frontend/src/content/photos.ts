@@ -2,7 +2,9 @@
  * FOTOS DO SITE, com o crédito de cada uma.
  * As do Freepik ficam em outra pasta, fora do Git: veja licensedPhotos.ts.
  */
+import type { SiteLanguage } from "../lib/language";
 import { LICENSED_PHOTOS } from "./licensedPhotos";
+import { ENGLISH_PHOTOS } from "./photosEnglish";
 
 export function photoUrl(file: string, size: "full" | "mini" = "full"): string {
   const base = LICENSED_PHOTOS.has(file) ? "/agency/licensed" : "/agency/img";
@@ -18,8 +20,8 @@ export type GalleryPhoto = {
   height: number;
 };
 
-export function findPhoto(file: string): GalleryPhoto {
-  const photo = GALLERY.find((item) => item.file === file);
+export function findPhoto(file: string, language: SiteLanguage = "pt"): GalleryPhoto {
+  const photo = galleryIn(language).find((item) => item.file === file);
   if (!photo) throw new Error(`Foto fora da lista: ${file}`);
   return photo;
 }
@@ -211,3 +213,15 @@ export const GALLERY: GalleryPhoto[] = [
     height: 1376,
   },
 ];
+
+function inEnglish(photo: GalleryPhoto): GalleryPhoto {
+  const [title, alt] = ENGLISH_PHOTOS[photo.file];
+  const credit = photo.credit.replace("imagem ilustrativa", "illustrative image");
+  return { ...photo, title, alt, credit };
+}
+
+const GALLERY_IN: Record<SiteLanguage, GalleryPhoto[]> = {
+  pt: GALLERY,
+  en: GALLERY.map(inEnglish),
+};
+export const galleryIn = (language: SiteLanguage) => GALLERY_IN[language];

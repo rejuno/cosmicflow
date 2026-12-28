@@ -1,19 +1,36 @@
 /*
  * PARA ONDE CADA LINK LEVA
- * As páginas que ainda não existem aqui abrem na demonstração. Quando uma fica pronta,
- * basta trocar o endereço dela neste arquivo.
+ * No site público, use linksIn (ou useLinks, na tela): as páginas dele existem em dois idiomas.
  */
-export const DEMO = "https://trilha-celeste.vercel.app";
+import { pageAddress, type SiteLanguage } from "../lib/language";
 
-const tourPage = (slug: string) => `/trilha-celeste/passeios/${slug}`;
+const CODE = "https://github.com/rejuno/cosmicflow";
+
+function publicLinks(language: SiteLanguage) {
+  const tour = (slug: string) => pageAddress("tour", language, slug);
+  const explore = pageAddress("explore", language);
+  const about = pageAddress("about", language);
+  return {
+    home: pageAddress("home", language),
+    tours: pageAddress("tours", language),
+    tour,
+    // Abre a página do passeio já na caixa de reserva, com a noite e o grupo escolhidos
+    chooseNight: (slug: string, date?: string, people?: number) => {
+      const choice = new URLSearchParams();
+      if (date) choice.set("noite", date);
+      if (people) choice.set("pessoas", String(people));
+      return `${tour(slug)}${choice.size ? `?${choice}` : ""}#reservar`;
+    },
+    explore,
+    forecast: `${explore}#ceu-local`,
+    about,
+    contact: `${about}#contato`,
+    questions: `${about}#perguntas`,
+  };
+}
 
 export const LINKS = {
-  home: "/trilha-celeste",
-  explore: "/",
-  tours: "/trilha-celeste/passeios",
-  about: `${DEMO}/#/sobre`,
-  contact: `${DEMO}/#/sobre#contato`,
-  questions: `${DEMO}/#/sobre#perguntas`,
+  ...publicLinks("pt"),
   signIn: "/trilha-celeste/entrar",
   signUp: "/trilha-celeste/criar-conta",
   forgot: "/trilha-celeste/esqueci-a-senha",
@@ -46,19 +63,15 @@ export const LINKS = {
   activities: "/trilha-celeste/conta/atividades",
   nightsDone: "/trilha-celeste/conta/noites-feitas",
   daysOff: "/trilha-celeste/conta/folgas",
-  office: `${DEMO}/#/painel`,
-  backstage: `${DEMO}/#/bastidores`,
-  forecast: `${DEMO}/#/explorar/local`,
-  planets: `${DEMO}/#/explorar#planetas`,
-  tour: tourPage,
-  // Abre a página do passeio já na caixa de reserva, com a noite e o grupo escolhidos
-  chooseNight: (slug: string, date?: string, people?: number) => {
-    const choice = new URLSearchParams();
-    if (date) choice.set("noite", date);
-    if (people) choice.set("pessoas", String(people));
-    return `${tourPage(slug)}${choice.size ? `?${choice}` : ""}#reservar`;
-  },
   book: "/trilha-celeste/reservar",
   receipt: (id: string) => `/trilha-celeste/comprovante?reserva=${id}`,
-  code: "https://github.com/rejuno/cosmicflow",
+  code: CODE,
+  // "Como foi feito": o LEIA-ME e as decisões, no GitHub
+  backstage: `${CODE}#readme`,
 };
+
+const IN: Record<SiteLanguage, typeof LINKS> = {
+  pt: LINKS,
+  en: { ...LINKS, ...publicLinks("en") },
+};
+export const linksIn = (language: SiteLanguage) => IN[language];

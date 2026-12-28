@@ -14,6 +14,8 @@ const { forWorkspace, MAIN_WORKSPACE } = await import("../../src/lib/workspaces.
 const { MAX_DEMOS } = await import("../../src/services/demo.ts");
 
 const DAY = 24 * 60 * 60 * 1000;
+// A cópia pode ter um grupo a mais hoje (planDemoNights): para comparar com a principal, só daqui a um dia
+const TOMORROW = new Date(Date.now() + DAY);
 type Role = "customer" | "guide" | "owner";
 
 let ip = 0;
@@ -66,7 +68,7 @@ describe("entrar na demonstração", () => {
     const main = forWorkspace(db, MAIN_WORKSPACE);
     expect(await mine.user.count()).toBe(10); // a equipe, a cliente e quem já reservou
     expect(await mine.tour.count()).toBe(3);
-    const ahead = { where: { startsAt: { gt: new Date() } } };
+    const ahead = { where: { startsAt: { gt: TOMORROW } } };
     expect(await mine.night.count(ahead)).toBe(await main.night.count(ahead));
     // Só a cópia tem passado, para mostrar pagamentos e presença
     expect(await mine.payment.count()).toBeGreaterThan(5);
@@ -133,7 +135,7 @@ describe("uma cópia não enxerga a outra", () => {
   it("o site público só mostra a principal, e cada cópia lê só o que é dela", async () => {
     const { copy } = await visitor();
     await forWorkspace(db, copy).tour.updateMany({ data: { priceCents: 100 } });
-    const filter = { startsAfter: new Date(), skip: 0, take: 100 };
+    const filter = { startsAfter: TOMORROW, skip: 0, take: 100 };
 
     const [mainTours, copyTours] = [await findTours(), await findTours(copy)];
     expect(mainTours.map((t) => t.priceCents)).not.toContain(100);

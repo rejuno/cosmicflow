@@ -5,6 +5,8 @@
  * - Com "menos movimento" ou "economia de dados", fica só a foto parada.
  */
 import { useEffect, useRef, useState } from "react";
+import { HOME } from "../../content/texts/home";
+import { useTexts } from "../../hooks/useSite";
 import { prefersReducedMotion } from "../../scenes/motion";
 
 const CLIPS = ["fogueira", "via-lactea", "amigos", "barracas", "montanha"];
@@ -23,6 +25,7 @@ function rewind(video: HTMLVideoElement) {
 }
 
 export default function Film() {
+  const t = useTexts(HOME).stage;
   const box = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -98,7 +101,7 @@ export default function Film() {
         type="button"
         className="film__pause motion-reduce:!hidden"
         aria-pressed={paused}
-        aria-label="Pausar vídeos de fundo"
+        aria-label={t.pause}
         onClick={() => {
           isPaused.current = !paused;
           setPaused(!paused);

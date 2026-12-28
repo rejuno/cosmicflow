@@ -6,19 +6,20 @@ import { ErrorCode } from "../../components/agency/LoadError";
 import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "../../components/agency/Logo";
 import Moon from "../../components/agency/Moon";
-import { SAO_JORGE } from "../../content/tours";
+import { HOME } from "../../content/texts/home";
+import { COMMON } from "../../content/texts/common";
+import { SAO_JORGE, toursIn } from "../../content/tours";
 import { useNextSkyScores, useSkyScoreQuery } from "../../hooks/queries";
-import { formatDay, formatScore, formatTime, formatWeekday } from "../../lib/format";
+import { useFormat, useSiteLanguage, useTexts } from "../../hooks/useSite";
 import { moonName, moonPhase } from "../../lib/moon";
-import { LEVEL_DOTS } from "../../lib/sky";
-import type { SkyLevel, SkyScore } from "../../services/types";
+import { LEVEL_DOTS, LEVEL_PHRASES } from "../../lib/sky";
+import type { SkyScore } from "../../services/types";
 
-const PHRASES: Record<SkyLevel, string> = {
-  good: "Noite linda para ver estrelas",
-  fair: "Dá para ver as estrelas mais fortes",
-  poor: "Céu fechado. Melhor outra noite",
-};
 function SkyPanel({ today }: { today: SkyScore }) {
+  const language = useSiteLanguage();
+  const t = HOME[language].sky;
+  const format = useFormat();
+  const place = toursIn(language).find(({ slug }) => slug === "familia")!.place.name;
   const next = useNextSkyScores(SAO_JORGE, today.date, 6);
   const [selected, setSelected] = useState(0);
   const nights = [today, ...next.map((query) => query.data)];
@@ -26,36 +27,36 @@ function SkyPanel({ today }: { today: SkyScore }) {
   const phase = moonPhase(night.date);
 
   return (
-    <section className="sky" aria-label="Nota do céu">
+    <section className="sky" aria-label={t.title}>
       <p className="sky__top">
         <LogoMark className="h-5 w-5" />
-        Céu {selected === 0 ? "de hoje" : `de ${formatDay(night.date)}`} · {SAO_JORGE.name}
+        {selected === 0 ? t.today : t.of(format.day(night.date))} · {place}
       </p>
       <div aria-live="polite" className="grid gap-3.5">
         <p className="sky__score">
-          <b>{night.score === null ? "–" : formatScore(night.score)}</b>
-          <span className="text-lilac">{night.score === null ? "sem nota" : "de 10"}</span>
+          <b>{night.score === null ? "–" : format.score(night.score)}</b>
+          <span className="text-lilac">{night.score === null ? t.noScore : t.outOf}</span>
         </p>
         <p className="sky__phrase">
           {night.score === null ? (
-            night.reason
+            (t.neverDark ?? night.reason)
           ) : (
             <>
               <i className={LEVEL_DOTS[night.level]} aria-hidden="true" />
-              {PHRASES[night.level]}
+              {LEVEL_PHRASES[language][night.level]}
             </>
           )}
         </p>
         <p className="flex items-center gap-2 text-sm text-lilac">
           <Moon phase={phase} />
-          {moonName(phase)}
+          {moonName(phase, language)}
           {night.score !== null &&
-            ` · ${night.moonIllumination}% iluminada · escurece às ${formatTime(night.darkStart)}`}
+            ` · ${t.lit(night.moonIllumination, format.time(night.darkStart))}`}
         </p>
       </div>
-      <div className="nights" role="group" aria-label="Próximas noites">
+      <div className="nights" role="group" aria-label={t.next}>
         {nights.map((item, i) => {
-          const day = i === 0 ? "Hoje" : item ? formatWeekday(item.date) : "…";
+          const day = i === 0 ? t.todayShort : item ? format.weekday(item.date) : "…";
           const score = item?.score ?? null;
           return (
             <button
@@ -65,13 +66,11 @@ function SkyPanel({ today }: { today: SkyScore }) {
               disabled={!item}
               aria-pressed={i === selected}
               aria-label={
-                item
-                  ? `${day}, ${score === null ? "sem nota" : `nota ${formatScore(score)}`}`
-                  : "Carregando"
+                item ? t.night(day, score === null ? null : format.score(score)) : t.waiting
               }
               onClick={() => setSelected(i)}
             >
-              <span className="night__value">{score === null ? "–" : formatScore(score)}</span>
+              <span className="night__value">{score === null ? "–" : format.score(score)}</span>
               <span className="night__track">
                 {item && item.score !== null && (
                   <i
@@ -86,7 +85,7 @@ function SkyPanel({ today }: { today: SkyScore }) {
         })}
       </div>
       <p className="sky__foot">
-        A nota junta nuvens, horário do escuro e a Lua. Previsão do{" "}
+        {t.foot}{" "}
         <a href="https://www.met.no/en" className="underline">
           MET Norway
         </a>
@@ -97,6 +96,9 @@ function SkyPanel({ today }: { today: SkyScore }) {
 }
 
 export default function SkyScoreTab() {
+  const t = useTexts(HOME).sky;
+  const common = useTexts(COMMON);
+  const format = useFormat();
   const [open, setOpen] = useState(false);
   const { data, error, isError, isFetching, refetch } = useSkyScoreQuery(SAO_JORGE);
   const panel = useRef<HTMLDivElement>(null);
@@ -127,11 +129,7 @@ export default function SkyScoreTab() {
   }, [open]);
 
   const score = data?.score ?? null;
-  const label = data
-    ? score === null
-      ? "Nota do céu de hoje: sem nota"
-      : `Nota do céu de hoje: ${formatScore(score)} de 10`
-    : "Nota do céu de hoje";
+  const label = data ? (score === null ? t.tabNoScore : t.tabScore(format.score(score))) : t.tab;
 
   return (
     <>
@@ -150,32 +148,30 @@ export default function SkyScoreTab() {
             d="M12 1.5 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"
           />
         </svg>
-        <span>{score !== null ? formatScore(score) : data || isError ? "–" : "…"}</span>
+        <span>{score !== null ? format.score(score) : data || isError ? "–" : "…"}</span>
       </button>
       <div ref={panel} id="score-panel" className="score-panel" hidden={!open}>
         {open &&
           (data ? (
             <SkyPanel today={data} />
           ) : (
-            <section className="sky" aria-label="Nota do céu" aria-live="polite">
+            <section className="sky" aria-label={t.title} aria-live="polite">
               {isError && !isFetching ? (
                 <>
-                  <p className="sky__phrase">Não conseguimos ler o céu agora.</p>
+                  <p className="sky__phrase">{t.failed}</p>
                   <ErrorCode error={error} />
                   <button
                     type="button"
                     className="btn justify-self-start"
                     onClick={() => refetch()}
                   >
-                    Tentar de novo
+                    {common.retry}
                   </button>
                 </>
               ) : (
                 <>
-                  <p className="sky__phrase">Lendo o céu de hoje…</p>
-                  <p className="text-sm text-lilac">
-                    Se for a primeira visita do dia, pode levar até 1 minuto.
-                  </p>
+                  <p className="sky__phrase">{t.reading}</p>
+                  <p className="text-sm text-lilac">{t.patience}</p>
                 </>
               )}
             </section>

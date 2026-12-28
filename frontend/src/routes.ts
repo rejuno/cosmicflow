@@ -5,6 +5,13 @@
  */
 import { index, layout, route } from "@react-router/dev/routes";
 import type { RouteConfig } from "@react-router/dev/routes";
+import { PUBLIC_PAGES, type PublicPage } from "./lib/language";
+
+// O mesmo arquivo em dois endereços: um por idioma. O id precisa ser diferente
+const inTwoLanguages = (page: PublicPage, file: string) => [
+  route(PUBLIC_PAGES[page].pt.slice(1), file),
+  route(PUBLIC_PAGES[page].en.slice(1), file, { id: `${page}-en` }),
+];
 
 export default [
   layout("layouts/RootLayout.tsx", [
@@ -15,9 +22,11 @@ export default [
   ]),
   // A Trilha Celeste mora neste endereço até as páginas ficarem prontas. Depois, passa para o "/"
   layout("layouts/AgencyLayout.tsx", [
-    route("trilha-celeste", "pages/Home/index.tsx"),
-    route("trilha-celeste/passeios", "pages/Tours/index.tsx"),
-    route("trilha-celeste/passeios/:slug", "pages/TourDetails/index.tsx"),
+    ...inTwoLanguages("home", "pages/Home/index.tsx"),
+    ...inTwoLanguages("tours", "pages/Tours/index.tsx"),
+    ...inTwoLanguages("tour", "pages/TourDetails/index.tsx"),
+    ...inTwoLanguages("explore", "pages/Explore/index.tsx"),
+    ...inTwoLanguages("about", "pages/About/index.tsx"),
     route("trilha-celeste/reservar", "pages/Reserve/index.tsx"),
     route("trilha-celeste/comprovante", "pages/Receipt/index.tsx"),
   ]),

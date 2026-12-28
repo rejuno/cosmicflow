@@ -3,48 +3,52 @@ import { useRef, useState } from "react";
 import Constellation from "../../components/agency/Constellation";
 import SiteLink from "../../components/agency/SiteLink";
 import SkillRadar from "../../components/agency/SkillRadar";
-import { GUIDES, type Guide } from "../../content/guides";
-import { LINKS } from "../../content/links";
+import { guidesIn, type Guide } from "../../content/guides";
 import { photoUrl } from "../../content/photos";
-import { TOURS } from "../../content/tours";
+import { HOME } from "../../content/texts/home";
+import { toursIn } from "../../content/tours";
 import { useNextNightsQuery } from "../../hooks/queries";
-import { formatDay, formatTime } from "../../lib/format";
+import { useFormat, useLinks, useSiteLanguage } from "../../hooks/useSite";
 
 type Card = { label: string; text: string; to: string; action: string };
 
 function useCards(guide: Guide): Card[] {
+  const language = useSiteLanguage();
+  const t = HOME[language].guides;
+  const links = useLinks();
+  const format = useFormat();
   const { data: nights } = useNextNightsQuery();
-  const tour = TOURS.find(({ slug }) => slug === guide.tour);
+  const tour = toursIn(language).find(({ slug }) => slug === guide.tour);
   const next = nights?.find((night) => night.guide.name === guide.name);
   const cards: Card[] = [];
   if (tour) {
     cards.push({
-      label: "Passeio que guia",
+      label: t.leads,
       text: tour.name,
-      to: LINKS.tour(tour.slug),
-      action: "Ver o passeio",
+      to: links.tour(tour.slug),
+      action: t.seeTour,
     });
   } else {
     cards.push({
-      label: "Fundação da agência",
-      text: "Conheça a nossa história",
-      to: LINKS.about,
-      action: "Conhecer",
+      label: t.founded,
+      text: t.story,
+      to: links.about,
+      action: t.seeStory,
     });
   }
   if (next) {
     cards.push({
-      label: "Próxima saída",
-      text: `${formatDay(next.date)}, às ${formatTime(next.startsAt)}`,
-      to: LINKS.chooseNight(next.tour.slug, next.date),
-      action: "Reservar",
+      label: t.next,
+      text: t.nextAt(format.day(next.date), format.time(next.startsAt)),
+      to: links.chooseNight(next.tour.slug, next.date),
+      action: t.book,
     });
   }
   cards.push({
-    label: "Ficou com dúvida?",
-    text: `Fale com ${guide.name.split(" ")[0]}`,
-    to: LINKS.contact,
-    action: "Entre em contato",
+    label: t.doubt,
+    text: t.talkTo(guide.name.split(" ")[0]),
+    to: links.contact,
+    action: t.contact,
   });
   return cards;
 }
@@ -131,17 +135,19 @@ function GuideColumn({
 }
 
 export default function Guides() {
+  const language = useSiteLanguage();
+  const t = HOME[language].guides;
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
     <section
       id="guias"
       className={`guides ${openId ? "has-open" : ""}`}
-      aria-label="Guias"
+      aria-label={t.label}
       onPointerLeave={(event) => event.pointerType === "mouse" && setOpenId(null)}
     >
-      <h2 className="sr-only">Quem vai com você</h2>
-      {GUIDES.map((guide) => (
+      <h2 className="sr-only">{t.title}</h2>
+      {guidesIn(language).map((guide) => (
         <GuideColumn
           key={guide.id}
           guide={guide}

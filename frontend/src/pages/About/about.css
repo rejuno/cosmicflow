@@ -1,0 +1,519 @@
+/* Sobre a agência: o mesmo céu, serras e títulos gigantes do Início */
+.trilha .about {
+  overflow: clip;
+}
+.trilha .about section {
+  position: relative;
+}
+.trilha .about [id] {
+  scroll-margin-top: 90px;
+}
+.trilha .about ul,
+.trilha .about ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trilha .about .section-title {
+  text-wrap: balance;
+}
+.trilha .about-credit {
+  font-size: 13px;
+  color: var(--lilac);
+}
+.trilha .about-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  text-align: center;
+  width: min(1180px, 100% - 112px);
+}
+.trilha .about-text .giant-title {
+  font-size: clamp(44px, 8vw, 124px);
+  text-wrap: balance;
+}
+.trilha .about-text p {
+  font-size: clamp(17px, 1.6vw, 22px);
+  max-width: 48ch;
+  text-wrap: balance;
+}
+
+/* topo: céu aberto e as serras */
+.trilha .about-hero {
+  min-height: calc(100svh - 69px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 40px 0 34vh;
+}
+.trilha .about-hero .ridges {
+  height: 36vh;
+}
+
+/* história: foto presa na tela, constelação no meio, capítulos passando */
+.trilha .about-story {
+  background: linear-gradient(#0b0820, var(--night));
+  padding-block: 110px 80px;
+}
+.trilha .about-story__grid {
+  --p: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) 130px minmax(0, 1fr);
+  gap: 0 28px;
+  margin-top: 24px;
+}
+.trilha .about-story__stage {
+  position: sticky;
+  top: calc(50svh - min(36svh, 290px) + 34px);
+  height: min(72svh, 580px);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--indigo);
+}
+.trilha .about-story__stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.07);
+  transition:
+    opacity 0.9s ease,
+    transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .about-story__stage img[data-active] {
+  opacity: 1;
+  transform: none;
+}
+.trilha .about-line {
+  position: relative;
+}
+.trilha .about-line svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.trilha .about-line polyline {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.trilha .about-line__lit {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 -20px calc(100% - var(--p) * 100%) -20px);
+}
+.trilha .about-line__lit polyline {
+  stroke: var(--pink);
+  stroke-width: 1.6;
+}
+.trilha .about-line i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #62578a;
+  transition:
+    background-color 0.4s ease,
+    box-shadow 0.6s ease,
+    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .about-line i[data-lit] {
+  background: #fff;
+  box-shadow:
+    0 0 0 5px rgba(244, 166, 160, 0.18),
+    0 0 22px 5px rgba(244, 166, 160, 0.5);
+}
+/* as três maiores marcam os capítulos */
+.trilha .about-line i:nth-of-type(2n) {
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+}
+.trilha .about-line i:nth-of-type(2n)[data-lit] {
+  scale: 1.2;
+  box-shadow:
+    0 0 0 9px rgba(244, 166, 160, 0.16),
+    0 0 34px 9px rgba(244, 166, 160, 0.55);
+}
+.trilha .about-line i:nth-of-type(1) {
+  left: 62%;
+  top: 3%;
+}
+.trilha .about-line i:nth-of-type(2) {
+  left: 28%;
+  top: 16.67%;
+}
+.trilha .about-line i:nth-of-type(3) {
+  left: 74%;
+  top: 33%;
+}
+.trilha .about-line i:nth-of-type(4) {
+  left: 60%;
+  top: 50%;
+}
+.trilha .about-line i:nth-of-type(5) {
+  left: 16%;
+  top: 66%;
+}
+.trilha .about-line i:nth-of-type(6) {
+  left: 46%;
+  top: 83.33%;
+}
+.trilha .about-line i:nth-of-type(7) {
+  left: 70%;
+  top: 97%;
+}
+.trilha .about-chapters {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.trilha .about-chapters li {
+  min-height: 82svh;
+  display: grid;
+  gap: 18px;
+  align-content: center;
+  transition: opacity 0.6s ease;
+}
+.trilha .about-chapters li > img {
+  display: none;
+}
+.trilha .about-chapters h3 {
+  font-size: clamp(34px, 3.6vw, 54px);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.trilha .about-chapters p {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 40ch;
+}
+.trilha .about-chapters .about-credit {
+  font-size: 13px;
+}
+
+/* frase sobre a foto inteira */
+.trilha .about-quote {
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding-top: 15svh;
+  overflow: hidden;
+  background: var(--night);
+}
+.trilha .about-quote > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.trilha .about-quote::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--night),
+    rgba(14, 11, 31, 0.25) 32%,
+    rgba(14, 11, 31, 0.12) 70%,
+    var(--night)
+  );
+}
+.trilha .about-quote .giant-title {
+  font-size: clamp(42px, 6.4vw, 100px);
+  text-shadow: 0 2px 34px rgba(14, 11, 31, 0.75);
+}
+.trilha .about-quote .about-credit {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: 20px;
+  color: #d3c9e2;
+}
+
+/* como é uma noite + números */
+.trilha .about-care {
+  background: linear-gradient(var(--night), color-mix(in oklab, var(--night) 55%, transparent));
+  padding-block: 100px;
+}
+.trilha .about .about-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px 48px;
+  margin-top: 56px;
+}
+.trilha .about-list svg {
+  width: 34px;
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trilha .about-list h3 {
+  font-variant-numeric: lining-nums;
+  font-size: 29px;
+  margin: 14px 0 8px;
+}
+.trilha .about-list p {
+  color: #cfc5de;
+  max-width: 34ch;
+}
+.trilha .about-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 32px;
+  margin: 96px 0 0;
+  min-height: 150px;
+}
+.trilha .about-numbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.trilha .about-numbers dd {
+  margin: 0;
+  font: 600 clamp(64px, 8vw, 116px)/0.9 var(--serif);
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.trilha .about-numbers dt {
+  color: #d3c9e2;
+}
+
+/* guias: cada um com a sua constelação */
+.trilha .about-guides {
+  padding-block: 96px 110px;
+  background: linear-gradient(color-mix(in oklab, var(--night) 55%, transparent), transparent 40%);
+}
+.trilha .about .about-guides__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 44px;
+}
+.trilha .about-guide {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+.trilha .about-guide__sky {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.trilha .about-guide__sky img {
+  --move: 0%;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 84%;
+  width: auto;
+  max-width: none;
+  transform: translateX(calc(-50% + var(--move)));
+  transition: opacity 0.45s ease;
+}
+.trilha .about-guide__sky img + img {
+  opacity: 0;
+}
+.trilha .about-guide--pegasus img:first-of-type {
+  --move: -2%;
+  height: 77%;
+}
+.trilha .about-guide--pegasus img + img {
+  height: 92%;
+}
+.trilha .about-guide:hover .about-guide__sky img {
+  opacity: 0;
+}
+.trilha .about-guide:hover .about-guide__sky img + img {
+  opacity: 1;
+}
+.trilha .about-guide .constellation {
+  left: 50%;
+  top: 0;
+  width: 400px;
+  max-width: none;
+  height: 400px;
+  transform: translate(-50%, -6%);
+}
+.trilha .about-guide:hover .constellation polyline {
+  animation: about-trace 1.8s ease-out;
+}
+@keyframes about-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.trilha .about-guide .constellation circle {
+  transition: fill 0.3s ease;
+}
+.trilha .about-guide:hover .constellation circle {
+  fill: var(--pink);
+}
+.trilha .about-guide h3 {
+  font-size: clamp(32px, 3.2vw, 44px);
+}
+.trilha .about-guide > p {
+  max-width: 38ch;
+}
+.trilha .about-guide .about-guide__role {
+  color: #ffd0cb;
+  margin: 4px 0 12px;
+}
+.trilha .about-guide .btn {
+  margin-top: 18px;
+}
+.trilha .about-guides .about-credit {
+  margin-top: 36px;
+  color: #e3d8ea;
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .trilha .about-guide__sky {
+    height: 32vw;
+  }
+  .trilha .about-guide .constellation {
+    width: 30vw;
+    height: 30vw;
+  }
+}
+
+/* perguntas e contato */
+.trilha .about-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 72px;
+  align-items: start;
+}
+.trilha .about-questions {
+  background: linear-gradient(
+    transparent,
+    rgba(14, 11, 31, 0.74) 24%,
+    rgba(14, 11, 31, 0.74) 76%,
+    transparent
+  );
+  padding-block: 150px 120px;
+}
+.trilha .about-questions details {
+  border-bottom: 1px solid var(--line);
+  padding: 22px 0;
+}
+.trilha .about-questions summary {
+  cursor: pointer;
+  font: 600 25px/1.25 var(--serif);
+}
+.trilha .about-questions summary:hover {
+  color: var(--pink);
+}
+.trilha .about-questions details p {
+  margin-top: 10px;
+  color: #cfc5de;
+}
+.trilha .about-contact {
+  padding-block: 100px 140px;
+}
+.trilha .about-contact .giant-title {
+  font-size: clamp(50px, 7vw, 104px);
+  margin-bottom: 26px;
+}
+.trilha .about-contact__note {
+  display: grid;
+  gap: 24px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: rgba(14, 11, 31, 0.72);
+}
+
+/* com a cena ligada, só o capítulo da vez fica aceso */
+@media (min-width: 900px) {
+  .trilha .about-story__grid[data-story] li:not([data-active]) {
+    opacity: 0.38;
+  }
+}
+@media (max-width: 899px) {
+  .trilha .about-story {
+    padding-block: 72px 40px;
+  }
+  .trilha .about-story__grid {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 16px;
+  }
+  .trilha .about-story__photos {
+    display: none;
+  }
+  .trilha .about-chapters li {
+    min-height: 0;
+    padding-block: 36px;
+    align-content: start;
+  }
+  .trilha .about-chapters li > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--r);
+  }
+  .trilha .about .about-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 28px;
+  }
+  .trilha .about-numbers {
+    margin-top: 72px;
+  }
+  .trilha .about .about-guides__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+  }
+  .trilha .about-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+@media (max-width: 639px) {
+  .trilha .about-text {
+    width: calc(100% - 32px);
+  }
+  .trilha .about .about-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .about-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trilha .about-care,
+  .trilha .about-guides {
+    padding-block: 72px;
+  }
+  .trilha .about-questions {
+    padding-block: 100px;
+  }
+  .trilha .about-quote > img {
+    object-position: 71% 100%;
+  }
+  .trilha .about-guide__sky {
+    height: 400px;
+  }
+  .trilha .about-contact {
+    padding-block: 60px 80px;
+  }
+  .trilha .about-contact__note {
+    padding: 22px;
+  }
+}
+.trilha .about-contact .giant-title em {
+  white-space: nowrap;
+}
