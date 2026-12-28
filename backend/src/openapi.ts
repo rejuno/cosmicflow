@@ -81,6 +81,7 @@ import {
 } from "./schemas/skyWatch.ts";
 import { prepBody, reportBody, swapBody } from "./schemas/fieldWork.ts";
 import { daysOff, guideHome, nightsDone } from "./schemas/guide.ts";
+import { financeQuery, financeResponse } from "./schemas/finance.ts";
 import { messageList } from "./schemas/messages.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
@@ -896,6 +897,39 @@ export const openapi = {
           403: error("Só a dona reserva por alguém"),
           404: error("Noite não encontrada"),
           409: error("Sem vagas, noite fechada, reserva repetida ou e-mail já cadastrado"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/finance": {
+      get: {
+        operationId: "getFinance",
+        summary: "Recebido, a conferir e previsto, pela data do passeio. Só para a dona",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(financeQuery),
+        responses: {
+          200: ok("Os números do período e o gráfico das semanas", financeResponse),
+          400: error("O período não existe"),
+          ...NO_LOGIN,
+          403: error("Só a dona vê o financeiro"),
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/agenda/finance/sheet": {
+      get: {
+        operationId: "exportFinance",
+        summary: "A planilha do período, com uma linha por noite aberta. Só para a dona",
+        description: "Cada download entra no registro.",
+        ...NEEDS_LOGIN,
+        parameters: queryParameters(financeQuery),
+        responses: {
+          200: SHEET,
+          400: error("O período não existe"),
+          ...NO_LOGIN,
+          403: error("Só a dona baixa planilhas"),
           ...TOO_MANY,
           ...INTERNAL,
         },

@@ -51,6 +51,7 @@ describe("Rotas", () => {
           { path: "trilha-celeste/conta/reservas", file: "pages/Office/Bookings.tsx" },
           { path: "trilha-celeste/conta/clientes", file: "pages/Office/Customers.tsx" },
           { path: "trilha-celeste/conta/cliente", file: "pages/Office/Customer.tsx" },
+          { path: "trilha-celeste/conta/financeiro", file: "pages/Office/Finance.tsx" },
           { path: "trilha-celeste/conta/passeios", file: "pages/Office/Tours.tsx" },
           { path: "trilha-celeste/conta/equipe", file: "pages/Office/Team.tsx" },
           { path: "trilha-celeste/conta/ceu", file: "pages/Office/Sky.tsx" },

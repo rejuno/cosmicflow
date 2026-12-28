@@ -63,6 +63,7 @@ erDiagram
         enum cancel_reason "customer, sky"
         text guide_note "recado para o guia"
         text attendance "came, missed ou vazio"
+        bool paid "mantido por um gatilho"
         uuid idempotency_key "única por cliente"
     }
     travelers {
@@ -148,6 +149,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | A pessoa não reserva a mesma noite duas vezes | Índice único em `customer_id` e `night_id`, só para reservas que ocupam vaga |
 | Clique duplo não cria duas reservas | Índice único em `customer_id` e `idempotency_key` |
 | Cada reserva tem só um pagamento válido | Índice único em `booking_id`, só onde `undone_at` está vazio |
+| A reserva diz se está paga, e combina com os pagamentos | Gatilho em `payments`, que atualiza `paid` ([decisão 0023](decisoes/0023-medir-antes-de-otimizar.md)) |
 | O link de remarcação não se repete | `token_hash` único. O código original nunca é guardado. |
 | Cada reserva tem só um link aberto | Índice único em `booking_id`, só onde `closed_at` está vazio |
 | O mesmo alerta não sai duas vezes | Índice único em `night_id` e na nota do céu |

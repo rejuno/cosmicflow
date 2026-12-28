@@ -59,7 +59,7 @@ interface Details {
   payment_received: PaymentFacts;
   payment_undone: PaymentFacts;
   attendance_marked: { code: string; attendance: Attendance | null };
-  sheet_downloaded: { sheet: "bookings" | "customers"; rows: number };
+  sheet_downloaded: { sheet: Sheet; rows: number };
   night_cancelled: {
     tour: string;
     date: string;
@@ -110,6 +110,13 @@ function describeChange({ field, from, to }: Change): string {
       return `vagas de ${from} para ${to}`;
   }
 }
+const SHEETS = {
+  bookings: "de reservas",
+  customers: "de clientes",
+  finance: "do financeiro",
+};
+export type Sheet = keyof typeof SHEETS;
+
 const describeNight = ({ tour, date }: NightFacts) => `na noite de ${day(date)}, ${tour}`;
 const describeChanges = (changes: Change[]) => LIST.format(changes.map(describeChange));
 
@@ -175,8 +182,7 @@ export function describeEvent({ kind, details }: AuditEvent): string {
       return `${details.again ? "Corrigiu" : "Enviou"} o relatório ${describeNight(details).replace("na", "da")}`;
     case "sheet_downloaded": {
       const { sheet, rows } = details;
-      const what = sheet === "bookings" ? "reservas" : "clientes";
-      return `Baixou a planilha de ${what}, com ${rows === 1 ? "1 linha" : `${rows} linhas`}`;
+      return `Baixou a planilha ${SHEETS[sheet]}, com ${rows === 1 ? "1 linha" : `${rows} linhas`}`;
     }
   }
 }

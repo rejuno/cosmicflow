@@ -63,6 +63,7 @@ const OFFICE: { name: string; items: MenuItem[] }[] = [
     items: [
       { to: LINKS.customers, label: "Clientes", icon: "heart" },
       { to: LINKS.team, label: "Equipe", icon: "people" },
+      { to: LINKS.finance, label: "Financeiro", icon: "finance" },
     ],
   },
   {

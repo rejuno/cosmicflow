@@ -28,6 +28,7 @@ export default {
     "/trilha-celeste/conta/reservas",
     "/trilha-celeste/conta/clientes",
     "/trilha-celeste/conta/cliente",
+    "/trilha-celeste/conta/financeiro",
     "/trilha-celeste/conta/passeios",
     "/trilha-celeste/conta/equipe",
     "/trilha-celeste/conta/ceu",

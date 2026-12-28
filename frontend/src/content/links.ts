@@ -39,6 +39,7 @@ export const LINKS = {
   bookingsWaiting: "/trilha-celeste/conta/reservas?periodo=todas&situacao=esperando",
   customers: "/trilha-celeste/conta/clientes",
   customer: (id: string) => `/trilha-celeste/conta/cliente?cliente=${id}`,
+  finance: "/trilha-celeste/conta/financeiro",
   officeTours: "/trilha-celeste/conta/passeios",
   team: "/trilha-celeste/conta/equipe",
   sky: "/trilha-celeste/conta/ceu",

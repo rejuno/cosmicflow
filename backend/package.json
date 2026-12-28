@@ -21,6 +21,7 @@
     "pretypecheck": "prisma generate",
     "test:db": "vitest run --config vitest.db.config.ts",
     "pretest:db": "prisma generate",
+    "measure": "node scripts/measure-finance.ts",
     "db:up": "docker compose -f ../compose.yaml up -d --wait",
     "db:down": "docker compose -f ../compose.yaml down",
     "db:setup": "prisma generate && prisma migrate deploy && node prisma/seed.ts",

@@ -248,6 +248,16 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que passou o dia seguinte ao passeio, **então** o guia já não vê os telefones do grupo.
 - **Dado** que a luz vermelha está ligada, **então** a tela inteira usa só vermelho e preto, até o guia desligar.
 
+## 21. O financeiro
+- **Dado** um pagamento, **então** ele conta no dia do passeio, não no dia em que foi pago.
+- **Dado** que o passeio começou e não há pagamento nem falta, **então** a reserva está a conferir. Antes do início, ela é prevista.
+- **Dado** que a pessoa faltou, cancelou ou ainda escolhe a data, **então** a reserva não entra em nenhum valor.
+- **Dado** que um pagamento foi desfeito, **então** ele deixa de contar.
+- **Dado** qualquer período, **então** a soma dos passeios e a soma das formas de pagamento dão o total recebido, igual a somar as reservas uma a uma.
+- **Dado** que não há ninguém no período, **então** o valor médio não aparece, em vez de mostrar zero.
+- **Dado** que quem pede é o guia ou o cliente, **então** o servidor recusa.
+- **Dado** que a dona baixa a planilha, **então** o download entra no registro.
+
 ## O que ainda não está na demonstração
 
 Dois casos da regra 5 foram descobertos ao escrever este documento e entram na versão com banco de dados:
