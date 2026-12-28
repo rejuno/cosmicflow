@@ -1,10 +1,10 @@
 // O PERFIL COMPLETO DO GUIA, com as próximas noites em que ainda cabe alguém
 import { useEffect, useId, useRef } from "react";
 import type { Guide } from "../../content/guides";
-import { LINKS } from "../../content/links";
 import { photoUrl } from "../../content/photos";
+import { COMMON } from "../../content/texts/common";
 import { useNextNightsQuery } from "../../hooks/queries";
-import { formatShortDate } from "../../lib/format";
+import { useFormat, useLinks, useTexts } from "../../hooks/useSite";
 import Constellation from "./Constellation";
 import Photo from "./Photo";
 import Score from "./Score";
@@ -13,6 +13,9 @@ import SkillRadar from "./SkillRadar";
 import "./guide-profile.css";
 
 export default function GuideDialog({ guide, onClose }: { guide: Guide; onClose: () => void }) {
+  const links = useLinks();
+  const format = useFormat();
+  const t = useTexts(COMMON);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
@@ -45,7 +48,7 @@ export default function GuideDialog({ guide, onClose }: { guide: Guide; onClose:
         <button
           type="button"
           className="guide-profile__close"
-          aria-label="Fechar"
+          aria-label={t.close}
           onClick={onClose}
         >
           <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -72,17 +75,17 @@ export default function GuideDialog({ guide, onClose }: { guide: Guide; onClose:
           <SkillRadar skills={guide.skills} open />
           {tours.length > 0 && (
             <p>
-              <b>Conduz:</b> {tours.join("; ")}.
+              <b>{t.guide.leads}</b> {tours.join("; ")}.
             </p>
           )}
           {open.length > 0 && (
             <section>
-              <h3>Próximas noites com vaga</h3>
+              <h3>{t.guide.nextNights}</h3>
               <ul>
                 {open.map(({ id, date, tour, sky }) => (
                   <li key={id}>
-                    <SiteLink to={LINKS.chooseNight(tour.slug, date)} onClick={onClose}>
-                      <b>{formatShortDate(date)}</b>
+                    <SiteLink to={links.chooseNight(tour.slug, date)} onClick={onClose}>
+                      <b>{format.shortDate(date)}</b>
                       <span>{tour.name}</span>
                       <Score sky={sky} />
                     </SiteLink>

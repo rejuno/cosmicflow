@@ -1,17 +1,22 @@
 /* O topo com a foto e a busca de saídas. */
+import { RisingTitle } from "../../components/agency/Emphasis";
 import Photo from "../../components/agency/Photo";
-import RisingWords from "../../components/agency/RisingWords";
 import { findPhoto, photoUrl } from "../../content/photos";
-import { TOURS } from "../../content/tours";
+import { COMMON } from "../../content/texts/common";
+import { TOURS_PAGE } from "../../content/texts/tours";
+import { toursIn } from "../../content/tours";
 import { useToursQuery } from "../../hooks/queries";
+import { useSiteLanguage } from "../../hooks/useSite";
 import { MAX_PEOPLE, type Search, type When } from "../../lib/departures";
-import { plural } from "../../lib/format";
 
 const COVER = findPhoto("tripe-via-lactea");
 const PEOPLE = Array.from({ length: MAX_PEOPLE }, (_, i) => i + 1);
 
 export default function Hero({ onSearch }: { onSearch: (search: Search) => void }) {
-  const tours = useToursQuery().data ?? TOURS;
+  const language = useSiteLanguage();
+  const t = TOURS_PAGE[language].hero;
+  const common = COMMON[language];
+  const tours = useToursQuery().data ?? toursIn(language);
 
   return (
     <section className="tours-hero">
@@ -25,17 +30,12 @@ export default function Hero({ onSearch }: { onSearch: (search: Search) => void 
       />
       <div className="wrap">
         <h1 className="giant-title">
-          <RisingWords text="Escolha a sua" />{" "}
-          <em>
-            <RisingWords text="noite de estrelas" from={3} />
-          </em>
+          <RisingTitle text={t.title} />
         </h1>
-        <p className="tours-hero__text">
-          Passeios em grupos pequenos na Chapada dos Veadeiros. Você reserva agora e paga só no dia.
-        </p>
+        <p className="tours-hero__text">{t.text}</p>
         <form
           className="tour-search"
-          aria-label="Buscar saídas"
+          aria-label={t.search}
           onSubmit={(event) => {
             event.preventDefault();
             const fields = new FormData(event.currentTarget);
@@ -47,27 +47,29 @@ export default function Hero({ onSearch }: { onSearch: (search: Search) => void 
           }}
         >
           <div className="field">
-            <label htmlFor="when">Quando</label>
+            <label htmlFor="when">{t.when}</label>
             <select id="when" name="when">
-              <option value="any">Qualquer data</option>
-              <option value="week">Próximos 7 dias</option>
-              <option value="weekend">Fim de semana</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="people">Quem vai</label>
-            <select id="people" name="people">
-              {PEOPLE.map((count) => (
-                <option key={count} value={count}>
-                  {plural(count, "pessoa", "pessoas")}
+              {t.whenOptions.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
                 </option>
               ))}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="tour">Passeio</label>
+            <label htmlFor="people">{t.people}</label>
+            <select id="people" name="people">
+              {PEOPLE.map((count) => (
+                <option key={count} value={count}>
+                  {common.people(count)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="tour">{t.tour}</label>
             <select id="tour" name="tour">
-              <option value="all">Todos os passeios</option>
+              <option value="all">{t.allTours}</option>
               {tours.map(({ slug, name }) => (
                 <option key={slug} value={slug}>
                   {name}
@@ -76,7 +78,7 @@ export default function Hero({ onSearch }: { onSearch: (search: Search) => void 
             </select>
           </div>
           <button className="btn btn--primary" type="submit">
-            Ver saídas
+            {t.submit}
           </button>
         </form>
       </div>

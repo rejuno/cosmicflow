@@ -8,17 +8,11 @@ import type { ReactNode, Ref } from "react";
 import Moon from "../../components/agency/Moon";
 import WatchSky from "../../components/agency/WatchSky";
 import SiteLink from "../../components/agency/SiteLink";
-import { LINKS } from "../../content/links";
+import { COMMON } from "../../content/texts/common";
+import { TOUR_PAGE } from "../../content/texts/tour";
+import { useFormat, useLinks, useSiteLanguage, useTexts } from "../../hooks/useSite";
 import { withChoice } from "../../lib/bookingChoice";
 import { bestNight } from "../../lib/departures";
-import {
-  formatDatePart,
-  formatHour,
-  formatLongDate,
-  formatPrice,
-  formatScore,
-  plural,
-} from "../../lib/format";
 import { moonHint, moonName, moonPhase } from "../../lib/moon";
 import { LEVEL_DOTS } from "../../lib/sky";
 import type { Night } from "../../services/types";
@@ -54,14 +48,16 @@ function NightOption({
   checked: boolean;
   onChange: () => void;
 }) {
+  const t = useTexts(TOUR_PAGE).booking;
+  const format = useFormat();
   const { date, freeSeats, sky } = night;
   const fits = freeSeats >= people;
-  const score = sky.status === "available" ? formatScore(sky.score) : null;
+  const score = sky.status === "available" ? format.score(sky.score) : null;
   const detail = !fits
     ? freeSeats === 0
-      ? "lotada"
-      : `só ${plural(freeSeats, "vaga", "vagas")}`
-    : (score ?? (sky.status === "too_early" ? "sem nota" : "sem previsão"));
+      ? t.full
+      : t.only(freeSeats)
+    : (score ?? (sky.status === "too_early" ? t.noScore : t.noForecast));
 
   return (
     <label className="night-option">
@@ -71,24 +67,27 @@ function NightOption({
         checked={checked}
         disabled={!fits}
         onChange={onChange}
-        aria-label={`${formatLongDate(date)}, ${fits && score ? `nota do céu ${score}` : detail}`}
+        aria-label={`${format.longDate(date)}, ${fits && score ? t.score(score) : detail}`}
       />
-      <span>{formatDatePart(date, { weekday: "short" })}</span>
-      <b>
-        {Number(date.slice(8))} {formatDatePart(date, { month: "short" })}
-      </b>
+      <span>{format.datePart(date, { weekday: "short" })}</span>
+      <b>{format.dayMonth(date)}</b>
       <small>
         {fits && sky.status === "available" && (
           <i className={LEVEL_DOTS[sky.level]} aria-hidden="true" />
         )}
         {detail}
-        {best && " melhor"}
+        {best && t.best}
       </small>
     </label>
   );
 }
 
 function Summary({ night, people, slug }: { night: Night; people: number; slug: string }) {
+  const language = useSiteLanguage();
+  const t = TOUR_PAGE[language].booking;
+  const common = COMMON[language];
+  const links = useLinks();
+  const format = useFormat();
   const { date, startsAt, freeSeats, sky, tour } = night;
   const phase = moonPhase(date);
   return (
@@ -97,43 +96,47 @@ function Summary({ night, people, slug }: { night: Night; people: number; slug: 
         <Moon phase={phase} size={34} />
         <p>
           <b>
-            {formatLongDate(date)}, {formatHour(startsAt)}
+            {format.longDate(date)}, {format.hour(startsAt)}
           </b>
-          {moonName(phase)}. {moonHint(phase)}.{" "}
-          {freeSeats === 1 ? "Última vaga" : `${freeSeats} vagas`}.
-          {sky.status === "too_early" && " A nota do céu sai 7 dias antes."}
+          {moonName(phase, language)}. {moonHint(phase, language)}.{" "}
+          {freeSeats === 1 ? common.lastSeat : common.seats(freeSeats)}.
+          {sky.status === "too_early" && t.scoreLater}
         </p>
       </div>
       <WatchSky
         key={night.id}
         night={night}
         sky={sky}
-        signIn={withChoice(LINKS.signIn, { tour: slug, date, people })}
+        signIn={withChoice(links.signIn, { tour: slug, date, people })}
       />
       <p className="booking__total">
-        <span>Total no dia</span>
-        <b>{formatPrice(tour.priceCents * people)}</b>
+        <span>{t.total}</span>
+        <b>{format.price(tour.priceCents * people)}</b>
       </p>
       <SiteLink
-        to={withChoice(LINKS.book, { tour: slug, date, people })}
+        to={withChoice(links.book, { tour: slug, date, people })}
         className="btn btn--primary"
       >
-        Reservar esta noite
+        {t.submit}
       </SiteLink>
-      <p className="booking__note">Você não paga nada agora. Cancele grátis até 48h antes.</p>
+      <p className="booking__note">{t.note}</p>
     </>
   );
 }
 
 function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: Props) {
+  const language = useSiteLanguage();
+  const t = TOUR_PAGE[language].booking;
+  const common = COMMON[language];
+  const links = useLinks();
   const [showAll, setShowAll] = useState(false);
 
   if (nights.length === 0) {
     return (
       <>
-        <p className="booking__empty">Sem datas abertas agora.</p>
-        <SiteLink to={LINKS.contact} className="btn">
-          Falar com a agência
+        <p className="booking__empty">{t.noDates}</p>
+        <SiteLink to={links.contact} className="btn">
+          {common.talk}
         </SiteLink>
       </>
     );
@@ -147,9 +150,9 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
   if (!selected) {
     return (
       <>
-        <p className="booking__empty">Todas as noites abertas estão lotadas.</p>
-        <SiteLink to={LINKS.contact} className="btn">
-          Falar com a agência
+        <p className="booking__empty">{t.allFull}</p>
+        <SiteLink to={links.contact} className="btn">
+          {common.talk}
         </SiteLink>
       </>
     );
@@ -158,11 +161,11 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
   return (
     <>
       <div className="booking__people">
-        <span id="people-label">Pessoas</span>
+        <span id="people-label">{t.people}</span>
         <div role="group" aria-labelledby="people-label">
           <button
             type="button"
-            aria-label="Menos uma pessoa"
+            aria-label={t.fewer}
             disabled={people <= 1}
             onClick={() => onChoose({ people: people - 1 })}
           >
@@ -171,7 +174,7 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
           <output aria-live="polite">{people}</output>
           <button
             type="button"
-            aria-label="Mais uma pessoa"
+            aria-label={t.more}
             disabled={people >= maxPeople}
             onClick={() => onChoose({ people: people + 1 })}
           >
@@ -180,7 +183,7 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
         </div>
       </div>
       <fieldset className="booking__nights">
-        <legend>Escolha a noite</legend>
+        <legend>{t.choose}</legend>
         <div>
           {visible.map((night) => (
             <NightOption
@@ -195,7 +198,7 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
         </div>
         {visible.length < nights.length && (
           <button type="button" className="booking__more" onClick={() => setShowAll(true)}>
-            Ver mais {plural(nights.length - visible.length, "data", "datas")}
+            {t.seeMore(nights.length - visible.length)}
           </button>
         )}
       </fieldset>
@@ -205,14 +208,15 @@ function Ready({ slug, nights, selected, linked, people, maxPeople, onChoose }: 
 }
 
 export default function Booking(props: Props) {
+  const t = useTexts(TOUR_PAGE).booking;
   const { ref, price, status, error, onRetry } = props;
   return (
-    <aside ref={ref} id="reservar" className="booking" aria-label="Reservar">
+    <aside ref={ref} id="reservar" className="booking" aria-label={t.label}>
       <p>{price}</p>
       {status === "ready" && <Ready {...props} />}
       {status === "loading" && (
         <div className="booking__waiting" role="status">
-          <p>Buscando as noites… Se for a primeira visita do dia, pode levar até 1 minuto.</p>
+          <p>{t.waiting}</p>
           <div aria-hidden="true">
             {Array.from({ length: FIRST_NIGHTS }, (_, i) => (
               <i key={i} />
@@ -222,11 +226,7 @@ export default function Booking(props: Props) {
       )}
       {status === "error" && (
         <div className="booking__empty" role="alert">
-          <LoadError
-            message="Não conseguimos buscar as noites agora."
-            error={error}
-            onRetry={onRetry}
-          />
+          <LoadError message={t.failed} error={error} onRetry={onRetry} />
         </div>
       )}
     </aside>

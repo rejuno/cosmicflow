@@ -27,7 +27,7 @@ function Event({ night }: { night: AgendaNight }) {
     `às ${formatHour(startsAt)}`,
     `com ${guide.name}`,
     cancelled ? "cancelada" : `${takenSeats} de ${seats} vagas`,
-    level && `${LEVEL_NAMES[level.level]}, nota ${formatScore(level.score)}`,
+    level && `${LEVEL_NAMES.pt[level.level]}, nota ${formatScore(level.score)}`,
   ].filter(Boolean);
 
   return (
@@ -97,7 +97,7 @@ export default function MonthGrid({ month, today, nights, onOpen }: Props) {
         {(["good", "fair", "poor"] as const).map((level) => (
           <span key={level}>
             <i className={LEVEL_DOTS[level]} />
-            {LEVEL_NAMES[level]}
+            {LEVEL_NAMES.pt[level]}
           </span>
         ))}
         <span>

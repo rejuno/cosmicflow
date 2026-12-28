@@ -1,14 +1,16 @@
 /*
  * MOLDURA DAS PÁGINAS DA TRILHA CELESTE: cabeçalho, céu 3D ao fundo e o miolo da página atual.
- * O CosmicDay continua com a dele (RootLayout) até virar a página "Explorar o céu".
+ * O CosmicDay continua com a dele (RootLayout) até a Trilha Celeste passar para o "/".
  */
 import { useEffect, useRef } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
 import Header from "../components/agency/Header";
 import Intro from "../components/agency/Intro";
+import { COMMON } from "../content/texts/common";
+import { useTexts } from "../hooks/useSite";
 import "../styles/agency.css";
 
-// O <html> desta parte do site é em português (lido em root.tsx)
+// O <html> desta parte do site é em português, menos nos endereços em inglês (veja root.tsx)
 export const handle = { lang: "pt-BR" };
 
 export const links = () => [
@@ -22,6 +24,7 @@ export const links = () => [
 ];
 
 export default function AgencyLayout() {
+  const t = useTexts(COMMON);
   const root = useRef<HTMLDivElement>(null);
 
   // O céu é um extra: carrega depois da página, e sem ele fica o fundo escuro
@@ -45,7 +48,7 @@ export default function AgencyLayout() {
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-star focus:px-4 focus:py-2 focus:!text-night"
       >
-        Pular para o conteúdo
+        {t.skip}
       </a>
       <Intro />
       <Header />

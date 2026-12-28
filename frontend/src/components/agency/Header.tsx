@@ -1,25 +1,25 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
-import { LINKS } from "../../content/links";
+import { COMMON } from "../../content/texts/common";
 import { useMe } from "../../hooks/session";
+import { useLinks, useTexts } from "../../hooks/useSite";
+import LanguageSwitch from "./LanguageSwitch";
 import { LogoMark } from "./Logo";
 import SiteLink from "./SiteLink";
-
-const MENU = [
-  { to: LINKS.home, label: "Início" },
-  { to: LINKS.tours, label: "Passeios" },
-  { to: LINKS.explore, label: "Explorar o céu" },
-  { to: LINKS.about, label: "Sobre" },
-];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const { data: me } = useMe();
+  const links = useLinks();
+  const t = useTexts(COMMON).header;
   const menu = [
-    ...MENU,
+    { to: links.home, label: t.home },
+    { to: links.tours, label: t.tours },
+    { to: links.explore, label: t.explore },
+    { to: links.about, label: t.about },
     me
-      ? { to: LINKS.account, label: `Olá, ${me.name.split(" ")[0]}` }
-      : { to: LINKS.signIn, label: "Entrar" },
+      ? { to: links.account, label: t.hello(me.name.split(" ")[0]) }
+      : { to: links.signIn, label: t.signIn },
   ];
   // Ao gerar a página pronta, o endereço vem com uma barra no fim
   const pathname = useLocation().pathname.replace(/(.)\/$/, "$1");
@@ -29,7 +29,7 @@ export default function Header() {
     <header className="header" data-open={open}>
       <div className="wrap header__bar">
         <SiteLink
-          to={LINKS.home}
+          to={links.home}
           className="inline-flex items-center gap-2.5 whitespace-nowrap font-display text-2xl font-bold leading-none no-underline"
         >
           <LogoMark className="h-7 w-7 flex-none" />
@@ -42,9 +42,9 @@ export default function Header() {
           aria-controls="menu"
           onClick={() => setOpen(!open)}
         >
-          Menu
+          {t.menu}
         </button>
-        <nav className="menu" id="menu" aria-label="Principal">
+        <nav className="menu" id="menu" aria-label={t.label}>
           {menu.map(({ to, label }) => (
             <SiteLink
               key={to}
@@ -56,6 +56,7 @@ export default function Header() {
             </SiteLink>
           ))}
         </nav>
+        <LanguageSwitch />
       </div>
     </header>
   );

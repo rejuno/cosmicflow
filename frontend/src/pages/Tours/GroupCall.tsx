@@ -1,11 +1,17 @@
+import Emphasis from "../../components/agency/Emphasis";
 import Photo from "../../components/agency/Photo";
 import SiteLink from "../../components/agency/SiteLink";
-import { LINKS } from "../../content/links";
 import { findPhoto, photoUrl } from "../../content/photos";
+import { COMMON } from "../../content/texts/common";
+import { TOURS_PAGE } from "../../content/texts/tours";
+import { useLinks, useTexts } from "../../hooks/useSite";
 
 const PHOTO = findPhoto("amigos-luzes");
 
 export default function GroupCall() {
+  const t = useTexts(TOURS_PAGE).group;
+  const common = useTexts(COMMON);
+  const links = useLinks();
   return (
     <section className="group-call">
       <Photo
@@ -17,14 +23,11 @@ export default function GroupCall() {
       />
       <div className="wrap" data-reveal-group>
         <h2 className="section-title">
-          Uma noite só <em>para o seu grupo</em>
+          <Emphasis text={t.title} />
         </h2>
-        <p>
-          Aniversário, pedido de casamento, escola ou empresa. Conte a ideia e a gente monta o
-          passeio.
-        </p>
-        <SiteLink to={LINKS.contact} className="btn btn--primary">
-          Falar com a agência
+        <p>{t.text}</p>
+        <SiteLink to={links.contact} className="btn btn--primary">
+          {common.talk}
         </SiteLink>
       </div>
     </section>

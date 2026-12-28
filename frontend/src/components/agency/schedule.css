@@ -72,3 +72,8 @@
     left: 74px;
   }
 }
+/* "10:30 PM" é mais largo que "22h30" */
+.trilha .tour-schedule:lang(en) .tour-schedule__time {
+  font-size: 21px;
+  line-height: 30px;
+}

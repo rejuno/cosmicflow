@@ -3,8 +3,10 @@
  * o leitor de tela pula, porque o perfil completo tem tudo isso e mais.
  */
 import { useEffect, useRef } from "react";
-import { SKILLS, type Guide } from "../../content/guides";
+import { SKILLS_IN, type Guide } from "../../content/guides";
 import { photoUrl } from "../../content/photos";
+import { COMMON } from "../../content/texts/common";
+import { useTexts } from "../../hooks/useSite";
 import Photo from "./Photo";
 import "./guide-profile.css";
 
@@ -22,7 +24,9 @@ type Props = {
 
 export default function GuideCard({ guide, anchor, onOpen, onHide, ...pointer }: Props) {
   const card = useRef<HTMLDivElement>(null);
-  const best = SKILLS.map((name, i) => ({ name, value: guide.skills[i] }))
+  const t = useTexts(COMMON).guide;
+  const best = useTexts(SKILLS_IN)
+    .map((name, i) => ({ name, value: guide.skills[i] }))
     .sort((a, b) => b.value - a.value)
     .slice(0, 3);
 
@@ -75,7 +79,7 @@ export default function GuideCard({ guide, anchor, onOpen, onHide, ...pointer }:
         ))}
       </ul>
       <button type="button" className="btn btn--primary" tabIndex={-1} onClick={onOpen}>
-        Ver perfil completo
+        {t.profile}
       </button>
     </div>
   );

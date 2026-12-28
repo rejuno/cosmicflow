@@ -3,9 +3,13 @@
  * Os textos vão prontos no HTML. Preços, saídas e notas do céu são buscados no navegador.
  */
 import { useEffect, useRef, useState } from "react";
+import Emphasis from "../../components/agency/Emphasis";
 import Footer from "../../components/agency/Footer";
 import TourCards from "../../components/agency/TourCards";
+import { TOURS_PAGE } from "../../content/texts/tours";
+import { useTexts } from "../../hooks/useSite";
 import { EVERYTHING, firstView } from "../../lib/departures";
+import { languageOf } from "../../lib/language";
 import { agencyMeta } from "../../lib/meta";
 import { prefersReducedMotion } from "../../scenes/motion";
 import { startReveal } from "../../scenes/reveal";
@@ -17,15 +21,15 @@ import Places from "./Places";
 import Steps from "./Steps";
 import "./tours.css";
 
-export const meta = () =>
+export const meta = ({ location: { pathname } }: { location: { pathname: string } }) =>
   agencyMeta({
-    title: "Passeios para ver estrelas na Chapada dos Veadeiros · Trilha Celeste",
-    description:
-      "Observação guiada, astrofotografia e noite em família. Compare a nota do céu de cada data, reserve agora e pague só no dia.",
+    ...TOURS_PAGE[languageOf(pathname)].meta,
     image: "tripe-via-lactea",
+    pathname,
   });
 
 export default function Tours() {
+  const t = useTexts(TOURS_PAGE);
   const page = useRef<HTMLDivElement>(null);
   const departures = useRef<HTMLElement>(null);
   const [view, setView] = useState(firstView(EVERYTHING));
@@ -44,13 +48,7 @@ export default function Tours() {
           });
         }}
       />
-      <TourCards
-        title={
-          <>
-            Três jeitos de <em>ver o céu</em>
-          </>
-        }
-      />
+      <TourCards title={<Emphasis text={t.cards} />} />
       <Departures
         ref={departures}
         view={view}

@@ -1,26 +1,18 @@
 /* Da reserva até a noite: quatro estrelas ligadas por uma linha. */
-const STEPS = [
-  { title: "Escolha a noite", text: "Compare a nota do céu, a Lua e as vagas de cada data." },
-  {
-    title: "Reserve sem pagar",
-    text: "A vaga fica no seu nome. O pagamento é só no dia.",
-  },
-  {
-    title: "A gente cuida do céu",
-    text: "Se a previsão piorar, avisamos e oferecemos outra data.",
-  },
-  { title: "Venha ver estrelas", text: "Traga um casaco. O resto está com a gente." },
-];
+import Emphasis from "../../components/agency/Emphasis";
+import { TOURS_PAGE } from "../../content/texts/tours";
+import { useTexts } from "../../hooks/useSite";
 
 export default function Steps() {
+  const { title, items } = useTexts(TOURS_PAGE).steps;
   return (
     <section className="booking-steps">
       <div className="wrap">
         <h2 className="section-title">
-          Da reserva <em>até a noite</em>
+          <Emphasis text={title} />
         </h2>
         <ol data-reveal-group>
-          {STEPS.map(({ title, text }) => (
+          {items.map(({ title, text }) => (
             <li key={title}>
               <i aria-hidden="true" />
               <h3>{title}</h3>

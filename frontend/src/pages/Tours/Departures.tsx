@@ -3,15 +3,18 @@
  * O servidor grátis dorme e pode levar 1 minuto para acordar: enquanto isso, a lista guarda o lugar
  * das linhas e explica a espera.
  */
+import Emphasis from "../../components/agency/Emphasis";
 import LoadError from "../../components/agency/LoadError";
 import { useRef } from "react";
 import type { Dispatch, Ref, SetStateAction } from "react";
 import Moon from "../../components/agency/Moon";
 import Score from "../../components/agency/Score";
 import SiteLink from "../../components/agency/SiteLink";
-import { LINKS } from "../../content/links";
-import { TOURS } from "../../content/tours";
+import { COMMON } from "../../content/texts/common";
+import { TOURS_PAGE } from "../../content/texts/tours";
+import { toursIn } from "../../content/tours";
 import { useNextNightsQuery, useToursQuery } from "../../hooks/queries";
+import { useFormat, useLinks, useSiteLanguage, useTexts } from "../../hooks/useSite";
 import {
   BATCH,
   bestNight,
@@ -20,25 +23,18 @@ import {
   sortBySky,
   type View,
 } from "../../lib/departures";
-import {
-  formatDatePart,
-  formatHour,
-  formatLongDate,
-  formatPrice,
-  plural,
-  todayInBrasilia,
-} from "../../lib/format";
+import { todayInBrasilia } from "../../lib/format";
 import { moonName, moonPhase } from "../../lib/moon";
 import type { Night } from "../../services/types";
-
-const ORDERS = [
-  { value: "date", label: "Data mais próxima" },
-  { value: "sky", label: "Melhor céu" },
-] as const;
 
 type DepartureProps = { night: Night; people: number; place?: string; best: boolean };
 
 function Departure({ night, people, place, best }: DepartureProps) {
+  const language = useSiteLanguage();
+  const t = TOURS_PAGE[language].departures;
+  const common = COMMON[language];
+  const links = useLinks();
+  const format = useFormat();
   const { date, startsAt, freeSeats, tour, sky } = night;
   const phase = moonPhase(date);
 
@@ -47,17 +43,17 @@ function Departure({ night, people, place, best }: DepartureProps) {
       <p className="departure__day">
         <b>{Number(date.slice(8))}</b>
         <span>
-          {formatDatePart(date, { month: "short" })}
+          {format.datePart(date, { month: "short" })}
           <br />
-          {formatDatePart(date, { weekday: "short" })}
+          {format.datePart(date, { weekday: "short" })}
         </span>
       </p>
       <div className="departure__tour">
         <h3>
-          <SiteLink to={LINKS.tour(tour.slug)}>{tour.name}</SiteLink>
+          <SiteLink to={links.tour(tour.slug)}>{tour.name}</SiteLink>
         </h3>
         <p>
-          {formatHour(startsAt)}
+          {format.hour(startsAt)}
           {place && `, ${place}`}
         </p>
       </div>
@@ -65,32 +61,33 @@ function Departure({ night, people, place, best }: DepartureProps) {
         <Score sky={sky} />
         <span className="departure__moon">
           <Moon phase={phase} size={16} />
-          {moonName(phase)}
-          {best && <b>Melhor céu</b>}
+          {moonName(phase, language)}
+          {best && <b>{t.bestSky}</b>}
         </span>
       </div>
       <p className="departure__price">
-        <b>{formatPrice(tour.priceCents * people)}</b>
+        <b>{format.price(tour.priceCents * people)}</b>
         <span className={freeSeats <= 2 ? "departure__few" : undefined}>
-          {freeSeats === 1 ? "Última vaga" : `${freeSeats} vagas`}
+          {freeSeats === 1 ? common.lastSeat : common.seats(freeSeats)}
         </span>
       </p>
       <SiteLink
-        to={LINKS.chooseNight(tour.slug, date, people)}
+        to={links.chooseNight(tour.slug, date, people)}
         className="btn btn--primary"
-        aria-label={`Reservar ${tour.name}, ${formatLongDate(date)}`}
+        aria-label={t.bookThis(tour.name, format.longDate(date))}
       >
-        Reservar
+        {t.book}
       </SiteLink>
     </li>
   );
 }
 
 function Waiting() {
+  const t = useTexts(TOURS_PAGE).departures;
   return (
     <>
       <p className="departures__bar" role="status">
-        Buscando as próximas saídas… Se for a primeira visita do dia, pode levar até 1 minuto.
+        {t.waiting}
       </p>
       <ul aria-hidden="true">
         {Array.from({ length: BATCH }, (_, i) => (
@@ -113,8 +110,12 @@ type Props = {
 };
 
 function Results({ nights, view, onChange, onClear }: Omit<Props, "ref"> & { nights: Night[] }) {
+  const language = useSiteLanguage();
+  const t = TOURS_PAGE[language].departures;
+  const common = COMMON[language];
+  const links = useLinks();
   const list = useRef<HTMLUListElement>(null);
-  const tours = useToursQuery().data ?? TOURS;
+  const tours = useToursQuery().data ?? toursIn(language);
   const { search, order, shown } = view;
   const found = findNights(nights, search, todayInBrasilia());
   const sorted = order === "sky" ? sortBySky(found) : found;
@@ -137,18 +138,23 @@ function Results({ nights, view, onChange, onClear }: Omit<Props, "ref"> & { nig
       <div className="departures__bar">
         <p role="status">
           {found.length > 0
-            ? `${plural(found.length, "saída", "saídas")} com vaga para ${plural(search.people, "pessoa", "pessoas")}`
+            ? t.found(found.length, common.people(search.people))
             : searching
-              ? "Nenhuma saída com esses filtros"
-              : "Nenhuma saída marcada agora"}
+              ? t.noneForSearch
+              : t.none}
         </p>
         {searching && (
           <button type="button" className="departures__clear" onClick={onClear}>
-            Limpar busca
+            {t.clear}
           </button>
         )}
-        <div className="departures__order" role="group" aria-label="Ordenar saídas">
-          {ORDERS.map(({ value, label }) => (
+        <div className="departures__order" role="group" aria-label={t.order}>
+          {(
+            [
+              ["date", t.byDate],
+              ["sky", t.bestSky],
+            ] as const
+          ).map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -174,19 +180,15 @@ function Results({ nights, view, onChange, onClear }: Omit<Props, "ref"> & { nig
         </ul>
       ) : (
         <div className="departures__empty">
-          <p>
-            {searching
-              ? "Tente outra data ou menos pessoas. Para grupos maiores, a gente monta uma noite só para vocês."
-              : "As próximas datas aparecem aqui assim que a agência marcar."}
-          </p>
-          <SiteLink to={LINKS.contact} className="btn">
-            Falar com a agência
+          <p>{searching ? t.tryAnother : t.soon}</p>
+          <SiteLink to={links.contact} className="btn">
+            {common.talk}
           </SiteLink>
         </div>
       )}
       {sorted.length > shown && (
         <button type="button" className="btn departures__more" onClick={showMore}>
-          Ver mais {Math.min(BATCH, sorted.length - shown)}
+          {t.more(Math.min(BATCH, sorted.length - shown))}
         </button>
       )}
     </>
@@ -194,24 +196,21 @@ function Results({ nights, view, onChange, onClear }: Omit<Props, "ref"> & { nig
 }
 
 export default function Departures({ ref, ...props }: Props) {
+  const t = useTexts(TOURS_PAGE).departures;
   const { data, error, isError, isFetching, refetch } = useNextNightsQuery();
 
   return (
     <section ref={ref} className="departures" aria-labelledby="departures-title">
       <div className="wrap">
         <h2 id="departures-title" className="section-title">
-          Próximas <em>saídas</em>
+          <Emphasis text={t.title} />
         </h2>
         <div className="departures__list" aria-busy={!data && isFetching}>
           {data ? (
             <Results nights={data} {...props} />
           ) : isError && !isFetching ? (
             <div className="departures__empty" role="alert">
-              <LoadError
-                message="Não conseguimos buscar as datas agora."
-                error={error}
-                onRetry={() => refetch()}
-              />
+              <LoadError message={t.failed} error={error} onRetry={() => refetch()} />
             </div>
           ) : (
             <Waiting />

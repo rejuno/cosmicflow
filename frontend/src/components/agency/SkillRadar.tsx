@@ -1,13 +1,16 @@
 /* O gráfico de teia com as notas do guia. Ao abrir, cada ponta estica até a nota. */
 import { useEffect, useRef } from "react";
-import { SKILLS } from "../../content/guides";
+import { SKILLS_IN } from "../../content/guides";
+import { COMMON } from "../../content/texts/common";
+import { useSiteLanguage } from "../../hooks/useSite";
 import { clamp, everyFrame, prefersReducedMotion } from "../../scenes/motion";
 import "./guide-art.css";
 
+const AXES = SKILLS_IN.pt.length;
 const [CENTER_X, CENTER_Y, RADIUS] = [150, 112, 78];
 
 function pointAt(i: number, value: number): [number, number] {
-  const angle = -Math.PI / 2 + (i * Math.PI * 2) / SKILLS.length;
+  const angle = -Math.PI / 2 + (i * Math.PI * 2) / AXES;
   const distance = (RADIUS * value) / 10;
   return [CENTER_X + Math.cos(angle) * distance, CENTER_Y + Math.sin(angle) * distance];
 }
@@ -22,6 +25,8 @@ const shapeOf = (values: number[]) =>
 
 export default function SkillRadar({ skills, open }: { skills: number[]; open: boolean }) {
   const svg = useRef<SVGSVGElement>(null);
+  const language = useSiteLanguage();
+  const names = SKILLS_IN[language];
   const best = Math.max(...skills);
 
   useEffect(() => {
@@ -60,12 +65,12 @@ export default function SkillRadar({ skills, open }: { skills: number[]; open: b
       className="radar"
       viewBox="-22 0 344 224"
       role="img"
-      aria-label={`Atributos, de 0 a 10: ${SKILLS.map((name, i) => `${name} ${skills[i]}`).join(", ")}`}
+      aria-label={`${COMMON[language].guide.skills} ${names.map((name, i) => `${name} ${skills[i]}`).join(", ")}`}
     >
       {[10, 7.5, 5, 2.5].map((ring) => (
-        <polygon key={ring} className="radar__ring" points={shapeOf(SKILLS.map(() => ring))} />
+        <polygon key={ring} className="radar__ring" points={shapeOf(names.map(() => ring))} />
       ))}
-      {SKILLS.map((name, i) => {
+      {names.map((name, i) => {
         const [x, y] = pointAt(i, 10);
         return (
           <line
@@ -85,7 +90,7 @@ export default function SkillRadar({ skills, open }: { skills: number[]; open: b
           <circle key={i} className="radar__dot" cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.4" />
         );
       })}
-      {SKILLS.map((name, i) => {
+      {names.map((name, i) => {
         const [x, y] = pointAt(i, 11.5);
         const side = i % 3 === 0 ? "middle" : i < 3 ? "start" : "end";
         const drop = i === 0 ? -2 : i === 3 ? 10 : 4;

@@ -1,23 +1,17 @@
 /* Cartões dos passeios. Preço e próxima data vêm do servidor. */
 import type { ReactNode } from "react";
-import { LINKS } from "../../content/links";
 import { findPhoto, photoUrl } from "../../content/photos";
-import { TOURS, type TourContent } from "../../content/tours";
+import { COMMON } from "../../content/texts/common";
+import { toursIn, type TourContent } from "../../content/tours";
 import { useNextNightsQuery, useToursQuery } from "../../hooks/queries";
-import { formatDatePart, formatHour, formatPrice } from "../../lib/format";
-import type { Night } from "../../services/types";
+import { useFormat, useLinks, useSiteLanguage } from "../../hooks/useSite";
+import type { SiteLanguage } from "../../lib/language";
 import Photo from "./Photo";
 import SiteLink from "./SiteLink";
 import "./tour-cards.css";
 
-const pending = <span aria-label="carregando">…</span>;
-
-const nextDate = ({ date, startsAt }: Night) =>
-  `${formatDatePart(date, { weekday: "short" })}, ${Number(date.slice(8))} ` +
-  `${formatDatePart(date, { month: "short" })}, ${formatHour(startsAt)}`;
-
 function CardPhoto({ file, hover }: { file: string; hover?: boolean }) {
-  const { alt, width, height } = findPhoto(file);
+  const { alt, width, height } = findPhoto(file, useSiteLanguage());
   return (
     <Photo
       src={photoUrl(file)}
@@ -30,6 +24,10 @@ function CardPhoto({ file, hover }: { file: string; hover?: boolean }) {
 }
 
 function TourCard({ tour }: { tour: TourContent }) {
+  const t = COMMON[useSiteLanguage()];
+  const links = useLinks();
+  const format = useFormat();
+  const pending = <span aria-label={t.loading}>…</span>;
   const tours = useToursQuery();
   const nights = useNextNightsQuery();
   const live = tours.data?.find(({ slug }) => slug === tour.slug);
@@ -37,50 +35,48 @@ function TourCard({ tour }: { tour: TourContent }) {
 
   return (
     <li className="tour-card">
-      <SiteLink to={LINKS.tour(tour.slug)}>
+      <SiteLink to={links.tour(tour.slug)}>
         <div className="tour-card__photo">
           <CardPhoto file={tour.cover} />
           <CardPhoto file={tour.hover} hover />
-          <span className="tour-card__place">
-            {tour.place.name.replace(" da Chapada dos Veadeiros", "")}
-          </span>
+          <span className="tour-card__place">{tour.area}</span>
         </div>
         <div className="tour-card__body">
           <h3>{live?.name ?? tour.name}</h3>
           <p>{tour.tagline}</p>
           <dl>
             <div>
-              <dt>Ideal para</dt>
+              <dt>{t.card.idealFor}</dt>
               <dd>{tour.idealFor}</dd>
             </div>
             <div>
-              <dt>Duração</dt>
+              <dt>{t.card.duration}</dt>
               <dd>
                 {tour.duration}
-                {next && `, até ${next.seats} pessoas`}
+                {next && t.card.upTo(next.seats)}
               </dd>
             </div>
             <div>
-              <dt>Próxima saída</dt>
+              <dt>{t.card.next}</dt>
               <dd>
                 {next
-                  ? nextDate(next)
+                  ? `${format.shortDate(next.date)}, ${format.hour(next.startsAt)}`
                   : nights.isPending
                     ? pending
                     : nights.isError
-                      ? "Consulte"
-                      : "Sem datas agora"}
+                      ? t.ask
+                      : t.card.noDates}
               </dd>
             </div>
           </dl>
           <div className="tour-card__end">
             <p>
               <b className="price">
-                {live ? formatPrice(live.priceCents) : tours.isPending ? pending : "Consulte"}
+                {live ? format.price(live.priceCents) : tours.isPending ? pending : t.ask}
               </b>{" "}
-              <span>por pessoa</span>
+              <span>{t.perPerson}</span>
             </p>
-            <span className="btn">Ver o passeio</span>
+            <span className="btn">{t.card.see}</span>
           </div>
         </div>
       </SiteLink>
@@ -88,16 +84,20 @@ function TourCard({ tour }: { tour: TourContent }) {
   );
 }
 
-const creditsOf = (tours: TourContent[]) =>
+const creditsOf = (tours: TourContent[], language: SiteLanguage) =>
   [
     ...new Set(
-      tours.flatMap(({ cover, hover }) => [cover, hover]).map((file) => findPhoto(file).credit),
+      tours
+        .flatMap(({ cover, hover }) => [cover, hover])
+        .map((file) => findPhoto(file, language).credit),
     ),
   ].join("; ");
 
 type Props = { title: ReactNode; tours?: TourContent[] };
 
-export default function TourCards({ title, tours = TOURS }: Props) {
+export default function TourCards({ title, tours: chosen }: Props) {
+  const language = useSiteLanguage();
+  const tours = chosen ?? toursIn(language);
   return (
     <section className="tour-cards">
       <div className="wrap">
@@ -110,7 +110,9 @@ export default function TourCards({ title, tours = TOURS }: Props) {
             <TourCard key={tour.slug} tour={tour} />
           ))}
         </ul>
-        <p className="tour-cards__credit">Fotos: {creditsOf(tours)}</p>
+        <p className="tour-cards__credit">
+          {COMMON[language].card.photos} {creditsOf(tours, language)}
+        </p>
       </div>
     </section>
   );

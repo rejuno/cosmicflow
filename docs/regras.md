@@ -258,6 +258,21 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que quem pede é o guia ou o cliente, **então** o servidor recusa.
 - **Dado** que a dona baixa a planilha, **então** o download entra no registro.
 
+## 22. Português e inglês
+- **Dado** um endereço do site público, **então** o idioma é o do endereço, e não o do navegador.
+- **Dado** que a pessoa clica em PT ou EN, **então** ela vai para a mesma página no outro idioma.
+- **Dado** que a página está em inglês, **então** os horários continuam no fuso de Brasília e os preços em reais.
+- **Dado** que um passeio não tem tradução, **então** ele aparece com o nome em português, em vez de sumir.
+- **Dado** que a página é de login, reserva ou do sistema, **então** ela só existe em português.
+
+## 23. Explorar o céu
+- **Dado** um planeta perto demais do Sol, **então** ele não aparece entre os que dá para ver hoje.
+- **Dado** um planeta que só nasce depois das 2h, **então** ele também não entra nos destaques de hoje.
+- **Dado** que a melhor nota da semana é de céu ruim, **então** a página não indica uma melhor noite.
+- **Dado** uma noite sem previsão, **então** o calendário mostra só a Lua, sem inventar uma nota.
+- **Dado** que a NASA ou a Wikimedia não responde, **então** só aquele quadro mostra o erro, e o resto da página funciona.
+- **Dado** que a pessoa não clicou em usar a localização, **então** o site não a pede. Quando ela clica, a posição vai ao servidor arredondada para cerca de 1 km e não é guardada.
+
 ## O que ainda não está na demonstração
 
 Dois casos da regra 5 foram descobertos ao escrever este documento e entram na versão com banco de dados:

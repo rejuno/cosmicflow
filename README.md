@@ -116,7 +116,7 @@ flowchart LR
 | [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
 
 <details>
-<summary><b>As 17 decisões técnicas</b>, com o problema, as opções e o que se perde</summary>
+<summary><b>As 24 decisões técnicas</b>, com o problema, as opções e o que se perde</summary>
 
 | Decisão | O que explica |
 |---|---|
@@ -143,6 +143,7 @@ flowchart LR
 | [O vigia do céu](docs/decisoes/0021-vigia-do-ceu.md) | Como uma tarefa agendada pode rodar duas vezes sem repetir avisos |
 | [O guia em campo](docs/decisoes/0022-o-guia-em-campo.md) | Como marcar uma chegada sem internet, sem perder nem repetir nada |
 | [Medir antes de otimizar](docs/decisoes/0023-medir-antes-de-otimizar.md) | O que 100 mil reservas mostraram: a tela lenta era outra. De 51 ms para 5,6 ms |
+| [Idioma no endereço](docs/decisoes/0024-idioma-no-endereco.md) | Como o site tem português e inglês sem uma biblioteca de tradução |
 
 </details>
 

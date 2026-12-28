@@ -1,10 +1,14 @@
-import { INCLUDED } from "../../content/included";
+import { includedIn } from "../../content/included";
+import { COMMON } from "../../content/texts/common";
+import { useSiteLanguage } from "../../hooks/useSite";
 
 export default function IncludedList() {
+  const language = useSiteLanguage();
+  const t = COMMON[language];
   return (
     <>
       <ul className="included__items">
-        {INCLUDED.map(({ label, icon }) => (
+        {includedIn(language).map(({ label, icon }) => (
           <li key={label}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={icon} />
@@ -14,7 +18,7 @@ export default function IncludedList() {
         ))}
       </ul>
       <p className="included__not">
-        <b>Não inclui:</b> Transporte até o ponto de encontro, jantar e hospedagem.
+        <b>{t.notIncluded}</b> {t.notIncludedList}
       </p>
     </>
   );

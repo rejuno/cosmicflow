@@ -19,7 +19,7 @@ const cleanUrls: Plugin = {
     const folder = path.resolve(config.root, config.build.outDir);
     middlewares.use((req, _res, next) => {
       const [address = "/"] = (req.url ?? "/").split("?");
-      if (!address.startsWith("/v1/") && !path.extname(address)) {
+      if (!/^\/(v1|api)\//.test(address) && !path.extname(address)) {
         const page = path.posix.join(address, "index.html");
         req.url = existsSync(path.join(folder, page)) ? page : "/404.html";
       }
@@ -27,6 +27,8 @@ const cleanUrls: Plugin = {
     });
   },
 };
+
+const API = process.env.API_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   // O React Router monta o site. Os testes montam um componente por vez, então basta o React
@@ -36,7 +38,7 @@ export default defineConfig({
   optimizeDeps: { entries: ["src/**/*.tsx", "!src/**/*.test.tsx", "!src/test/**"] },
   // No ar, a Vercel repassa /v1 para o servidor (vercel.json). Aqui, quem repassa é o Vite.
   // Assim o cookie do login é do próprio site
-  server: { proxy: { "/v1": process.env.API_URL ?? "http://localhost:3000" } },
+  server: { proxy: { "/v1": API, "/api": API } },
   preview: { headers },
   // Configuração dos testes (Vitest usa o mesmo arquivo do Vite)
   test: {

@@ -158,6 +158,30 @@ html:has(.trilha) {
   align-items: center;
   gap: 8px;
 }
+.trilha .languages {
+  display: flex;
+}
+.trilha .languages a {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--lilac);
+}
+.trilha .languages a:hover {
+  color: var(--star);
+}
+.trilha .languages a[aria-current] {
+  color: var(--star);
+  text-decoration: underline;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 .trilha .btn.menu-button {
   display: none;
 }
@@ -184,6 +208,26 @@ html:has(.trilha) {
   }
   .trilha .header__actions {
     order: 2;
+  }
+}
+
+/* celular estreito: marca, menu e idiomas numa linha só */
+@media (max-width: 389px) {
+  .trilha .header__bar {
+    column-gap: 8px;
+  }
+  .trilha .logo {
+    gap: 7px;
+    font-size: 21px;
+  }
+  .trilha .logo svg {
+    width: 24px;
+  }
+  .trilha .btn.menu-button {
+    padding: 0 13px;
+  }
+  .trilha .languages a {
+    min-width: 34px;
   }
 }
 

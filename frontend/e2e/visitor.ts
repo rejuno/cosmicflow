@@ -24,7 +24,7 @@ export const test = base.extend({
     );
     // Cada teste é um visitante de outro endereço: juntos, passariam do limite de pedidos
     const visitor = `203.0.113.${1 + Math.floor(Math.random() * 254)}`;
-    await page.route("**/v1/**", (route) =>
+    await page.route(/\/(v1|api)\//, (route) =>
       route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": visitor } }),
     );
     await runTest(page);

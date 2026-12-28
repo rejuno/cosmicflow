@@ -2,13 +2,18 @@
  * O QUE VAI PRONTO NA PÁGINA sobre cada passeio: o Google e quem abre com o servidor dormindo já leem.
  * O preço não está aqui de propósito: a dona pode mudá-lo, então ele sempre vem da API.
  * Quando a API responde, o nome e o resumo dela também valem mais do que estes.
+ * Em inglês, os textos ficam em toursEnglish.ts: a dona só escreve em português.
  */
+import type { SiteLanguage } from "../lib/language.ts";
+import { ENGLISH_TOURS } from "./toursEnglish.ts";
+
 export type TourContent = {
   slug: string;
   shortName: string; // para o calendário da agenda, onde o nome inteiro não cabe
   name: string;
   summary: string;
   duration: string;
+  area: string; // o lugar, curto, para o cartão
   place: { name: string; latitude: number; longitude: number };
   photo: { file: string; alt: string; credit: string };
   // Cartão da página Passeios. "hover" é a foto que aparece com o mouse em cima
@@ -35,6 +40,7 @@ export const TOURS: TourContent[] = [
     summary:
       "Constelações, planetas e a Via Láctea a olho nu e no telescópio, com uma guia astrônoma.",
     duration: "2h30",
+    area: "Alto Paraíso de Goiás",
     place: { name: "Alto Paraíso de Goiás", latitude: -14.1325, longitude: -47.5103 },
     photo: {
       file: "via-lactea",
@@ -86,6 +92,7 @@ export const TOURS: TourContent[] = [
     name: "Astrofotografia da Via Láctea",
     summary: "Aprenda a fotografar o céu com tripé e câmera. Pequeno grupo, longa exposição.",
     duration: "4h",
+    area: "Parque Nacional",
     place: {
       name: "Parque Nacional da Chapada dos Veadeiros",
       latitude: -14.16,
@@ -138,6 +145,7 @@ export const TOURS: TourContent[] = [
     name: "Noite das constelações em família",
     summary: "Histórias do céu indígena e mitologia, pensadas para crianças a partir de 6 anos.",
     duration: "2h",
+    area: "Vila de São Jorge",
     place: SAO_JORGE,
     photo: {
       file: "ceu-sao-jorge",
@@ -176,3 +184,17 @@ export const TOURS: TourContent[] = [
     },
   },
 ];
+
+function inEnglish(tour: TourContent): TourContent {
+  const { placeName, photoAlt, schedule, ...texts } = ENGLISH_TOURS[tour.slug];
+  return {
+    ...tour,
+    ...texts,
+    place: { ...tour.place, name: placeName },
+    photo: { ...tour.photo, alt: photoAlt },
+    schedule: tour.schedule.map(({ after }, i) => ({ after, ...schedule[i] })),
+  };
+}
+
+const TOURS_IN: Record<SiteLanguage, TourContent[]> = { pt: TOURS, en: TOURS.map(inEnglish) };
+export const toursIn = (language: SiteLanguage) => TOURS_IN[language];

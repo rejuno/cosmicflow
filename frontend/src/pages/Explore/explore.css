@@ -1,0 +1,1048 @@
+/* Explorar o céu: o mesmo céu, letras e quadros do resto do site */
+.trilha .explore h1,
+.trilha .explore h2,
+.trilha .explore h3 {
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+.trilha .explore h2 em {
+  font-weight: 500;
+  color: var(--pink);
+}
+.trilha .explore p {
+  color: var(--lilac);
+  line-height: 1.5;
+}
+.trilha .explore [id] {
+  scroll-margin-top: 92px;
+}
+
+.trilha .explore-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--star);
+  justify-self: start;
+}
+.trilha .explore-link span {
+  transition: transform 0.25s ease;
+}
+.trilha .explore-link:hover span {
+  transform: translateX(4px);
+}
+.trilha .explore-link[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.trilha .explore-link:hover {
+  color: var(--pink);
+}
+.trilha .explore-note {
+  font-size: 13px;
+}
+
+/* topo com o planeta */
+.trilha .explore-hero {
+  position: relative;
+  overflow: hidden;
+  height: clamp(540px, calc(100svh - 280px), 700px);
+  display: grid;
+  align-items: center;
+}
+.trilha .explore-hero .wrap {
+  position: relative;
+}
+.trilha .explore-planet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.trilha .explore-hero[data-no-planet]::before {
+  content: "";
+  position: absolute;
+  right: 4%;
+  bottom: -30%;
+  height: 110%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 26%, #f1d3b0, #a5603d 45%, #1b1020 78%);
+}
+.trilha .explore-hero__text .btn {
+  min-height: 50px;
+  padding: 0 24px;
+  font-size: 17px;
+  justify-self: start;
+}
+.trilha .explore-hero__text {
+  display: grid;
+  gap: 18px;
+  max-width: 620px;
+}
+.trilha .explore .explore-hero__text h1 {
+  font-size: clamp(48px, 5.4vw, 82px);
+  line-height: 0.97;
+}
+.trilha .explore .explore-hero__text > p {
+  font-size: 19px;
+  max-width: 24em;
+  color: var(--star);
+}
+.trilha .explore-choice {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.trilha .explore-choice .explore-tabs {
+  min-height: 40px;
+}
+.trilha .explore-choice p {
+  min-height: 21px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--star);
+}
+.trilha .explore-choice i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.trilha .explore-tabs {
+  display: flex;
+  gap: 4px 22px;
+  flex-wrap: wrap;
+}
+.trilha .explore-tabs button,
+.trilha .explore-choices button {
+  position: relative;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lilac);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.trilha .explore-tabs button {
+  color: #ded3e8;
+}
+.trilha .explore-tabs button::after,
+.trilha .explore-choices button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  height: 2px;
+  background: var(--pink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .explore-tabs button:hover,
+.trilha .explore-choices button:hover,
+.trilha .explore [aria-pressed="true"] {
+  color: var(--star);
+}
+.trilha .explore-tabs [aria-pressed="true"]::after,
+.trilha .explore-choices [aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+
+/* quadro: contorno fino que acende perto do mouse */
+.trilha .explore-panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: rgba(27, 21, 56, 0.9);
+  overflow: hidden;
+}
+.trilha .explore-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    var(--pink),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  z-index: 3;
+}
+.trilha .explore-panel:hover::after {
+  opacity: 1;
+}
+.trilha .explore-head {
+  display: flex;
+  align-items: center;
+  gap: 12px 28px;
+  margin-bottom: 24px;
+}
+.trilha .explore-head .explore-tabs {
+  margin-left: auto;
+  flex-wrap: nowrap;
+  gap: 30px;
+}
+.trilha .explore-arrows {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.trilha .explore-arrows button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+.trilha .explore-arrows button:hover {
+  color: var(--pink);
+  background: rgba(246, 238, 243, 0.07);
+}
+.trilha .explore-arrows button[disabled] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.trilha .explore-head .explore-arrows {
+  margin-left: auto;
+}
+.trilha .explore-tabs + .explore-arrows {
+  margin-left: 0;
+}
+
+/* faixa "Hoje no céu" */
+/* a altura guarda o lugar do que só aparece no navegador */
+.trilha .explore-today {
+  min-height: 300px;
+  position: relative;
+  padding-block: 24px 40px;
+}
+.trilha .explore-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 18px;
+}
+.trilha .explore-track::-webkit-scrollbar {
+  display: none;
+}
+.trilha .explore-item {
+  flex: 0 0 25%;
+  scroll-snap-align: start;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 132px;
+  text-align: left;
+  padding: 12px 24px 12px 30px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+  animation: explore-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.trilha .explore-item:last-child {
+  border-right: 0;
+}
+.trilha .explore-item b {
+  font: 600 27px/1.1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  transition: color 0.2s ease;
+}
+.trilha .explore-item > span:last-child {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--lilac);
+}
+.trilha .explore-item:hover b {
+  color: var(--pink);
+}
+@keyframes explore-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* quadros */
+.trilha .explore-grid {
+  padding-block: 32px 0;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.trilha .explore-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 4px 14px 4px 22px;
+}
+.trilha .explore-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pink);
+}
+.trilha .explore-photo {
+  grid-row: span 3;
+  min-height: 780px;
+  display: flex;
+  flex-direction: column;
+}
+.trilha .explore-photo .explore-bar {
+  border-bottom: 1px solid var(--line);
+  background: var(--indigo);
+  min-height: 64px;
+}
+.trilha .explore-photo__image {
+  position: absolute;
+  inset: 64px 0 0;
+  overflow: hidden;
+}
+.trilha .explore-photo__image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: explore-reveal 0.9s ease;
+}
+@keyframes explore-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.trilha .explore-photo__image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 38%, rgba(27, 21, 56, 0.84) 72%, var(--indigo) 94%);
+}
+.trilha .explore-photo__text {
+  position: relative;
+  margin-top: auto;
+  padding: 0 32px 26px;
+  display: grid;
+  gap: 12px;
+}
+.trilha .explore .explore-photo__text h2 {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+}
+.trilha .explore-photo__text p {
+  font-size: 18px;
+  max-width: 30em;
+  color: #d6cfe0;
+}
+/* só o começo: o texto inteiro está na janela da foto */
+.trilha .explore-photo__text > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.trilha .explore-photo__foot {
+  position: relative;
+  margin-inline: 32px;
+  padding-block: 10px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--lilac);
+}
+
+.trilha .explore-wide {
+  grid-column: span 2;
+  min-height: 236px;
+  display: flex;
+  flex-direction: column;
+}
+.trilha .explore-wide__text {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 6px 22px 18px;
+  max-width: 58%;
+}
+.trilha .explore .explore-wide__text h2 {
+  font-size: 38px;
+  line-height: 1.05;
+}
+.trilha .explore-wide__text p {
+  font-size: 15px;
+}
+.trilha .explore-wide__text input {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--night);
+  color: var(--star);
+  font: 500 15px var(--sans);
+  color-scheme: dark;
+  flex: 1;
+}
+.trilha .explore-wide__text form {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  max-width: 300px;
+}
+.trilha .explore-wide__text input {
+  min-width: 0;
+  min-height: 44px;
+}
+.trilha .explore-wide__moon {
+  position: absolute;
+  top: 50%;
+  right: -24px;
+  width: 310px;
+  transform: translateY(-50%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .explore-wide:hover .explore-wide__moon {
+  transform: translateY(-50%) scale(1.04);
+}
+.trilha .explore-wide--date .explore-wide__moon {
+  width: 170px;
+  right: 40px;
+}
+.trilha .explore-moon {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 22px rgba(214, 205, 228, 0.16));
+}
+.trilha .explore-wide__photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.trilha .explore-tall {
+  display: flex;
+  flex-direction: column;
+  min-height: 400px;
+}
+.trilha .explore-tall__image {
+  height: 215px;
+  margin-bottom: -44px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.trilha .explore-tall__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 45%;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .explore-portrait {
+  position: relative;
+  height: 270px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #3a2c58, #1a1430);
+}
+.trilha .explore-portrait span {
+  font-size: 90px;
+  font-weight: 700;
+  color: rgba(246, 238, 243, 0.22);
+}
+.trilha .explore-tall .explore-portrait img {
+  position: absolute;
+  inset: 0;
+  object-position: 50% 18%;
+}
+.trilha .explore-note a {
+  color: inherit;
+}
+.trilha .explore-note a:hover {
+  color: var(--pink);
+}
+.trilha .explore-tall:hover .explore-tall__image img {
+  transform: scale(1.06);
+}
+.trilha .explore-tall__text {
+  position: relative;
+  flex: 1;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 0 22px 14px;
+}
+.trilha .explore .explore-tall__text h2 {
+  font-size: 30px;
+  line-height: 1.12;
+}
+.trilha .explore-tall__text p {
+  font-size: 15px;
+}
+.trilha .explore-tall__text .explore-note {
+  font-size: 13px;
+  margin-top: auto;
+}
+.trilha .explore-bars {
+  display: flex;
+  gap: 6px;
+  height: 66px;
+}
+.trilha .explore-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trilha .explore-bars li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--lilac);
+}
+.trilha .explore-bars i {
+  width: 100%;
+  min-height: 3px;
+  flex: 0 1 auto;
+  border-radius: 2px 2px 0 0;
+  opacity: 0.85;
+  transform-origin: bottom;
+  animation: explore-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes explore-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.trilha .explore-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.trilha .explore-choices button {
+  font-size: 13px;
+}
+
+/* calendário */
+.trilha .explore-month-section {
+  min-height: 700px;
+  padding-block: 96px 56px;
+}
+.trilha .explore .explore-month {
+  font-size: 17px;
+  color: var(--star);
+  padding-top: 10px;
+}
+.trilha .explore-calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr);
+}
+.trilha .explore-calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding: 22px;
+  align-content: start;
+}
+.trilha .explore-calendar__head {
+  font-size: 13px;
+  color: var(--lilac);
+  padding: 0 10px 4px;
+}
+.trilha .explore-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 52px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: rgba(246, 238, 243, 0.035);
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.trilha .explore-day b {
+  font-weight: 600;
+}
+.trilha .explore-day svg {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(246, 238, 243, 0.3);
+}
+.trilha .explore-day.dark,
+.trilha .explore-calendar__sample {
+  border-color: rgba(246, 238, 243, 0.42);
+}
+.trilha .explore-day.today b {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.trilha .explore-day:hover {
+  background: rgba(246, 238, 243, 0.1);
+}
+.trilha .explore-day[aria-pressed="true"] {
+  background: rgba(244, 166, 160, 0.2);
+  border-color: var(--pink);
+}
+.trilha .explore-calendar__sample {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 3px;
+  vertical-align: -2px;
+  margin-right: 8px;
+}
+.trilha .explore-calendar__side {
+  border-left: 1px solid var(--line);
+  padding: 26px;
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  align-content: center;
+}
+.trilha .explore-calendar__side .explore-moon {
+  width: min(210px, 60%);
+}
+.trilha .explore-calendar__side > div {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.trilha .explore .explore-calendar__side h3 {
+  font-size: 27px;
+  line-height: 1.2;
+}
+.trilha .explore-calendar__side p b {
+  color: var(--star);
+}
+
+/* mapa dos planetas */
+.trilha .explore-planets-section {
+  min-height: 860px;
+  padding-block: 64px 120px;
+}
+.trilha .explore .explore-map__note {
+  margin-top: 18px;
+  color: #e3d8ea;
+}
+.trilha .explore-map {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+.trilha .explore-map__list {
+  padding: 16px 0 16px 28px;
+}
+.trilha .explore-map__list button {
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--lilac);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    color 0.2s ease,
+    padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trilha .explore-map__list button:last-child {
+  border-bottom: 0;
+}
+.trilha .explore-map__list button:hover {
+  color: var(--star);
+  padding-left: 6px;
+}
+.trilha .explore-map__list [aria-pressed="true"] {
+  color: var(--pink);
+}
+.trilha .explore-map__list small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lilac);
+  white-space: nowrap;
+}
+.trilha .explore-map__list small.visible {
+  color: var(--good);
+}
+.trilha .explore-map__stage {
+  padding: 10px 18px;
+}
+.trilha .explore-map__stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.trilha .explore-orbit {
+  fill: rgba(185, 174, 203, 0.028);
+  stroke: var(--lilac);
+  stroke-opacity: 0.26;
+}
+.trilha .explore-path {
+  fill: none;
+  stroke: var(--star);
+  stroke-opacity: 0.5;
+  stroke-width: 1.3;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  animation: explore-flow 1.4s linear infinite;
+}
+.trilha .explore-path.active {
+  stroke: var(--pink);
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+.trilha .explore-path.faint {
+  stroke-opacity: 0.35;
+}
+@keyframes explore-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.trilha .explore-dot {
+  cursor: pointer;
+}
+.trilha .explore-dot.earth {
+  cursor: default;
+}
+.trilha .explore-dot text {
+  fill: var(--lilac);
+  font: 600 14px var(--sans);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--indigo);
+  stroke-width: 4px;
+}
+.trilha .explore-dot.active text,
+.trilha .explore-dot.earth text,
+.trilha .explore-dot:hover text {
+  fill: var(--star);
+}
+.trilha .explore-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 1.6;
+}
+.trilha .explore-dot.active .explore-ring {
+  stroke: var(--pink);
+}
+.trilha .explore-dot:hover .explore-ring {
+  stroke: var(--star);
+}
+.trilha .explore-map__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  border-top: 1px solid var(--line);
+  padding: 16px 28px;
+}
+.trilha .explore-map__facts {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--lilac);
+  max-width: 380px;
+  min-height: 84px;
+  align-content: center;
+}
+.trilha .explore-map__facts b {
+  font: 600 27px/1.1 var(--serif);
+  color: var(--star);
+}
+.trilha .explore-time {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: none;
+}
+.trilha .explore-time .btn {
+  min-width: 164px;
+}
+.trilha .explore-time label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.trilha .explore-time input {
+  accent-color: var(--pink);
+  width: 190px;
+  display: block;
+}
+
+@media (max-width: 1099px) {
+  .trilha .explore-head .explore-tabs {
+    gap: 20px;
+  }
+  .trilha .explore-item {
+    flex-basis: 33.334%;
+  }
+  .trilha .explore-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .trilha .explore-photo {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 620px;
+  }
+}
+@media (max-width: 899px) {
+  .trilha .explore-hero {
+    height: auto;
+    padding-block: 340px 40px;
+    align-items: end;
+  }
+  .trilha .explore-planet {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .trilha .explore-head {
+    flex-wrap: wrap;
+  }
+  .trilha .explore-tabs + .explore-arrows {
+    margin-left: auto;
+  }
+  .trilha .explore-head .explore-tabs {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0;
+  }
+  .trilha .explore-month {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .trilha .explore-item {
+    flex-basis: 50%;
+    padding-inline: 18px;
+  }
+  .trilha .explore-calendar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .explore-calendar__side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    grid-template-columns: 130px minmax(0, 1fr);
+    justify-items: start;
+    padding: 20px;
+  }
+  .trilha .explore-calendar__side .explore-moon {
+    width: 130px;
+  }
+  .trilha .explore-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .explore-map__stage {
+    order: -1;
+  }
+  .trilha .explore-map__list {
+    padding: 0 20px 8px;
+    border-top: 1px solid var(--line);
+  }
+  .trilha .explore-map__foot {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 20px;
+  }
+  .trilha .explore-time {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 639px) {
+  .trilha .explore-hero__text > p {
+    font-size: 18px;
+  }
+  .trilha .explore-hero .explore-tabs {
+    gap: 0 18px;
+  }
+  .trilha .explore-item {
+    flex-basis: 82%;
+    min-height: 140px;
+  }
+  .trilha .explore-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .explore-wide {
+    grid-column: auto;
+  }
+  .trilha .explore-photo {
+    min-height: 560px;
+  }
+  .trilha .explore-photo__text {
+    padding-inline: 20px;
+  }
+  .trilha .explore-photo__text p {
+    font-size: 16px;
+  }
+  .trilha .explore-photo__foot {
+    margin-inline: 20px;
+  }
+  .trilha .explore-wide__text {
+    max-width: 66%;
+  }
+  .trilha .explore-wide__moon {
+    width: 210px;
+    right: -70px;
+  }
+  .trilha .explore-wide--date .explore-wide__moon {
+    width: 96px;
+    right: 16px;
+    top: 32%;
+  }
+  .trilha .explore-wide--date .explore-wide__text {
+    max-width: 100%;
+  }
+  .trilha .explore-wide--date .explore-wide__text > div {
+    max-width: 66%;
+  }
+  .trilha .explore-calendar__days {
+    padding: 12px;
+    gap: 4px;
+  }
+  .trilha .explore-calendar__head {
+    padding: 0;
+    text-align: center;
+    font-size: 12px;
+  }
+  .trilha .explore-day {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 58px;
+    padding: 4px 0;
+    font-size: 14px;
+  }
+  .trilha .explore-calendar__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trilha .explore-map__stage {
+    padding: 18px 6px;
+  }
+  .trilha .explore-dot text {
+    font-size: 25px;
+  }
+  .trilha .explore-time > div {
+    flex: 1;
+  }
+  .trilha .explore-time input {
+    width: 100%;
+  }
+}
+
+/* janela */
+.trilha .sky-dialog {
+  width: min(1040px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: #221a47;
+  color: var(--star);
+  font: 400 16px/1.6 var(--sans);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.trilha .sky-dialog::backdrop {
+  background: rgba(8, 6, 20, 0.72);
+}
+.trilha .sky-dialog > img {
+  width: 100%;
+  max-height: 62svh;
+  object-fit: cover;
+}
+.trilha .sky-dialog__text {
+  padding: 26px 30px 30px;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.trilha .sky-dialog__text > p {
+  max-width: 75ch;
+}
+.trilha .sky-dialog h2 {
+  font-size: 38px;
+}
+.trilha .sky-dialog h2:focus {
+  outline: none;
+}
+.trilha .sky-dialog__map {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+}
