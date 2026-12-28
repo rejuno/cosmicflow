@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/d4ec456b-26d7-431b-89b3-0368293723f9
 
 https://github.com/user-attachments/assets/b32f233e-a166-4ce4-a898-34d6accd8703
 
-O vídeo do depois foi gravado na [demonstração](https://trilha-celeste.vercel.app), com dados de exemplo. Ela mostra o sistema inteiro planejado: site, cliente, dona e guia. Na versão com banco de dados, falta o financeiro da dona.
+O vídeo do depois foi gravado na [demonstração](https://trilha-celeste.vercel.app), com dados de exemplo. Ela mostra o sistema inteiro planejado: site, cliente, dona e guia. A versão com banco de dados já tem as três áreas.
 
 ## 🌙 O problema
 
@@ -56,7 +56,7 @@ Os nomes, as reservas e as notas destas telas são de exemplo.
 | Área do cliente: viagens, previsão, cancelamento e mensagens | ✅ Pronta |
 | E-mails | ✅ Chegam a uma caixa de teste, no computador. No site no ar, o envio ainda não está ligado |
 | Área do guia: grupo, roteiro, material, relatório, folgas e trocas | ✅ Pronta. A chegada funciona sem sinal, e a tela tem luz vermelha |
-| Área da dona | 🚧 Falta o financeiro. Ela já tem a visão geral e a agenda, abre, muda e cancela noites, remarca um grupo inteiro, cuida das reservas e dos clientes, registra pagamento e presença, reserva por alguém, baixa planilhas, muda preços, cuida da equipe, recebe alertas de céu ruim e consulta quem mudou o quê. As outras telas podem ser vistas na demonstração |
+| Área da dona | ✅ Pronta. Ela tem a visão geral e a agenda, abre, muda e cancela noites, remarca um grupo inteiro, cuida das reservas e dos clientes, registra pagamento e presença, reserva por alguém, baixa planilhas, muda preços, cuida da equipe, recebe alertas de céu ruim, acompanha o financeiro e consulta quem mudou o quê |
 
 A [demonstração](https://trilha-celeste.vercel.app) mostra **todas** as telas planejadas, mas roda só no navegador, com dados de exemplo. Entre como cliente, dona ou guia: a cópia é só sua. A versão com servidor e banco é a deste repositório, e dá para [rodar no seu computador](#1-instale).
 
@@ -142,6 +142,7 @@ flowchart LR
 | [Remarcar por link](docs/decisoes/0020-remarcar-por-link.md) | Como mover um grupo inteiro sem deixar ninguém no meio do caminho |
 | [O vigia do céu](docs/decisoes/0021-vigia-do-ceu.md) | Como uma tarefa agendada pode rodar duas vezes sem repetir avisos |
 | [O guia em campo](docs/decisoes/0022-o-guia-em-campo.md) | Como marcar uma chegada sem internet, sem perder nem repetir nada |
+| [Medir antes de otimizar](docs/decisoes/0023-medir-antes-de-otimizar.md) | O que 100 mil reservas mostraram: a tela lenta era outra. De 51 ms para 5,6 ms |
 
 </details>
 

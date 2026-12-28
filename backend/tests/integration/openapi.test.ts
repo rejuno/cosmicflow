@@ -55,6 +55,8 @@ describe("GET /v1/openapi.json", () => {
       "/v1/agenda/sky/limit",
       "/v1/agenda/sky/people/{id}",
       "/v1/agenda/bookings",
+      "/v1/agenda/finance",
+      "/v1/agenda/finance/sheet",
       "/v1/agenda/bookings/sheet",
       "/v1/agenda/bookings/{id}",
       "/v1/agenda/bookings/{id}/cancel",

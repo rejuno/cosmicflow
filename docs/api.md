@@ -66,6 +66,8 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `POST /v1/agenda/bookings/:id/payment` | Recebe no local: `pix`, `card` ou `cash`. Só para a dona. |
 | `POST /v1/agenda/bookings/:id/payment/undo` | Desfaz o pagamento, sem apagar. Só para a dona. |
 | `PUT /v1/agenda/bookings/:id/attendance` | Marca `came` ou `missed`, ou apaga a marca com `null`. Só para a dona. |
+| `GET /v1/agenda/finance` | Recebido, a conferir e previsto: total, passeios, formas de pagamento e semanas. `period`: `month`, `last_month`, `last_60_days` ou `next_30_days`. Só para a dona. |
+| `GET /v1/agenda/finance/sheet` | A planilha (CSV) do período, com uma linha por noite aberta. Só para a dona. |
 | `GET /v1/agenda/customers` | Os clientes, com busca e páginas. Só para a dona. |
 | `GET /v1/agenda/customers/sheet` | A planilha (CSV) dos clientes. Só para a dona. |
 | `GET /v1/agenda/customers/:id` | A ficha de um cliente, com todas as reservas. Só para a dona. |

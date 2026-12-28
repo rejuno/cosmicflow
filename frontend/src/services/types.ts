@@ -481,3 +481,24 @@ export type NightsDone = {
     sky: RealSky | null; // null: falta o relatório
   }[];
 };
+
+// O financeiro. Todo valor conta pela data do passeio
+export type FinancePeriod = "month" | "last_month" | "last_60_days" | "next_30_days";
+export type Money = { receivedCents: number; toCheckCents: number; forecastCents: number };
+export type FinanceWeek = Money & { from: string; to: string; current: boolean };
+export type FinanceTour = Money & { slug: string; name: string; nights: number; people: number };
+export type Finance = {
+  period: { from: string; to: string };
+  totals: Money & {
+    toCheck: number;
+    averageCents: number | null;
+    nights: number;
+    cancelledNights: number;
+    bookings: number;
+    cancelledBookings: number;
+    missedPeople: number;
+  };
+  byTour: FinanceTour[];
+  byMethod: { method: "pix" | "card" | "cash"; receivedCents: number; payments: number }[];
+  weeks: FinanceWeek[];
+};

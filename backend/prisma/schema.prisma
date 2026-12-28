@@ -429,6 +429,8 @@ model Booking {
   /// Um recado do cliente para o guia
   guideNote      String?       @map("guide_note")
   attendance     Attendance?
+  /// Tem um pagamento válido. Quem muda é um gatilho do banco, junto com payments
+  paid           Boolean       @default(false)
   /// De qual cópia dos dados é esta linha. O padrão é a principal
   workspaceId    String        @default(dbgenerated("'00000000-0000-4000-8000-000000000001'::uuid")) @map("workspace_id") @db.Uuid
 
@@ -446,6 +448,8 @@ model Booking {
   // Só entre as que ocupam vaga: quem cancelou pode reservar de novo
   @@unique([customerId, nightId], where: raw("(status = ANY (ARRAY['confirmed'::booking_status, 'awaiting_customer'::booking_status]))"), map: "bookings_one_per_customer")
   @@index([workspaceId, nightId])
+  // Poucas: quase toda reserva que passou está paga (decisão 0023)
+  @@index([workspaceId, status, attendance], where: raw("(NOT paid)"), map: "bookings_unpaid")
   @@map("bookings")
 }
 

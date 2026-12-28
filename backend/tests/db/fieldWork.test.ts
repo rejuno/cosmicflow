@@ -135,7 +135,10 @@ describe("o início e as noites feitas", () => {
     expect(toReport.length).toBeLessThanOrEqual(1);
     const done = (await send("get", "/v1/guide/nights-done", s.guide)).body;
     expect(done.numbers.nights).toBe(done.data.length);
-    expect(done.numbers.toReport).toBe(1); // a mais nova dos dados de exemplo
+    // A mais nova dos dados de exemplo. À noite, o passeio de hoje já começou e entra também
+    const today = agencyToday(new Date());
+    const tonight = done.data.filter(({ date }: { date: string }) => date === today);
+    expect(done.numbers.toReport).toBe(1 + tonight.length);
   });
 });
 

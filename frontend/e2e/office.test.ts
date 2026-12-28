@@ -243,3 +243,36 @@ test("a dona cancela uma noite, e a cliente escolhe outra", async ({ page }) => 
   await page.goto("/trilha-celeste/conta/mensagens");
   await expect(page.getByText(/^Nova data confirmada/).first()).toBeVisible();
 });
+
+test("a dona vê o financeiro, e o guia não", async ({ page }) => {
+  await page.goto("/trilha-celeste/entrar");
+  await page.getByRole("button", { name: "Dona" }).click();
+  const menu = page.getByRole("navigation", { name: "Sistema da agência" });
+  await menu.getByRole("link", { name: "Financeiro" }).click();
+  await expect(page.getByRole("heading", { name: "Por forma de pagamento" })).toBeVisible();
+  await checkScreen(page);
+
+  // O gráfico não mente: toda coluna nasce na linha do zero, também no celular
+  const chart = page.getByRole("img", { name: /^Gráfico de colunas/ });
+  const gap = await chart.evaluate((element) => {
+    const zero = element.querySelector("ol")!.getBoundingClientRect().top + 200;
+    const bases = Array.from(element.querySelectorAll("path:first-child"));
+    return Math.max(...bases.map((bar) => Math.abs(bar.getBoundingClientRect().bottom - zero)));
+  });
+  expect(gap).toBeLessThan(1);
+
+  // Os 60 dias sempre têm passeios que já aconteceram e foram pagos
+  await page.getByRole("combobox", { name: "Período" }).selectOption({ label: "Últimos 60 dias" });
+  await expect(page.getByText(/% do recebido/).first()).toBeVisible();
+  await page.getByText("Ver os valores em tabela").click();
+  await expect(page.getByRole("table", { name: "Valores de cada semana" })).toBeVisible();
+  await checkScreen(page);
+
+  const sheet = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Baixar planilha" }).click();
+  expect((await sheet).suggestedFilename()).toMatch(/^trilha-celeste-financeiro-.+\.csv$/);
+
+  await page.getByRole("button", { name: "Guia", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /^Bo[am] .+, Caio$/ })).toBeVisible();
+  expect((await page.request.get("/v1/agenda/finance")).status()).toBe(403);
+});

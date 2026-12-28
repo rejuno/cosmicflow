@@ -1,6 +1,7 @@
 /*
  * O BALCÃO NO BANCO: a lista de reservas, os clientes, receber e marcar presença.
  */
+import type { Sheet } from "../domain/audit.ts";
 import { bookingCode } from "../domain/bookings.ts";
 import { attendanceRefusal, receiveRefusal, type CheckInRefusal } from "../domain/checkIn.ts";
 import { can, type Action } from "../domain/permissions.ts";
@@ -41,7 +42,7 @@ const ROW = {
 const toCheck = (now: Date): Prisma.BookingWhereInput => ({
   status: "confirmed",
   night: { startsAt: { lte: now } },
-  payments: { none: { undoneAt: null } },
+  paid: false,
   OR: [{ attendance: null }, { attendance: "came" }],
 });
 
@@ -350,12 +351,7 @@ export function findCustomer(workspaceId: string, id: string) {
   });
 }
 
-export const recordDownload = (
-  workspaceId: string,
-  actorId: string,
-  sheet: "bookings" | "customers",
-  rows: number,
-) =>
+export const recordDownload = (workspaceId: string, actorId: string, sheet: Sheet, rows: number) =>
   record(workspaceDb(workspaceId), actorId, {
     kind: "sheet_downloaded",
     details: { sheet, rows },

@@ -104,7 +104,7 @@ describe("quem pode", () => {
     const unmarked = { attendance: null, night: { startsAt: { lt: new Date() } } };
     // Nada marcado ainda: assim os dois guias têm uma noite para conferir, em qualquer dia
     await db.$executeRaw`TRUNCATE "payments"`;
-    await mine.booking.updateMany({ data: { attendance: null } });
+    await mine.booking.updateMany({ data: { attendance: null, paid: false } });
     const find = (guideId: object) =>
       mine.booking.findFirstOrThrow({
         where: { ...unmarked, night: { ...unmarked.night, ...guideId } },
