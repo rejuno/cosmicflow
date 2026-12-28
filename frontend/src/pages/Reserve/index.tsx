@@ -21,6 +21,7 @@ import { useUrlParams } from "../../hooks/useUrlParams";
 import { readChoice, withChoice, type BookingChoice } from "../../lib/bookingChoice";
 import { sortBySky } from "../../lib/departures";
 import { formatHour, formatLongDate, formatScore, plural } from "../../lib/format";
+import { HAS_DEMO } from "../../lib/options";
 import { agencyMeta } from "../../lib/meta";
 import type { Night } from "../../services/types";
 import "../../styles/access.css";
@@ -62,8 +63,12 @@ function Guest({ choice }: { choice: BookingChoice }) {
           Criar conta
         </SiteLink>
       </div>
-      <p>Só quer conhecer? Reserve sem cadastro, com dados inventados.</p>
-      <DemoCustomer label="Testar como cliente" />
+      {HAS_DEMO && (
+        <>
+          <p>Só quer conhecer? Reserve sem cadastro, com dados inventados.</p>
+          <DemoCustomer label="Testar como cliente" />
+        </>
+      )}
     </div>
   );
 }

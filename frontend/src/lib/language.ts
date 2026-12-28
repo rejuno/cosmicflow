@@ -12,6 +12,7 @@ export const PUBLIC_PAGES = {
   tour: { pt: "/trilha-celeste/passeios/:slug", en: "/trilha-celeste/en/tours/:slug" },
   explore: { pt: "/trilha-celeste/explorar", en: "/trilha-celeste/en/explore" },
   about: { pt: "/trilha-celeste/sobre", en: "/trilha-celeste/en/about" },
+  privacy: { pt: "/trilha-celeste/privacidade", en: "/trilha-celeste/en/privacy" },
 };
 export type PublicPage = keyof typeof PUBLIC_PAGES;
 

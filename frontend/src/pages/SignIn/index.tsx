@@ -12,6 +12,7 @@ import SubmitButton from "../../components/agency/SubmitButton";
 import { LINKS } from "../../content/links";
 import { useSignIn, useVerifyCode } from "../../hooks/session";
 import { useBookingChoice } from "../../hooks/useBookingChoice";
+import { HAS_DEMO } from "../../lib/options";
 import { withChoice } from "../../lib/bookingChoice";
 import { agencyMeta } from "../../lib/meta";
 import { FormError } from "../../services/account";
@@ -146,11 +147,13 @@ export default function SignIn() {
         )}
         <SubmitButton pending={isPending} label="Entrar" waiting="Entrando…" />
       </form>
-      <section className="demo" aria-labelledby="demo-title">
-        <h2 id="demo-title">Só quer conhecer?</h2>
-        <p>Entre sem cadastro. Os dados são inventados, e a cópia é só sua por 24 horas.</p>
-        <DemoButtons />
-      </section>
+      {HAS_DEMO && (
+        <section className="demo" aria-labelledby="demo-title">
+          <h2 id="demo-title">Só quer conhecer?</h2>
+          <p>Entre sem cadastro. Os dados são inventados, e a cópia é só sua por 24 horas.</p>
+          <DemoButtons />
+        </section>
+      )}
     </div>
   );
 }

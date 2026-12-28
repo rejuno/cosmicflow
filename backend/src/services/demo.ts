@@ -9,6 +9,7 @@ import { getAuth } from "../lib/auth.ts";
 // eslint-disable-next-line no-restricted-imports -- criar e apagar cópias é daqui
 import { getDb } from "../lib/db.ts";
 import { HttpError } from "../lib/errors.ts";
+import { hasDemo } from "../lib/options.ts";
 import { addSampleBookings } from "../lib/sampleBookings.ts";
 import { fillWorkspace } from "../lib/sampleNights.ts";
 import { clearOldDemos, createDemo, findDemo, workspaceDb, type Demo } from "../lib/workspaces.ts";
@@ -54,6 +55,7 @@ async function openDemo(): Promise<Demo> {
 }
 
 export async function enterDemo({ role }: DemoBody, headers: Headers): Promise<WithCookies<Me>> {
+  if (!hasDemo()) throw new HttpError(404, "Este site não tem demonstração");
   const { api } = getAuth();
   const demo = (await demoOf(headers)) ?? (await openDemo());
   const user = await workspaceDb(demo.id).user.findFirst({

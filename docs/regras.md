@@ -273,6 +273,16 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que a NASA ou a Wikimedia não responde, **então** só aquele quadro mostra o erro, e o resto da página funciona.
 - **Dado** que a pessoa não clicou em usar a localização, **então** o site não a pede. Quando ela clica, a posição vai ao servidor arredondada para cerca de 1 km e não é guardada.
 
+## 24. Os próprios dados
+- **Dado** que o cliente corrige os dados, **então** o servidor confere cada campo como no cadastro, e o que ficou em branco é retirado.
+- **Dado** que qualquer pessoa com conta baixa os dados, **então** o arquivo tem só os dela, sem a senha nem códigos secretos.
+- **Dado** que o cliente quer apagar a conta, **então** ele confirma com a senha.
+- **Dado** que ele tem uma viagem pela frente, **então** a conta não é apagada, e a tela diz para cancelar antes.
+- **Dado** que a conta foi apagada, **então** ninguém entra mais nela, o e-mail fica livre para outra conta e o financeiro não muda.
+- **Dado** que alguém reserva e apaga a conta no mesmo instante, **então** nunca sobra uma reserva futura de uma conta apagada.
+- **Dado** que se passaram 180 dias do passeio, **então** os nomes do grupo e o recado ao guia são apagados. As mensagens, depois de 365 dias.
+- **Dado** que a pessoa está na demonstração, **então** não há o que apagar: a cópia some em 24 horas.
+
 ## O que ainda não está na demonstração
 
 Dois casos da regra 5 foram descobertos ao escrever este documento e entram na versão com banco de dados:

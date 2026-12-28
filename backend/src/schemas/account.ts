@@ -17,7 +17,7 @@ export const email = z
 const isPhone = (value: string) => /^\d{10,11}$/.test(value.replace(/\D/g, ""));
 export const phone = text(20).refine(isPhone, "Escreva o telefone com DDD");
 
-const birthDate = isoDate.refine((date) => {
+export const birthDate = isoDate.refine((date) => {
   const age = ageOn(date, agencyToday(new Date()));
   return age >= MIN_AGE && age <= 120;
 }, `A conta precisa ser de alguém com ${MIN_AGE} anos ou mais`);

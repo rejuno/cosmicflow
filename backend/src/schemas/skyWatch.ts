@@ -68,6 +68,7 @@ export type SkyChecked = z.infer<typeof skyChecked>;
 
 export const dailyJob = skyChecked.extend({
   openDemos: z.int().min(0).describe("Demonstrações que continuam, depois de apagar as vencidas"),
+  cleaned: z.int().min(0).describe("Linhas com dados pessoais apagadas porque o prazo passou"),
 });
 export type DailyJob = z.infer<typeof dailyJob>;
 

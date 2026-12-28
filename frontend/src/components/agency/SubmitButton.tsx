@@ -16,14 +16,20 @@ export default function SubmitButton({
   pending,
   label,
   waiting,
+  danger,
 }: {
   pending: boolean;
   label: string;
   waiting: string;
+  danger?: boolean; // apaga algo, e não tem volta
 }) {
   return (
     <>
-      <button className="btn btn--primary" type="submit" disabled={pending}>
+      <button
+        className={`btn ${danger ? "btn--danger" : "btn--primary"}`}
+        type="submit"
+        disabled={pending}
+      >
         {pending ? waiting : label}
       </button>
       <p className="form__slow" role="status">

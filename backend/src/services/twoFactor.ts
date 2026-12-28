@@ -94,6 +94,13 @@ export async function activate(code: string, me: Me, headers: Headers): Promise<
   return { data: { ...me, twoFactor: true }, cookies };
 }
 
+// Para o que não tem volta: quem já entrou prova de novo que é a dona da conta
+export async function checkPassword(password: string, headers: Headers): Promise<void> {
+  await translate(getAuth().api.verifyPassword({ body: { password }, headers }), {
+    INVALID_PASSWORD: wrongPassword,
+  });
+}
+
 // Para trocar de celular. Pede as duas provas de novo, mesmo para quem já entrou
 export async function remove(
   { password, code }: RemoveTwoFactorBody,
@@ -103,9 +110,7 @@ export async function remove(
   if (!me.twoFactor) throw new HttpError(409, "O código do celular não está ativo");
   const { api } = getAuth();
   // A senha vem antes: errar a senha não pode gastar um código reserva
-  await translate(api.verifyPassword({ body: { password }, headers }), {
-    INVALID_PASSWORD: wrongPassword,
-  });
+  await checkPassword(password, headers);
   await translate<unknown>(
     isAppCode(code)
       ? api.verifyTOTP({ body: { code }, headers })

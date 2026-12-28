@@ -1,4 +1,5 @@
 // O caminho que dá dinheiro: escolher a noite → criar conta → reservar → ver a viagem → cancelar
+import { readFile } from "node:fs/promises";
 import { checkScreen, expect, test } from "./visitor.ts";
 
 test("uma pessoa nova reserva uma noite, vê a viagem e cancela", async ({ page }, info) => {
@@ -79,6 +80,30 @@ test("uma pessoa nova reserva uma noite, vê a viagem e cancela", async ({ page 
     await expect(page.getByRole("heading", { name: "Viagem cancelada" })).toBeVisible();
     await check();
   });
+
+  await test.step("corrige e baixa os próprios dados", async () => {
+    await page.goto("/trilha-celeste/conta/dados");
+    await page.getByLabel(/Cidade e estado/).fill("Goiânia, GO");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Pronto, seus dados foram salvos.")).toBeVisible();
+    await check();
+    const waiting = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Baixar meus dados" }).click();
+    const file = JSON.parse(await readFile(await (await waiting).path(), "utf8"));
+    expect(file.conta).toMatchObject({ nome: "Lia Teste", cidade: "Goiânia, GO" });
+    expect(file.reservas).toHaveLength(1);
+  });
+
+  await test.step("apaga a conta, e ninguém mais entra nela", async () => {
+    await page.getByRole("button", { name: "Apagar minha conta" }).click();
+    await page.getByLabel("Sua senha, para confirmar").fill("estrela123");
+    await check();
+    await page.getByRole("button", { name: "Apagar para sempre" }).click();
+    await expect(page.getByRole("heading", { name: "Sua conta foi apagada" })).toBeVisible();
+    await check();
+    await page.goto("/trilha-celeste/conta");
+    await expect(page.getByRole("heading", { name: "Entre na sua conta" })).toBeVisible();
+  });
 });
 
 test("na demonstração, reserva sem cadastro e vê a previsão da noite", async ({ page }) => {
@@ -98,6 +123,6 @@ test("na demonstração, reserva sem cadastro e vê a previsão da noite", async
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Olá");
   await checkScreen(page);
   await page.goto("/trilha-celeste/conta/dados");
-  await expect(page.getByRole("heading", { name: "Meus dados" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meus dados", exact: true })).toBeVisible();
   await checkScreen(page);
 });

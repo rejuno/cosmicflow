@@ -159,6 +159,7 @@ Mesmo que o código tenha um erro, o banco recusa estes casos:
 | Não existe reserva sem cliente ou sem noite | Chaves estrangeiras |
 | A data da noite combina com o horário | `CHECK`: a noite vai do meio-dia ao meio-dia seguinte, no fuso de Brasília |
 | O contato de emergência tem nome **e** telefone, ou nenhum dos dois | `CHECK` em `users` |
+| Uma conta apagada não guarda nada de quem era | `CHECK` em `users`, com `erased_at` ([decisão 0025](decisoes/0025-apagar-sem-perder-o-caixa.md)) |
 | Reserva cancelada tem data, e as outras não | `CHECK` em `bookings` |
 | Um e-mail não vira duas contas por causa de maiúscula | `CHECK`: o e-mail é guardado em minúsculas |
 

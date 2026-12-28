@@ -6,6 +6,7 @@ import Field from "../../components/agency/Field";
 import SiteLink from "../../components/agency/SiteLink";
 import SubmitButton from "../../components/agency/SubmitButton";
 import { LINKS } from "../../content/links";
+import { HAS_DEMO } from "../../lib/options";
 import { agencyMeta } from "../../lib/meta";
 import { askNewPassword, FormError } from "../../services/account";
 
@@ -61,11 +62,13 @@ export default function ForgotPassword() {
             Por isso, não dá para criar outra senha por aqui.
           </p>
         </div>
-        <section className="demo" aria-labelledby="demo-title">
-          <h2 id="demo-title">Quer conhecer o sistema?</h2>
-          <p>Entre sem cadastro nem senha. Os dados são inventados.</p>
-          <DemoButtons />
-        </section>
+        {HAS_DEMO && (
+          <section className="demo" aria-labelledby="demo-title">
+            <h2 id="demo-title">Quer conhecer o sistema?</h2>
+            <p>Entre sem cadastro nem senha. Os dados são inventados.</p>
+            <DemoButtons />
+          </section>
+        )}
       </div>
     );
   }

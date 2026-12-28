@@ -42,6 +42,8 @@ describe("Rotas", () => {
           { path: "trilha-celeste/en/explore", file: "pages/Explore/index.tsx" },
           { path: "trilha-celeste/sobre", file: "pages/About/index.tsx" },
           { path: "trilha-celeste/en/about", file: "pages/About/index.tsx" },
+          { path: "trilha-celeste/privacidade", file: "pages/Privacy/index.tsx" },
+          { path: "trilha-celeste/en/privacy", file: "pages/Privacy/index.tsx" },
           { path: "trilha-celeste/reservar", file: "pages/Reserve/index.tsx" },
           { path: "trilha-celeste/comprovante", file: "pages/Receipt/index.tsx" },
         ],

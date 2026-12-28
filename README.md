@@ -53,6 +53,7 @@ Os nomes, as reservas e as notas destas telas são de exemplo.
 |---|---|
 | Site: início, passeios e reserva | ✅ Pronto, com servidor e banco |
 | Conta: cadastro, entrada, troca de senha e código do celular | ✅ Pronto |
+| Privacidade: ver, corrigir, baixar e apagar os próprios dados | ✅ Pronto |
 | Área do cliente: viagens, previsão, cancelamento e mensagens | ✅ Pronta |
 | E-mails | ✅ Chegam a uma caixa de teste, no computador. No site no ar, o envio ainda não está ligado |
 | Área do guia: grupo, roteiro, material, relatório, folgas e trocas | ✅ Pronta. A chegada funciona sem sinal, e a tela tem luz vermelha |
@@ -110,13 +111,14 @@ flowchart LR
 | Documento | O que responde |
 |---|---|
 | [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
-| [As regras](docs/regras.md) | As 19 regras, em frases que dá para testar |
+| [As regras](docs/regras.md) | As 24 regras, em frases que dá para testar |
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
 | [A API](docs/api.md) | Como pedir os passeios, as noites, as reservas e a nota do céu |
-| [Segurança](docs/seguranca.md) | Os riscos, as proteções que existem e as planejadas |
+| [Segurança](docs/seguranca.md) | Os riscos, os 10 itens do OWASP, como recuperar o banco e o que ainda falta |
+| [Usar na sua empresa](docs/usar-na-sua-empresa.md) | O que trocar para o sistema virar o da sua agência |
 
 <details>
-<summary><b>As 24 decisões técnicas</b>, com o problema, as opções e o que se perde</summary>
+<summary><b>As 25 decisões técnicas</b>, com o problema, as opções e o que se perde</summary>
 
 | Decisão | O que explica |
 |---|---|
@@ -144,6 +146,7 @@ flowchart LR
 | [O guia em campo](docs/decisoes/0022-o-guia-em-campo.md) | Como marcar uma chegada sem internet, sem perder nem repetir nada |
 | [Medir antes de otimizar](docs/decisoes/0023-medir-antes-de-otimizar.md) | O que 100 mil reservas mostraram: a tela lenta era outra. De 51 ms para 5,6 ms |
 | [Idioma no endereço](docs/decisoes/0024-idioma-no-endereco.md) | Como o site tem português e inglês sem uma biblioteca de tradução |
+| [Apagar sem perder o caixa](docs/decisoes/0025-apagar-sem-perder-o-caixa.md) | Como apagar os dados de alguém sem mudar o financeiro |
 
 </details>
 

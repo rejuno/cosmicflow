@@ -63,6 +63,18 @@ export const twoFactorLimit = limiter(
   TOO_MANY_TRIES,
 );
 
+// Outro contador: errar a senha aqui não pode travar o código do celular
+export const eraseLimit = limiter(
+  15 * MINUTE,
+  10,
+  (req) => String(req.res?.locals.user.id),
+  TOO_MANY_TRIES,
+);
+// Junta tudo o que existe sobre a pessoa: é a consulta mais pesada da conta
+export const downloadLimit = limiter(60 * MINUTE, 10, (req) => String(req.res?.locals.user.id), {
+  error: "Você já baixou seus dados várias vezes. Tente de novo em uma hora.",
+});
+
 // Na entrada, a conta só é conhecida pelo cookie: quem conta os erros dela é o Better Auth
 export const codeLimit = limiter(15 * MINUTE, 20, visitorIp, TOO_MANY_TRIES);
 

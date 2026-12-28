@@ -240,8 +240,11 @@ export default function SignUp() {
             <p>
               O pagamento é feito no dia. Você cancela sem custo até 48 horas antes ou, se a
               previsão do céu ficar ruim, até a hora do passeio. Seus dados servem só para a reserva
-              e a sua segurança, e você pode pedir para apagar tudo.
+              e a sua segurança, e você pode apagar a conta quando quiser, em Meus dados.
             </p>
+            <a href={LINKS.privacy} target="_blank" rel="noreferrer" className="access__link">
+              Ler a página de privacidade (abre em outra aba)
+            </a>
           </details>
         </section>
 

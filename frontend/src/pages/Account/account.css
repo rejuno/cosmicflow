@@ -719,6 +719,56 @@
   margin-top: 16px;
 }
 
+/* ---------- corrigir, baixar e apagar os próprios dados ---------- */
+.trilha .details-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 40px 64px;
+  align-items: start;
+  max-width: 1240px;
+}
+.trilha .details-stack {
+  display: grid;
+  gap: 26px;
+  min-width: 0;
+}
+.trilha .details-card dt {
+  flex: none;
+}
+.trilha .own-data {
+  width: min(620px, 100%);
+  justify-items: start;
+  gap: 18px;
+}
+.trilha .own-data .switches legend {
+  font: 600 14px/1.5 var(--sans);
+}
+/* a conta acabou: o menu dela também */
+.trilha.system:has(.erased) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.trilha.system:has(.erased) .system__rail {
+  display: none;
+}
+.trilha .erased .screen__side {
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  min-height: 100svh;
+}
+.trilha .erased .screen__title {
+  display: grid;
+  justify-items: center;
+}
+.trilha .own-data .form {
+  width: 100%;
+}
+.trilha .own-data__link {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- o código do celular da dona ---------- */
 .trilha .two-factor {
   width: min(520px, 100%);
