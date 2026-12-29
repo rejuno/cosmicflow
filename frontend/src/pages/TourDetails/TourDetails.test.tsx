@@ -54,10 +54,8 @@ function backend(nights: unknown[] = NIGHTS) {
   );
 }
 
-function open(address = "/trilha-celeste/passeios/observacao") {
-  const Site = createRoutesStub([
-    { path: "/trilha-celeste/passeios/:slug", Component: TourDetails },
-  ]);
+function open(address = "/passeios/observacao") {
+  const Site = createRoutesStub([{ path: "/passeios/:slug", Component: TourDetails }]);
   renderWithProviders(<Site initialEntries={[address]} />);
 }
 
@@ -97,7 +95,7 @@ describe("Página do passeio: escolher a noite", () => {
     await nights();
     expect(within(box()).getByRole("link", { name: "Reservar esta noite" })).toHaveAttribute(
       "href",
-      "/trilha-celeste/reservar?passeio=observacao&noite=2026-12-26&pessoas=2",
+      "/reservar?passeio=observacao&noite=2026-12-26&pessoas=2",
     );
   });
 
@@ -128,7 +126,7 @@ describe("Página do passeio: escolher a noite", () => {
 
   it("respeita a noite e o grupo que vieram no link, mesmo longe", async () => {
     backend();
-    open("/trilha-celeste/passeios/observacao?noite=2027-01-18&pessoas=4");
+    open("/passeios/observacao?noite=2027-01-18&pessoas=4");
     await nights();
     expect(checked()).toHaveAccessibleName("segunda-feira, 18 de janeiro, sem nota");
     expect(box()).toHaveTextContent("A nota do céu sai 7 dias antes");
@@ -139,7 +137,7 @@ describe("Página do passeio: escolher a noite", () => {
     "link com valor estranho (%s) não quebra a página",
     async (query) => {
       backend();
-      open(`/trilha-celeste/passeios/observacao?${query}`);
+      open(`/passeios/observacao?${query}`);
       await nights();
       const people = Number(within(box()).getAllByRole("status")[0].textContent);
       expect(people).toBeGreaterThanOrEqual(1);
@@ -195,11 +193,11 @@ describe("Página do passeio: espera, vazio e erro", () => {
   });
 
   it("passeio que não existe mostra um aviso com saída", () => {
-    open("/trilha-celeste/passeios/nada");
+    open("/passeios/nada");
     expect(screen.getByRole("heading", { name: "Este passeio não existe" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver todos os passeios" })).toHaveAttribute(
       "href",
-      "/trilha-celeste/passeios",
+      "/passeios",
     );
   });
 });

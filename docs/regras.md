@@ -283,6 +283,11 @@ Vai de 0 a 10 e serve de base para as regras 2, 6 e 9. O porquê da conta está 
 - **Dado** que se passaram 180 dias do passeio, **então** os nomes do grupo e o recado ao guia são apagados. As mensagens, depois de 365 dias.
 - **Dado** que a pessoa está na demonstração, **então** não há o que apagar: a cópia some em 24 horas.
 
+## 25. Endereços
+- **Dado** um endereço antigo, com `/trilha-celeste`, **então** ele leva à mesma página no endereço novo.
+- **Dado** que a página é do site público, **então** ela pode aparecer no Google. Login, reserva, conta, página não encontrada e CosmicDay, não.
+- **Dado** um endereço que não existe, **então** a pessoa vê a página 404, no idioma do endereço, com o caminho de volta.
+
 ## O que ainda não está na demonstração
 
 Dois casos da regra 5 foram descobertos ao escrever este documento e entram na versão com banco de dados:

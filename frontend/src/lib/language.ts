@@ -5,14 +5,17 @@
  */
 export type SiteLanguage = "pt" | "en";
 
+// O endereço principal do site, para o Google e as prévias de link
+export const SITE = "https://cosmicflow-eta.vercel.app";
+
 // As páginas que existem nos dois idiomas. As rotas, as páginas prontas e o botão PT/EN saem daqui
 export const PUBLIC_PAGES = {
-  home: { pt: "/trilha-celeste", en: "/trilha-celeste/en" },
-  tours: { pt: "/trilha-celeste/passeios", en: "/trilha-celeste/en/tours" },
-  tour: { pt: "/trilha-celeste/passeios/:slug", en: "/trilha-celeste/en/tours/:slug" },
-  explore: { pt: "/trilha-celeste/explorar", en: "/trilha-celeste/en/explore" },
-  about: { pt: "/trilha-celeste/sobre", en: "/trilha-celeste/en/about" },
-  privacy: { pt: "/trilha-celeste/privacidade", en: "/trilha-celeste/en/privacy" },
+  home: { pt: "/", en: "/en" },
+  tours: { pt: "/passeios", en: "/en/tours" },
+  tour: { pt: "/passeios/:slug", en: "/en/tours/:slug" },
+  explore: { pt: "/explorar", en: "/en/explore" },
+  about: { pt: "/sobre", en: "/en/about" },
+  privacy: { pt: "/privacidade", en: "/en/privacy" },
 };
 export type PublicPage = keyof typeof PUBLIC_PAGES;
 
@@ -20,7 +23,7 @@ export const pageAddress = (page: PublicPage, language: SiteLanguage, slug = "")
   PUBLIC_PAGES[page][language].replace(":slug", slug);
 
 export const languageOf = (pathname: string): SiteLanguage =>
-  /^\/trilha-celeste\/en(\/|$)/.test(pathname) ? "en" : "pt";
+  /^\/en(\/|$)/.test(pathname) ? "en" : "pt";
 
 // O endereço da mesma página nos dois idiomas. null: esta página só existe em português
 export function inBothLanguages(pathname: string): Record<SiteLanguage, string> | null {

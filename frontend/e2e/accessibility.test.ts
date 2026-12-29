@@ -2,22 +2,23 @@
 import { checkScreen, expect, test } from "./visitor.ts";
 
 const PAGES = [
-  ["o início", "/trilha-celeste"],
-  ["os passeios", "/trilha-celeste/passeios"],
-  ["explorar o céu", "/trilha-celeste/explorar"],
-  ["sobre a agência", "/trilha-celeste/sobre"],
-  ["o início, em inglês", "/trilha-celeste/en"],
-  ["os passeios, em inglês", "/trilha-celeste/en/tours"],
-  ["um passeio, em inglês", "/trilha-celeste/en/tours/observacao"],
-  ["explorar o céu, em inglês", "/trilha-celeste/en/explore"],
-  ["sobre a agência, em inglês", "/trilha-celeste/en/about"],
-  ["privacidade", "/trilha-celeste/privacidade"],
-  ["privacidade, em inglês", "/trilha-celeste/en/privacy"],
-  ["entrar", "/trilha-celeste/entrar"],
-  ["esqueci a senha", "/trilha-celeste/esqueci-a-senha"],
-  ["criar outra senha", `/trilha-celeste/nova-senha#codigo=${"a".repeat(32)}`],
-  ["confirmar o e-mail", `/trilha-celeste/confirmar-email#codigo=${"a".repeat(32)}`],
-  ["responder à remarcação, sem o código", "/trilha-celeste/remarcar"],
+  ["o início", "/"],
+  ["os passeios", "/passeios"],
+  ["explorar o céu", "/explorar"],
+  ["sobre a agência", "/sobre"],
+  ["o início, em inglês", "/en"],
+  ["os passeios, em inglês", "/en/tours"],
+  ["um passeio, em inglês", "/en/tours/observacao"],
+  ["explorar o céu, em inglês", "/en/explore"],
+  ["sobre a agência, em inglês", "/en/about"],
+  ["privacidade", "/privacidade"],
+  ["privacidade, em inglês", "/en/privacy"],
+  ["página que não existe", "/nada-aqui"],
+  ["entrar", "/entrar"],
+  ["esqueci a senha", "/esqueci-a-senha"],
+  ["criar outra senha", `/nova-senha#codigo=${"a".repeat(32)}`],
+  ["confirmar o e-mail", `/confirmar-email#codigo=${"a".repeat(32)}`],
+  ["responder à remarcação, sem o código", "/remarcar"],
 ];
 
 for (const [name, address] of PAGES) {
@@ -59,7 +60,7 @@ test("responder à remarcação pelo link do e-mail", async ({ page }) => {
       },
     }),
   );
-  await page.goto(`/trilha-celeste/remarcar#codigo=${"a".repeat(32)}`);
+  await page.goto(`/remarcar#codigo=${"a".repeat(32)}`);
   await expect(page.getByRole("button", { name: "Confirmar esta data" })).toBeVisible();
   await checkScreen(page);
   await page.getByRole("button", { name: /Prefiro cancelar/ }).click();

@@ -33,7 +33,7 @@ beforeEach(() => {
   );
 });
 
-function open(address = "/trilha-celeste/sobre") {
+function open(address = "/sobre") {
   const Page = () => (
     <>
       <Header />
@@ -74,10 +74,7 @@ describe("Sobre a agência", () => {
       await screen.findByRole("heading", { level: 1, name: /We take you to see/ }),
     ).toBeInTheDocument();
     const menu = screen.getByRole("navigation", { name: "Main" });
-    expect(within(menu).getByRole("link", { name: "Tours" })).toHaveAttribute(
-      "href",
-      "/trilha-celeste/en/tours",
-    );
+    expect(within(menu).getByRole("link", { name: "Tours" })).toHaveAttribute("href", "/en/tours");
     expect(screen.getByRole("navigation", { name: "Language" })).toBeInTheDocument();
   });
 });

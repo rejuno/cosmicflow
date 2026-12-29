@@ -18,7 +18,7 @@ const MARINA = {
   twoFactor: true,
   demoUntil: null,
 };
-const HOME = "/trilha-celeste/conta";
+const HOME = "/conta";
 const POOR = { status: "available", score: 2.1, level: "poor" } as const;
 
 let office: SkyOffice;

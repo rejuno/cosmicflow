@@ -22,7 +22,7 @@ const ANA = {
   twoFactor: false,
   demoUntil: null as string | null,
 };
-const SITE = "/trilha-celeste";
+const SITE = "";
 const CODE = "a".repeat(32);
 
 beforeEach(() => localStorage.clear());

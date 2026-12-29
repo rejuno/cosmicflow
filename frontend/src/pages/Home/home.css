@@ -685,6 +685,15 @@
 .trilha .final__foot .muted {
   color: #d3c9e2;
 }
+.trilha .final__link {
+  display: inline-block;
+  padding-block: 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.trilha .final__link:hover {
+  color: var(--pink);
+}
 .trilha .socials {
   display: flex;
   gap: 10px;

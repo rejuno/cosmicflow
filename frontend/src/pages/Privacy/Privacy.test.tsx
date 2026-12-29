@@ -10,17 +10,17 @@ function open(address: string) {
 }
 
 it("conta os prazos e leva a Meus dados", () => {
-  open("/trilha-celeste/privacidade");
+  open("/privacidade");
   expect(screen.getByText(/apagados 6 meses depois do passeio/)).toBeInTheDocument();
   expect(screen.getByText(/apagados depois de 1 ano/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Abrir Meus dados" })).toHaveAttribute(
     "href",
-    "/trilha-celeste/conta/dados",
+    "/conta/dados",
   );
 });
 
 it("existe em inglês", () => {
-  open("/trilha-celeste/en/privacy");
+  open("/en/privacy");
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your data is yours");
   expect(screen.getByText(/Erased 6 months after the tour/)).toBeInTheDocument();
 });

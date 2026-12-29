@@ -2,7 +2,7 @@
 import { checkScreen, expect, test } from "./visitor.ts";
 
 test("a dona vê a visão geral e a agenda. O guia recebe 403", async ({ page, isMobile }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   await expect(page.getByRole("heading", { name: /^Bo[am] .+, Marina$/ })).toBeVisible();
   await expect(page.getByText("A receber em 30 dias")).toBeVisible();
@@ -16,10 +16,10 @@ test("a dona vê a visão geral e a agenda. O guia recebe 403", async ({ page, i
   await expect(page.getByRole("button", { name: "Próximo mês" })).toBeEnabled();
   // As noites de exemplo vão de hoje até 30 dias: o mês do meio desse período sempre tem alguma
   const middle = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 7);
-  await page.goto(`/trilha-celeste/conta/agenda?mes=${middle}`);
+  await page.goto(`/conta/agenda?mes=${middle}`);
   await expect(nights.getByText(/Caio Reis/).first()).toBeAttached();
   await checkScreen(page);
-  await page.goto(`/trilha-celeste/conta/agenda?modo=lista&mes=${middle}`);
+  await page.goto(`/conta/agenda?modo=lista&mes=${middle}`);
   await expect(page.getByRole("table", { name: "Noites do mês" })).toBeVisible();
   await checkScreen(page);
 
@@ -34,7 +34,7 @@ test("a dona repete uma noite, e a data ocupada é pulada", async ({ page, isMob
   // Depois das noites de exemplo, que vão até 30 dias
   const day = (n: number) =>
     new Date(Date.now() + (40 + n) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   const start = page.getByRole("button", { name: "Abrir nova noite" });
   const dialog = page.getByRole("dialog");
@@ -72,7 +72,7 @@ test("a dona repete uma noite, e a data ocupada é pulada", async ({ page, isMob
 });
 
 test("a dona muda uma noite e o preço de um passeio", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   const dialog = page.getByRole("dialog");
 
@@ -99,12 +99,12 @@ test("a dona muda uma noite e o preço de um passeio", async ({ page }) => {
   await checkScreen(page);
 
   // O site da cópia já cobra o preço novo
-  await page.goto("/trilha-celeste/passeios/observacao");
+  await page.goto("/passeios/observacao");
   await expect(page.getByText(/R\$\s*250/).first()).toBeVisible();
 });
 
 test("a dona convida um guia, retira o acesso, e o registro conta tudo", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   const dialog = page.getByRole("dialog");
   const menu = page.getByRole("navigation", { name: "Sistema da agência" });
@@ -135,7 +135,7 @@ test("a dona convida um guia, retira o acesso, e o registro conta tudo", async (
 });
 
 test("a dona recebe, desfaz, reserva por alguém e baixa a planilha", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   const dialog = page.getByRole("dialog");
   const menu = page.getByRole("navigation", { name: "Sistema da agência" });
@@ -165,7 +165,7 @@ test("a dona recebe, desfaz, reserva por alguém e baixa a planilha", async ({ p
   await expect(page.getByText(/^Reserva feita para Rita Exemplo/)).toBeVisible();
 
   // A busca não liga para acento nem maiúscula, e fica no endereço
-  await page.goto("/trilha-celeste/conta/reservas");
+  await page.goto("/conta/reservas");
   await page.getByLabel("Buscar").fill("RÍTA");
   await expect(page).toHaveURL(/busca=/);
   await expect(page.getByText("1 reserva", { exact: true })).toBeVisible();
@@ -187,7 +187,7 @@ test("a dona recebe, desfaz, reserva por alguém e baixa a planilha", async ({ p
 });
 
 test("no papel sai só a lista da noite", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   await page.locator(".next-night").getByRole("link").click();
   await expect(page.getByRole("button", { name: "Imprimir lista" })).toBeVisible();
@@ -199,7 +199,7 @@ test("no papel sai só a lista da noite", async ({ page }) => {
 });
 
 test("a dona cancela uma noite, e a cliente escolhe outra", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Cliente" }).click();
   await expect(page.getByRole("heading", { name: /^Olá, / })).toBeVisible();
   // Uma reserva da cliente, em uma noite longe: ainda dá para mudar tudo
@@ -215,7 +215,7 @@ test("a dona cancela uma noite, e a cliente escolhe outra", async ({ page }) => 
 
   await page.getByRole("button", { name: "Dona", exact: true }).click();
   await expect(page.getByText("A receber em 30 dias")).toBeVisible();
-  await page.goto(`/trilha-celeste/conta/noite?noite=${night.id}`);
+  await page.goto(`/conta/noite?noite=${night.id}`);
   const dialog = page.getByRole("dialog");
   await page.getByRole("button", { name: "Cancelar noite" }).click();
   await dialog.getByLabel("Mover todos para outra noite").check();
@@ -225,7 +225,7 @@ test("a dona cancela uma noite, e a cliente escolhe outra", async ({ page }) => 
   await expect(page.getByText(/^Noite cancelada\. .+ confirmar a nova data/)).toBeVisible();
   await expect(page.getByText("Cancelada", { exact: true })).toBeVisible();
   await checkScreen(page);
-  await page.goto("/trilha-celeste/conta");
+  await page.goto("/conta");
   await page.getByRole("link", { name: /não respond/ }).click();
   await page.locator(".row-button").first().click();
   await expect(dialog.getByText(/pode responder até/)).toBeVisible();
@@ -234,18 +234,18 @@ test("a dona cancela uma noite, e a cliente escolhe outra", async ({ page }) => 
 
   await page.getByRole("button", { name: "Cliente", exact: true }).click();
   await expect(page.getByRole("heading", { name: /^Olá, / })).toBeVisible();
-  await page.goto(`/trilha-celeste/conta/viagem?reserva=${id}`);
+  await page.goto(`/conta/viagem?reserva=${id}`);
   await expect(page.getByRole("button", { name: "Confirmar esta data" })).toBeVisible();
   await checkScreen(page);
   await page.getByRole("button", { name: "Mudar para esta noite" }).click();
   await expect(page.getByRole("heading", { name: "Falta a sua resposta" })).toBeHidden();
   await expect(page.getByText("Confirmada", { exact: true })).toBeVisible();
-  await page.goto("/trilha-celeste/conta/mensagens");
+  await page.goto("/conta/mensagens");
   await expect(page.getByText(/^Nova data confirmada/).first()).toBeVisible();
 });
 
 test("a dona vê o financeiro, e o guia não", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   const menu = page.getByRole("navigation", { name: "Sistema da agência" });
   await menu.getByRole("link", { name: "Financeiro" }).click();

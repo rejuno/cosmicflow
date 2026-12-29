@@ -23,17 +23,17 @@ const URL = "*/v1/auth/sign-up";
 
 beforeEach(() => localStorage.clear());
 
-function open(address = "/trilha-celeste/criar-conta") {
+function open(address = "/criar-conta") {
   const Site = createRoutesStub([
     {
       Component: AccessLayout,
       children: [
-        { path: "/trilha-celeste/criar-conta", Component: SignUp },
-        { path: "/trilha-celeste/entrar", Component: SignIn },
+        { path: "/criar-conta", Component: SignUp },
+        { path: "/entrar", Component: SignIn },
       ],
     },
-    { Component: AccountLayout, children: [{ path: "/trilha-celeste/conta", Component: Account }] },
-    { path: "/trilha-celeste", Component: () => <h1>Início</h1> },
+    { Component: AccountLayout, children: [{ path: "/conta", Component: Account }] },
+    { path: "/", Component: () => <h1>Início</h1> },
   ]);
   renderWithProviders(<Site initialEntries={[address]} />);
   return userEvent.setup();
@@ -144,7 +144,7 @@ describe("Entrar e sair", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const user = open("/trilha-celeste/entrar");
+    const user = open("/entrar");
     await signIn(user);
     await user.click(await screen.findByRole("button", { name: "Sair" }));
 
@@ -159,14 +159,14 @@ describe("Entrar e sair", () => {
         HttpResponse.json({ error: "E-mail ou senha não conferem" }, { status: 401 }),
       ),
     );
-    const user = open("/trilha-celeste/entrar");
+    const user = open("/entrar");
     await signIn(user);
     expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou senha não conferem");
   });
 
   it("servidor fora do ar: explica sem mostrar o erro técnico", async () => {
     server.use(http.post("*/v1/auth/sign-in", () => new HttpResponse("<html>", { status: 502 })));
-    const user = open("/trilha-celeste/entrar");
+    const user = open("/entrar");
     await signIn(user);
     expect(await screen.findByRole("alert")).toHaveTextContent(/não conseguimos falar/i);
     expect(screen.queryByText(/código do erro/i)).not.toBeInTheDocument();
@@ -181,14 +181,14 @@ describe("Entrar e sair", () => {
         ),
       ),
     );
-    const user = open("/trilha-celeste/entrar");
+    const user = open("/entrar");
     await signIn(user);
     expect(await screen.findByRole("alert")).toHaveTextContent("Código do erro: a1b2c3d4e5f6");
   });
 
   it("sem login, a página da conta leva para a tela de entrar", async () => {
     server.use(http.get("*/v1/me", () => HttpResponse.json({ error: "x" }, { status: 401 })));
-    open("/trilha-celeste/conta");
+    open("/conta");
     expect(await screen.findByRole("heading", { name: "Entre na sua conta" })).toBeInTheDocument();
   });
 
@@ -200,14 +200,14 @@ describe("Entrar e sair", () => {
         return HttpResponse.json({ user: ANA });
       }),
     );
-    open("/trilha-celeste/entrar");
+    open("/entrar");
     expect(asked).toBe(false);
   });
 
   describe("com o código do celular", () => {
     const askForCode = async () => {
       server.use(http.post("*/v1/auth/sign-in", () => HttpResponse.json({ needsCode: true })));
-      const user = open("/trilha-celeste/entrar");
+      const user = open("/entrar");
       await signIn(user);
       return { user, field: await screen.findByLabelText("Código do celular") };
     };
@@ -256,7 +256,7 @@ describe("Demonstração", () => {
         return HttpResponse.json({ user });
       }),
     );
-    const user = open("/trilha-celeste/entrar");
+    const user = open("/entrar");
     await user.click(screen.getByRole("button", { name: "Cliente" }));
 
     expect(await screen.findByRole("heading", { name: "Olá, Ana" })).toBeInTheDocument();
@@ -273,7 +273,7 @@ describe("Demonstração", () => {
   it("explica quando não dá para abrir mais uma", async () => {
     const error = "Há demonstrações demais abertas agora.";
     server.use(http.post("*/v1/auth/demo", () => HttpResponse.json({ error }, { status: 429 })));
-    const user = open("/trilha-celeste/entrar");
+    const user = open("/entrar");
     await user.click(screen.getByRole("button", { name: "Guia" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(error);
   });

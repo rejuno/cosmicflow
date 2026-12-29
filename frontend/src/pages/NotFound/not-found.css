@@ -1,0 +1,15 @@
+.trilha .not-found {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  min-height: calc(100svh - 69px);
+  padding-block: 48px;
+  text-align: center;
+}
+.trilha .not-found .giant-title {
+  font-size: clamp(48px, 9vw, 130px);
+}
+.trilha .not-found p {
+  font-size: clamp(17px, 1.6vw, 21px);
+}

@@ -2,7 +2,7 @@
 import { checkScreen, expect, test } from "./visitor.ts";
 
 test("a dona verifica o céu, e repetir não repete os avisos", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Dona" }).click();
   await expect(page.getByText("A receber em 30 dias")).toBeVisible();
   await page.getByRole("link", { name: "Céu e alertas" }).click();
@@ -21,23 +21,23 @@ test("a dona verifica o céu, e repetir não repete os avisos", async ({ page })
   await expect(page.getByText(/Nenhum aviso novo/)).toBeVisible();
   await checkScreen(page);
 
-  await page.goto("/trilha-celeste/conta/atividades");
+  await page.goto("/conta/atividades");
   await expect(page.getByText("Mudou o limite do alerta de céu de 4 para 9")).toBeVisible();
 });
 
 test("a cliente pede para ser avisada se o céu de uma noite melhorar", async ({ page }) => {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Cliente" }).click();
   await expect(page.getByRole("heading", { name: /^Olá, / })).toBeVisible();
 
-  await page.goto("/trilha-celeste/passeios/observacao");
+  await page.goto("/passeios/observacao");
   const cloudy = page.getByRole("radio", { name: /^sexta-feira.*nota do céu [0-3],/ }).first();
   await cloudy.check({ force: true });
   await page.getByRole("button", { name: /Avisar se melhorar/ }).click();
   await expect(page.getByText(/o aviso chega em/)).toBeVisible();
   await checkScreen(page);
 
-  await page.goto("/trilha-celeste/conta");
+  await page.goto("/conta");
   const watched = page.getByRole("region", { name: "De olho no céu" });
   await expect(watched).toContainText("Céu fechado");
   await checkScreen(page);

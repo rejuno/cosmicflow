@@ -23,7 +23,7 @@ const ANA = {
   demoUntil: null as string | null,
 };
 const TODAY = todayInBrasilia();
-const HOME = "/trilha-celeste/conta";
+const HOME = "/conta";
 const TRIP = `${HOME}/viagem?reserva=r1`;
 
 function booking(id: string, days: number, changes: Partial<BookingDetail> = {}): BookingDetail {
@@ -95,8 +95,8 @@ function open(address = HOME, me: typeof ANA | null = ANA) {
         { path: `${HOME}/dados`, Component: Details },
       ],
     },
-    { path: "/trilha-celeste/entrar", Component: () => <h1>Entre na sua conta</h1> },
-    { path: "/trilha-celeste", Component: () => <h1>Site</h1> },
+    { path: "/entrar", Component: () => <h1>Entre na sua conta</h1> },
+    { path: "/", Component: () => <h1>Site</h1> },
   ]);
   renderWithProviders(<Site initialEntries={[address]} />);
   return userEvent.setup();
@@ -126,7 +126,7 @@ describe("Início", () => {
     open();
     expect(await screen.findByRole("link", { name: "Escolher uma noite" })).toHaveAttribute(
       "href",
-      "/trilha-celeste/passeios",
+      "/passeios",
     );
   });
 

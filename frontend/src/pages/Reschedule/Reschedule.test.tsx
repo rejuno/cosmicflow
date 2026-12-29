@@ -57,8 +57,8 @@ describe("o link do e-mail", () => {
         return HttpResponse.json({ status: "confirmed" });
       }),
     );
-    const Site = createRoutesStub([{ path: "/trilha-celeste/remarcar", Component: Reschedule }]);
-    renderWithProviders(<Site initialEntries={[`/trilha-celeste/remarcar${hash}`]} />);
+    const Site = createRoutesStub([{ path: "/remarcar", Component: Reschedule }]);
+    renderWithProviders(<Site initialEntries={[`/remarcar${hash}`]} />);
     return userEvent.setup();
   }
 
@@ -162,10 +162,10 @@ describe("a dona cancela a noite", () => {
     const Site = createRoutesStub([
       {
         Component: AccountLayout,
-        children: [{ path: "/trilha-celeste/conta/noite", Component: Night }],
+        children: [{ path: "/conta/noite", Component: Night }],
       },
     ]);
-    renderWithProviders(<Site initialEntries={["/trilha-celeste/conta/noite?noite=n1"]} />);
+    renderWithProviders(<Site initialEntries={["/conta/noite?noite=n1"]} />);
     return userEvent.setup();
   }
 

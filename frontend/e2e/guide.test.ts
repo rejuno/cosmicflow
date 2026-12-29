@@ -5,7 +5,7 @@ import { checkScreen, expect, test } from "./visitor.ts";
 type Night = { id: string; date: string; startsAt: string; takenSeats: number };
 
 async function enterAsGuide(page: Page) {
-  await page.goto("/trilha-celeste/entrar");
+  await page.goto("/entrar");
   await page.getByRole("button", { name: "Guia", exact: true }).click();
   await expect(page.getByRole("heading", { name: /^Bo[am] .+, Caio$/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Precisa de você" })).toBeVisible();
@@ -20,7 +20,7 @@ async function enterAsGuide(page: Page) {
 }
 
 const openNight = (page: Page, { id }: { id: string }, part = "grupo") =>
-  page.goto(`/trilha-celeste/conta/noite?noite=${id}&parte=${part}`);
+  page.goto(`/conta/noite?noite=${id}&parte=${part}`);
 
 test("a chegada de um grupo inteiro no escuro, sem sinal no meio", async ({ page, context }) => {
   const { tonight } = await enterAsGuide(page);
@@ -109,7 +109,7 @@ test("material, roteiro, recado, relatório e folga", async ({ page }) => {
   await checkScreen(page);
   await page.getByRole("button", { name: "Fechar" }).click();
 
-  await page.goto("/trilha-celeste/conta/noites-feitas");
+  await page.goto("/conta/noites-feitas");
   await expect(page.getByText("Noites guiadas")).toBeVisible();
   await checkScreen(page);
   await page
@@ -122,7 +122,7 @@ test("material, roteiro, recado, relatório e folga", async ({ page }) => {
   await page.getByRole("button", { name: /Enviar relatório|Salvar correção/ }).click();
   await expect(page.getByText(/Relatório salvo/)).toBeVisible();
 
-  await page.goto("/trilha-celeste/conta/folgas");
+  await page.goto("/conta/folgas");
   // As noites de exemplo vão até 30 dias: depois disso, o dia está livre
   const free = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   await page.getByLabel("Dia", { exact: true }).fill(free);

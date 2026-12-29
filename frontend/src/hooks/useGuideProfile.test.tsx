@@ -68,10 +68,7 @@ describe("O perfil do guia", () => {
     expect(within(dialog).getByRole("heading", { name: "Caio Reis" })).toHaveFocus();
     const nights = await within(dialog).findAllByRole("link");
     expect(nights).toHaveLength(1);
-    expect(nights[0]).toHaveAttribute(
-      "href",
-      "/trilha-celeste/passeios/observacao?noite=2027-01-08#reservar",
-    );
+    expect(nights[0]).toHaveAttribute("href", "/passeios/observacao?noite=2027-01-08#reservar");
 
     await user.click(within(dialog).getByRole("button", { name: "Fechar" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

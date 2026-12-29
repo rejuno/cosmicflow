@@ -2,7 +2,7 @@
 
 ## O que é
 
-O **CosmicDay**, que está no ar, está virando a **Trilha Celeste**: site e sistema de uma agência fictícia de passeios para ver estrelas.
+A **Trilha Celeste**: site e sistema de uma agência fictícia de passeios para ver estrelas. Nasceu do **CosmicDay**, um painel de astronomia que continua em `/cosmicday`.
 Antes de mudar uma regra, leia:
 
 - `docs/produto.md`: quem usa e o que não vamos fazer
@@ -83,7 +83,7 @@ As páginas públicas são geradas na publicação ([decisão 0007](docs/decisoe
 
 Idiomas ([decisão 0024](docs/decisoes/0024-idioma-no-endereco.md)): as páginas públicas da Trilha Celeste existem em português e inglês, e o idioma sai do endereço. Página pública nova entra em `PUBLIC_PAGES` (`src/lib/language.ts`). Texto delas nunca fica no componente: vai para `src/content/texts`, em par, com `inTwoLanguages`. Links, datas e preços saem de `useLinks` e `useFormat` (`src/hooks/useSite.ts`), nunca de `LINKS` ou `lib/format`. Passeio novo ganha tradução em `src/content/toursEnglish.ts`. O que depende de hoje usa `useToday`.
 
-A Trilha Celeste está sendo montada em `/trilha-celeste`, com `noindex` e sem link no CosmicDay, até as páginas ficarem prontas. O estilo dela começa sempre com `.trilha` (`src/styles/agency.css`), os textos ficam em `src/content` e as cenas em `src/scenes`: cada cena devolve a função que a desliga ([decisão 0008](docs/decisoes/0008-cenas-3d-e-fotos.md)). Foto do Freepik não entra no Git: `npm run photos` copia cada uma para `frontend/public/agency/licensed`, que é ignorada, e a lista fica em `src/content/licensedPhotos.ts`.
+A Trilha Celeste é a página inicial ([decisão 0026](docs/decisoes/0026-trilha-celeste-no-inicio.md)). Endereço que já esteve no ar não some: mudou, ponha o antigo em `redirects`, de `frontend/vercel.json`. Só o que está em `PUBLIC_PAGES` aparece no Google e no `sitemap.xml`; o resto ganha `noindex` sozinho (`src/lib/meta.ts`). O estilo dela começa sempre com `.trilha` (`src/styles/agency.css`), os textos ficam em `src/content` e as cenas em `src/scenes`: cada cena devolve a função que a desliga ([decisão 0008](docs/decisoes/0008-cenas-3d-e-fotos.md)). Foto do Freepik não entra no Git: `npm run photos` copia cada uma para `frontend/public/agency/licensed`, que é ignorada, e a lista fica em `src/content/licensedPhotos.ts`.
 
 ## Nunca
 

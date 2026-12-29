@@ -69,8 +69,8 @@ const TOUR: OfficeTour = {
   nextNights: 12,
 };
 
-const NIGHT_PAGE = "/trilha-celeste/conta/noite";
-const TOURS_PAGE = "/trilha-celeste/conta/passeios";
+const NIGHT_PAGE = "/conta/noite";
+const TOURS_PAGE = "/conta/passeios";
 
 function open(address: string, me: object = MARINA) {
   server.use(http.get("*/v1/me", () => HttpResponse.json({ user: me })));
@@ -78,7 +78,7 @@ function open(address: string, me: object = MARINA) {
     {
       Component: AccountLayout,
       children: [
-        { path: "/trilha-celeste/conta", Component: () => <h1>Início da conta</h1> },
+        { path: "/conta", Component: () => <h1>Início da conta</h1> },
         { path: NIGHT_PAGE, Component: Night },
         { path: TOURS_PAGE, Component: Tours },
       ],

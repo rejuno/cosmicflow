@@ -90,8 +90,8 @@ const NIGHT: Night = {
 };
 
 const page = <T,>(data: T[], total = data.length) => ({ data, page: 1, pageSize: 20, total });
-const BOOKINGS_PAGE = "/trilha-celeste/conta/reservas";
-const CUSTOMERS_PAGE = "/trilha-celeste/conta/clientes";
+const BOOKINGS_PAGE = "/conta/reservas";
+const CUSTOMERS_PAGE = "/conta/clientes";
 
 const Address = () => <output data-testid="address">{useLocation().search}</output>;
 
@@ -107,10 +107,10 @@ function open(address: string, me: object = MARINA) {
     {
       Component: AccountLayout,
       children: [
-        { path: "/trilha-celeste/conta", Component: () => <h1>Início da conta</h1> },
+        { path: "/conta", Component: () => <h1>Início da conta</h1> },
         { path: BOOKINGS_PAGE, Component: withAddress(Bookings) },
         { path: CUSTOMERS_PAGE, Component: withAddress(Customers) },
-        { path: "/trilha-celeste/conta/cliente", Component: Customer },
+        { path: "/conta/cliente", Component: Customer },
       ],
     },
   ]);
@@ -319,7 +319,7 @@ describe("clientes", () => {
         HttpResponse.json({ error: "Cliente não encontrado" }, { status: 404 }),
       ),
     );
-    open("/trilha-celeste/conta/cliente?cliente=x");
+    open("/conta/cliente?cliente=x");
     expect(
       await screen.findByRole("heading", { name: "Cliente não encontrado" }),
     ).toBeInTheDocument();

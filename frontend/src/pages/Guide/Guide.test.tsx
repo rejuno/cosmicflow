@@ -23,7 +23,7 @@ const CAIO = {
   twoFactor: false,
   demoUntil: null,
 };
-const HOME = "/trilha-celeste/conta";
+const HOME = "/conta";
 const NIGHT_PAGE = `${HOME}/noite`;
 const TODAY = todayInBrasilia();
 const guest = (id: string, name: string, people: number): NightDetail["bookings"][number] => ({

@@ -32,9 +32,9 @@ it("o código é curto e em maiúsculas", () => {
 
 it("a escolha vai e volta pelo endereço", () => {
   const choice = { tour: "observacao", date: "2026-12-26", people: 2 };
-  const address = withChoice("/trilha-celeste/entrar", choice);
+  const address = withChoice("/entrar", choice);
   expect(readChoice(new URLSearchParams(address.split("?")[1]))).toEqual(choice);
-  expect(withChoice("/trilha-celeste/entrar", null)).toBe("/trilha-celeste/entrar");
+  expect(withChoice("/entrar", null)).toBe("/entrar");
 });
 
 it.each([

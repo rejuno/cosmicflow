@@ -143,7 +143,7 @@ export function bookingEmail(
   const { bookingId, tourName, startsAt, people } = facts;
   const code = bookingCode(bookingId);
   const hello = greet(facts.customerName);
-  const trip = `${siteUrl}/trilha-celeste/conta/viagem?reserva=${bookingId}`;
+  const trip = `${siteUrl}/conta/viagem?reserva=${bookingId}`;
 
   if (kind === "booking_cancelled") {
     return {
@@ -151,7 +151,7 @@ export function bookingEmail(
       text: [
         hello,
         `Sua reserva ${code} foi cancelada: ${tourName}, ${when(startsAt)}. Nada foi cobrado.`,
-        `Quer escolher outra noite? ${siteUrl}/trilha-celeste/passeios`,
+        `Quer escolher outra noite? ${siteUrl}/passeios`,
         "Trilha Celeste",
       ].join("\n\n"),
     };
@@ -278,7 +278,7 @@ export function skyEmail(
       ].join("\n\n"),
     };
   }
-  const book = `${siteUrl}/trilha-celeste/passeios/${tour.slug}?noite=${date}#reservar`;
+  const book = `${siteUrl}/passeios/${tour.slug}?noite=${date}#reservar`;
   return {
     subject: `O céu de ${SHORT_DAY.format(startsAt)} melhorou`,
     text: [
@@ -369,7 +369,6 @@ export function accountEmail(
   siteUrl: string,
   code = "",
 ): { subject: string; text: string } {
-  const page = `${siteUrl}/trilha-celeste`;
   const write = (subject: string, ...parts: string[]) => ({
     subject,
     text: [greet(name), ...parts, "Trilha Celeste"].join("\n\n"),
@@ -378,7 +377,7 @@ export function accountEmail(
     case "password_reset":
       return write(
         "Crie outra senha",
-        `Abra este link para criar outra senha: ${page}/nova-senha#codigo=${code}`,
+        `Abra este link para criar outra senha: ${siteUrl}/nova-senha#codigo=${code}`,
         "Ele vale por 1 hora e só pode ser usado uma vez.",
         "Não foi você? Pode ignorar este e-mail: a sua senha continua a mesma.",
       );
@@ -386,12 +385,12 @@ export function accountEmail(
       return write(
         "Sua senha foi trocada",
         "A senha da sua conta acabou de ser trocada, e todos os navegadores foram desconectados.",
-        `Não foi você? Crie outra agora: ${page}/esqueci-a-senha`,
+        `Não foi você? Crie outra agora: ${siteUrl}/esqueci-a-senha`,
       );
     case "email_confirmation":
       return write(
         "Confirme o seu e-mail",
-        `Abra este link para confirmar que este e-mail é seu: ${page}/confirmar-email#codigo=${code}`,
+        `Abra este link para confirmar que este e-mail é seu: ${siteUrl}/confirmar-email#codigo=${code}`,
         "Ele vale por 24 horas.",
         "Não criou uma conta na Trilha Celeste? Pode ignorar este e-mail.",
       );
@@ -399,7 +398,7 @@ export function accountEmail(
       return write(
         "Convite para a equipe da Trilha Celeste",
         "Você foi convidado para guiar passeios na Trilha Celeste.",
-        `Abra este link para criar a sua senha: ${page}/nova-senha#convite&codigo=${code}`,
+        `Abra este link para criar a sua senha: ${siteUrl}/nova-senha#convite&codigo=${code}`,
         "Ele vale por 7 dias e só pode ser usado uma vez. Ninguém da agência vê a sua senha.",
         "Não esperava este convite? Pode ignorar este e-mail.",
       );

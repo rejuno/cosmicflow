@@ -14,7 +14,7 @@ import "./index.css";
 
 export { default as ErrorBoundary } from "./pages/RouteError";
 
-export const meta = () => [{ title: "Cosmic Day" }];
+export const meta = () => [{ title: "Trilha Celeste" }];
 
 export const links = () => [{ rel: "icon", type: "image/webp", href: icon }];
 

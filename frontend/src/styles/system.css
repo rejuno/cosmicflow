@@ -340,6 +340,12 @@
   width: 19px;
   height: 19px;
 }
+/* link no meio de um texto */
+.trilha .text-link {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .trilha .card {
   min-width: 0;
   padding: 18px 20px;

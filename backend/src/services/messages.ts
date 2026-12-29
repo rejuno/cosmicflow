@@ -48,7 +48,7 @@ function writeBooking({ kind, name, booking, writtenAt, now, secret }: Writing) 
   const { people, unitPriceCents } = booking;
   const link = linkOf(kind, booking);
   const night = link?.toNight ?? nightAt(booking, writtenAt);
-  const page = `${siteUrl()}/trilha-celeste`;
+  const page = siteUrl();
   const change = link && {
     from: link.fromNight.startsAt,
     reason: link.fromNight.cancelReason,
@@ -77,7 +77,7 @@ const isAboutBooking = (kind: MessageKind): kind is BookingKind =>
 const isAboutTeam = (kind: MessageKind): kind is TeamKind =>
   (TEAM_KINDS as readonly MessageKind[]).includes(kind);
 
-const nightPage = (id: string) => `${siteUrl()}/trilha-celeste/conta/noite?noite=${id}`;
+const nightPage = (id: string) => `${siteUrl()}/conta/noite?noite=${id}`;
 
 // O alerta da equipe e o aviso do cliente. null: a mensagem não é do vigia do céu
 function writeSky({ user, alert, watch }: MessageRow) {

@@ -763,11 +763,6 @@
 .trilha .own-data .form {
   width: 100%;
 }
-.trilha .own-data__link {
-  color: var(--pink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 /* ---------- o código do celular da dona ---------- */
 .trilha .two-factor {

@@ -17,7 +17,7 @@ Início, Passeios, o detalhe do passeio, Explorar o céu, Sobre e Privacidade ex
 |---|---|---|
 | Seguir o navegador e lembrar a escolha | É o que o CosmicDay já faz | O mesmo link abre em idiomas diferentes, e a página pronta sai em um só |
 | Uma biblioteca de tradução (i18next) | Conhecida, com plural e arquivos separados | Mais uma dependência, para dois idiomas e cinco páginas |
-| **O idioma no endereço** (`/trilha-celeste/en/tours`) | Cada idioma tem um link e uma página pronta | As rotas dobram |
+| **O idioma no endereço** (`/en/tours`) | Cada idioma tem um link e uma página pronta | As rotas dobram |
 
 ## Como funciona
 

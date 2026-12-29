@@ -34,6 +34,8 @@ Algumas fotos do projeto têm licença que não permite passar adiante, e por is
 
 O sistema supõe o fuso de Brasília e preços em reais.
 
+O painel antigo, em `/cosmicday`, não faz parte da agência: tire a linha dele de `frontend/src/routes.ts` e de `react-router.config.ts`. A descrição do Início, em `frontend/src/content/texts/home.ts`, diz que a agência é fictícia: troque também.
+
 ## 3. Crie as suas contas
 
 Nenhuma chave deste projeto vem junto. Cada serviço precisa de uma conta sua:
@@ -76,7 +78,7 @@ Ponha `SAMPLE_DATA=off` **antes** da primeira publicação. Depois, os exemplos 
 | Arquivo | O quê |
 |---|---|
 | `frontend/vercel.json` | O endereço do servidor, em dois lugares |
-| `frontend/src/lib/meta.ts` | O endereço do site |
+| `frontend/src/lib/language.ts` | O endereço do site, em `SITE` |
 | `frontend/src/content/links.ts` | O link do código e o contato |
 | `backend/src/middlewares/cors.ts` | Os endereços de teste da Vercel |
 | `backend/src/lib/metNorway.ts` | Como o servidor se apresenta à previsão do tempo |

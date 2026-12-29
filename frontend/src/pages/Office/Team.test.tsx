@@ -35,8 +35,8 @@ const PERMISSIONS = [
   { action: "Abrir noites", guide: "never", owner: "always" },
   { action: "Ver quem vai em uma noite", guide: "ownNights", owner: "always" },
 ];
-const TEAM_PAGE = "/trilha-celeste/conta/equipe";
-const ACTIVITIES_PAGE = "/trilha-celeste/conta/atividades";
+const TEAM_PAGE = "/conta/equipe";
+const ACTIVITIES_PAGE = "/conta/atividades";
 
 let people: TeamMember[];
 const teamIs = (...team: TeamMember[]) => (people = team);
@@ -47,7 +47,7 @@ function open(address: string, me: object = MARINA) {
     {
       Component: AccountLayout,
       children: [
-        { path: "/trilha-celeste/conta", Component: () => <h1>Início da conta</h1> },
+        { path: "/conta", Component: () => <h1>Início da conta</h1> },
         { path: TEAM_PAGE, Component: TeamPage },
         { path: ACTIVITIES_PAGE, Component: ActivitiesPage },
       ],
@@ -158,7 +158,7 @@ describe("A equipe", () => {
     expect(within(dialog).queryByRole("button", { name: "Retirar acesso" })).toBeNull();
     expect(within(dialog).getByRole("link", { name: "Ver as noites" })).toHaveAttribute(
       "href",
-      "/trilha-celeste/conta/agenda?guia=bia&modo=lista",
+      "/conta/agenda?guia=bia&modo=lista",
     );
   });
 });

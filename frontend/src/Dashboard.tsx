@@ -3,6 +3,10 @@ import Lua from "./pages/Lua";
 import CeuLocal from "./pages/CeuLocal";
 import DataComemorativa from "./pages/DataComemorativa";
 import CalendarioLunar from "./pages/CalendarioLunar";
+import { NOINDEX } from "./lib/meta";
+
+// Mostra de onde o projeto veio, mas não disputa a busca com a Trilha Celeste
+export const meta = () => [{ title: "Cosmic Day" }, NOINDEX];
 
 // O dashboard depende de quem visita (idioma, data de hoje, localização), então é montado no
 // navegador. O HTML pronto leva a moldura, e esta área fica reservada até o JavaScript chegar.

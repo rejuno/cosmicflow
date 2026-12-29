@@ -28,6 +28,10 @@ export default function FinalCall() {
           {t.made}
           <br />
           <span className="muted">{t.fictional}</span>
+          <br />
+          <SiteLink to={links.privacy} className="final__link">
+            {common.footer.privacy}
+          </SiteLink>
         </p>
         <div className="socials">
           {contacts.map(({ label, to, icon }) => (
