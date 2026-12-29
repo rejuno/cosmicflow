@@ -11,6 +11,19 @@ export function photoUrl(file: string, size: "full" | "mini" = "full"): string {
   return size === "mini" ? `${base}/mini/${file}.webp` : `${base}/${file}.webp`;
 }
 
+// Fotos dos passeios que têm também uma versão de 720 pixels, para o celular, com a largura da grande
+const MID: Record<string, number> = {
+  "via-lactea": 960,
+  "ceu-parque": 1280,
+  "ceu-sao-jorge": 1280,
+};
+
+// O navegador escolhe a menor que ainda fica nítida
+export function photoSizes(file: string): string | undefined {
+  const width = MID[file];
+  return width ? `/agency/img/mid/${file}.webp 720w, ${photoUrl(file)} ${width}w` : undefined;
+}
+
 export type GalleryPhoto = {
   file: string;
   title: string;

@@ -15,15 +15,13 @@ export function startPassages(root: HTMLElement): () => void {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector);
   const all = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
 
-  const showcaseStage = find(".showcase__stage");
-  const showcaseTitle = find(".showcase__title");
   const guides = find(".guides");
   const quotes = find(".quotes");
   const comet = find(".comet");
   const [left, right] = [find(".row--left"), find(".row--right")];
   const gallery = find(".gallery");
   const photo = find(".gallery__main");
-  if (!showcaseStage || !showcaseTitle || !guides || !quotes) return () => {};
+  if (!guides || !quotes) return () => {};
   if (!comet || !left || !right || !gallery || !photo) return () => {};
 
   const columns = all(".guide");
@@ -65,19 +63,13 @@ export function startPassages(root: HTMLElement): () => void {
       return value;
     }
 
-    // 1. As fotos dos passeios. No celular, o passeio some ao passar por baixo do telescópio
-    const narrow = innerWidth < 900;
-    const cutLine = narrow ? showcaseStage.getBoundingClientRect().bottom : 0;
-    const cut = (el: HTMLElement) =>
-      narrow ? `${Math.round(cutLine - el.getBoundingClientRect().top)}px` : "-200px";
-    showcaseTitle.style.setProperty("--cut", cut(showcaseTitle));
+    // 1. As fotos dos passeios
     for (const tour of tours) {
       const box = tour.photo.getBoundingClientRect();
       if (box.top > screen * 1.2 || box.bottom < -screen) continue;
       const target = smooth(0, 1, (screen * 0.98 - box.top) / (screen * 0.62));
       tour.open += (target - tour.open) * 0.07;
       tour.photo.style.setProperty("--open", tour.open.toFixed(3));
-      tour.item.style.setProperty("--cut", cut(tour.item));
     }
 
     // 2. As colunas dos guias

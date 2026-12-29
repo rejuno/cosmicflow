@@ -1,5 +1,6 @@
 /*
  * TELESCÓPIO: sai da serra ("Acima das nuvens"), vira 3D e fica parado ao lado dos passeios.
+ * Só em telas a partir de 900 pixels: no celular, home.css esconde o lugar dele.
  * Uma tela transparente fica por cima da página. O número p (0 a 1) diz o ponto da passagem:
  * 0 = silhueta pequena na serra, 1 = telescópio grande e iluminado ao lado da lista.
  * Só redesenha quando algo muda: parado, não gasta placa de vídeo.
@@ -94,19 +95,18 @@ export function startTelescope(root: HTMLElement): () => void {
     if (p === null || calm) p = target;
     p += (target - p) * (1 - Math.pow(0.02, elapsed));
     if (Math.abs(target - p) < 0.0008) p = target;
-    const visible = p > 0.004 && place.bottom > 0;
+    const visible = p > 0.004 && place.bottom > 0 && place.width > 0;
     engine.canvas.style.visibility = visible ? "visible" : "hidden";
-    if (outline) outline.style.opacity = p > 0.004 ? "0" : "1";
+    if (outline) outline.style.opacity = p > 0.004 && place.width > 0 ? "0" : "1";
     if (!visible) return;
 
     const travel = calm ? 1 : smooth(0, 1, p);
-    const narrow = innerWidth < 900;
     const pinned = parseFloat(getComputedStyle(spot).top) || 0;
     // Chegada: o lugar reservado ao lado da lista. Partida: a silhueta na serra
-    const size1 = narrow ? place.height * 0.86 : Math.min(screen * 0.66, place.width * 0.98);
-    const x1 = place.left + place.width * (narrow ? 0.5 : 0.48);
+    const size1 = Math.min(screen * 0.66, place.width * 0.98);
+    const x1 = place.left + place.width * 0.48;
     const top = calm ? place.top : Math.min(place.top, pinned);
-    const y1 = top + place.height * (narrow ? 0.97 : 0.88);
+    const y1 = top + place.height * 0.88;
     const from = outline?.getBoundingClientRect();
     const x0 = from?.width ? from.left + from.width / 2 : innerWidth / 2;
     const y0 = from?.width ? from.bottom : screen * 0.8;

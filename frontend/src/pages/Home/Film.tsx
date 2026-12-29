@@ -1,6 +1,8 @@
 /*
  * FILME: os vídeos atrás do título.
- * - Só o primeiro baixa junto com a página. Cada um dos outros baixa quando está perto da vez dele.
+ * - A foto do começo vem com a página. O primeiro vídeo só baixa depois que ela terminou de carregar,
+ *   e cada um dos outros, quando está perto da vez dele.
+ * - O celular recebe uma versão menor de cada vídeo.
  * - Para de tocar quando as nuvens cobrem a cena ou a aba fica escondida, para poupar bateria.
  * - Com "menos movimento" ou "economia de dados", fica só a foto parada.
  */
@@ -11,6 +13,7 @@ import { prefersReducedMotion } from "../../scenes/motion";
 
 const CLIPS = ["fogueira", "via-lactea", "amigos", "barracas", "montanha"];
 const CLIP_TIME = 9000;
+const AHEAD = 3500; // quanto antes da troca o próximo começa a baixar
 
 function wantsStill(): boolean {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
@@ -37,12 +40,17 @@ export default function Film() {
     const videos = [...box.current.querySelectorAll("video")];
     let index = 0;
     let since = performance.now();
-    for (const video of videos) video.muted = true; // sem isso o navegador não deixa tocar sozinho
+    const folder = innerWidth < 900 ? "video/mini" : "video";
+    videos.forEach((video, i) => {
+      video.muted = true; // sem isso o navegador não deixa tocar sozinho
+      video.src = `/agency/${folder}/${CLIPS[i]}.mp4`;
+    });
 
     const timer = setInterval(() => {
       const area = scene.getBoundingClientRect();
       const visible =
         !document.hidden &&
+        document.readyState === "complete" &&
         getComputedStyle(scene).visibility === "visible" &&
         area.bottom > 0 &&
         area.top < innerHeight;
@@ -57,11 +65,11 @@ export default function Film() {
       if (current.paused) current.play().catch(() => {});
 
       const passed = performance.now() - since;
-      if (passed > 500 && next.preload !== "auto") {
+      const enough = Math.max(2400, Math.min(CLIP_TIME, (current.duration || 9) * 1000 - 2700));
+      if (passed > enough - AHEAD && passed > 500 && next.preload !== "auto") {
         next.preload = "auto";
         next.load();
       }
-      const enough = Math.max(2400, Math.min(CLIP_TIME, (current.duration || 9) * 1000 - 2700));
       // Só troca quando o próximo já pode tocar: nunca aparece uma tela preta
       if (passed > enough && next.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
         index = (index + 1) % videos.length;
@@ -87,7 +95,6 @@ export default function Film() {
           <video
             key={name}
             className={i === active ? "active" : ""}
-            src={`/agency/video/${name}.mp4`}
             poster={i === 0 ? `/agency/video/${name}.jpg` : undefined}
             preload="none"
             tabIndex={-1}

@@ -1,8 +1,8 @@
-/* Os passeios ao lado do telescópio (scenes/telescope.ts). */
+/* Os passeios ao lado do telescópio (scenes/telescope.ts). No celular, só os passeios. */
 import Emphasis from "../../components/agency/Emphasis";
 import Photo from "../../components/agency/Photo";
 import SiteLink from "../../components/agency/SiteLink";
-import { photoUrl } from "../../content/photos";
+import { photoSizes, photoUrl } from "../../content/photos";
 import { COMMON } from "../../content/texts/common";
 import { HOME } from "../../content/texts/home";
 import { toursIn, type TourContent } from "../../content/tours";
@@ -24,6 +24,8 @@ function TourItem({ tour }: { tour: TourContent }) {
     <article className="showcase__item">
       <div className="showcase__photo">
         <Photo
+          srcSet={photoSizes(tour.photo.file)}
+          sizes="(max-width: 899px) 92vw, 50vw"
           src={photoUrl(tour.photo.file)}
           alt={tour.photo.alt}
           loading="lazy"

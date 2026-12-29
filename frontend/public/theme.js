@@ -18,3 +18,11 @@ try {
 } catch {
   // Sem localStorage não dá para saber se é a primeira vez: a página abre direto
 }
+
+// As fontes da Trilha Celeste. Um arquivo de estilo no HTML segura a primeira tela até chegar.
+// Ligado daqui, ele não segura: o texto aparece na hora e troca de letra quando a fonte chega.
+const fonts = document.createElement("link");
+fonts.rel = "stylesheet";
+fonts.href =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap";
+document.head.append(fonts);

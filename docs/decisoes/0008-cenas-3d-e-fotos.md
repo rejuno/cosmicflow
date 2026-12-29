@@ -31,7 +31,7 @@ O visual aprovado no protótipo tem céu e telescópio em 3D, nuvens, vídeos e 
 **Three.js** para o 3D e **uma cópia feita na publicação** para as fotos do Freepik.
 
 - As cenas ficam em `frontend/src/scenes`, fora dos componentes. Cada uma é uma função que liga a cena e devolve outra que a desliga.
-- O texto da página chega primeiro. O Three.js só é baixado depois.
+- O texto da página chega primeiro. Só o telescópio usa o Three.js, e só no computador ([decisão 0027](0027-enfeite-depois-do-primeiro-gesto.md)).
 - Os movimentos simples usam CSS, sem a biblioteca de animação do protótipo. A abertura também: só aparece na primeira visita e não atrasa a página que está por baixo.
 - `frontend/scripts/licensed-photos.ts` roda antes do `dev` e do `build`. Ele baixa as fotos para `public/agency/licensed`, que o Git ignora.
 - São dois lugares de onde baixar: a demonstração e o próprio site já publicado.
