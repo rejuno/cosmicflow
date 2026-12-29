@@ -108,6 +108,8 @@ describe("Rotas", () => {
     expect(vercel.redirects).toEqual([
       { source: "/trilha-celeste", destination: "/", permanent: true },
       { source: "/trilha-celeste/:path*", destination: "/:path*", permanent: true },
+      // Com barra no fim, a Vercel trata como outro endereço
+      { source: "/trilha-celeste/:path*/", destination: "/:path*", permanent: true },
     ]);
   });
 });
