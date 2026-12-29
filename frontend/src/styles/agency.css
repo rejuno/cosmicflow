@@ -48,6 +48,7 @@
   --r-sm: 10px;
   --width: 1200px;
   --header: 69px;
+  --shadow: 0 6px 18px rgba(6, 4, 18, 0.32);
   color: var(--star);
   font: 16px/1.6 var(--sans);
   font-synthesis: weight style;
@@ -211,8 +212,8 @@ html:has(.trilha) {
   }
 }
 
-/* celular estreito: marca, menu e idiomas numa linha só */
-@media (max-width: 389px) {
+/* celular estreito: marca, menu e idiomas numa linha só, até nos de 320 pixels */
+@media (max-width: 479px) {
   .trilha .header__bar {
     column-gap: 8px;
   }
@@ -230,10 +231,26 @@ html:has(.trilha) {
     min-width: 34px;
   }
 }
+@media (max-width: 339px) {
+  .trilha .logo {
+    gap: 6px;
+    font-size: 19px;
+  }
+  .trilha .logo svg {
+    width: 21px;
+  }
+  .trilha .btn.menu-button {
+    padding: 0 11px;
+  }
+  .trilha .languages a {
+    min-width: 32px;
+  }
+}
 
 /* botões */
 .trilha .btn {
-  font: 600 15px/1 var(--sans);
+  font: 700 15px/1 var(--sans);
+  box-shadow: var(--shadow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -247,12 +264,21 @@ html:has(.trilha) {
   cursor: pointer;
   text-decoration: none;
   transition:
-    background-color 0.2s ease,
-    transform 0.15s ease;
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.25s ease;
   white-space: nowrap;
 }
 .trilha .btn:hover {
   background: var(--indigo);
+}
+.trilha .btn--big {
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: 17px;
+}
+.trilha .btn:hover {
+  box-shadow: 0 8px 24px rgba(6, 4, 18, 0.42);
 }
 .trilha .btn:active {
   transform: translateY(1px);
@@ -361,8 +387,8 @@ html:has(.trilha) {
 }
 /* cada palavra do título sobe de dentro da sua janela, uma depois da outra */
 .trilha .word > span {
-  animation: word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(0.15s + var(--i) * 70ms);
+  animation: word-up 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.15s + var(--i) * 110ms);
 }
 @keyframes word-up {
   from {
@@ -603,12 +629,12 @@ html:has(.trilha) {
   opacity: 0;
 }
 .trilha [data-reveal="in"] {
-  animation: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(14px);
   }
 }
 
@@ -664,13 +690,13 @@ html:has(.trilha) {
     color: var(--star);
     background: radial-gradient(circle at 50% 60%, #241b4a, #0e0b1f 70%);
     pointer-events: none;
-    animation: intro-open 0.7s 1.5s ease-in forwards;
+    animation: intro-open 1s 1.6s ease-in-out forwards;
   }
 }
 .trilha .intro__mark {
   width: 104px;
   height: 104px;
-  animation: intro-mark 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: intro-mark 1.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .trilha .intro__name {
   display: flex;
@@ -680,7 +706,7 @@ html:has(.trilha) {
   white-space: pre;
 }
 .trilha .intro__name span {
-  animation: intro-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: intro-letter 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: 0.35s;
 }
 .trilha .intro__name span:nth-child(2) {
@@ -725,7 +751,7 @@ html:has(.trilha) {
 @keyframes intro-mark {
   from {
     opacity: 0;
-    transform: scale(0.5) rotate(-40deg);
+    transform: scale(0.85);
   }
 }
 @keyframes intro-letter {
@@ -736,7 +762,7 @@ html:has(.trilha) {
 @keyframes intro-open {
   to {
     opacity: 0;
-    transform: scale(1.08);
+    transform: scale(1.03);
     visibility: hidden;
   }
 }

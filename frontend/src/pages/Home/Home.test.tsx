@@ -147,20 +147,44 @@ describe("Início: passeios", () => {
   });
 });
 
+describe("Início: primeiro banner", () => {
+  it("o botão leva direto aos passeios, e a vírgula fica junto da palavra", async () => {
+    backend();
+    openHome();
+
+    expect(await screen.findByRole("link", { name: "Conheça nossos passeios" })).toHaveAttribute(
+      "href",
+      "/passeios",
+    );
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(title).toHaveTextContent("Passeios para ver estrelas, na noite certa");
+    expect(within(title).getByText("estrelas").closest(".whitespace-nowrap")).toHaveTextContent(
+      "estrelas,",
+    );
+  });
+});
+
 describe("Início: guias e galeria", () => {
-  it("abre um guia por vez, com a próxima saída que está no banco", async () => {
+  it("abre um guia por vez, só no clique, com a próxima saída que está no banco", async () => {
     backend();
     openHome();
     const caio = await screen.findByRole("button", { name: /Caio Reis/ });
     const bia = screen.getByRole("button", { name: /Bia Santos/ });
 
+    await userEvent.hover(caio);
     caio.focus();
-    await waitFor(() => expect(caio).toHaveAttribute("aria-expanded", "true"));
+    expect(caio).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(caio);
+    expect(caio).toHaveAttribute("aria-expanded", "true");
     expect(await screen.findByText("26/12, às 19:30")).toBeInTheDocument();
 
-    bia.focus();
-    await waitFor(() => expect(bia).toHaveAttribute("aria-expanded", "true"));
+    await userEvent.click(bia);
+    expect(bia).toHaveAttribute("aria-expanded", "true");
     expect(caio).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(bia);
+    expect(bia).toHaveAttribute("aria-expanded", "false");
   });
 
   it("a seta para trás, na primeira foto, vai para a última", async () => {

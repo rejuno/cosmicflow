@@ -1,5 +1,6 @@
-/* Os guias: três colunas que abrem ao passar o mouse, tocar ou chegar com o teclado. */
+/* Os guias: três colunas. Só abrem no clique, para a pessoa parar e ler com calma. */
 import { useRef, useState } from "react";
+import { prefersReducedMotion } from "../../scenes/motion";
 import Constellation from "../../components/agency/Constellation";
 import SiteLink from "../../components/agency/SiteLink";
 import SkillRadar from "../../components/agency/SkillRadar";
@@ -63,18 +64,10 @@ function GuideColumn({
   onChange: (open: boolean) => void;
 }) {
   const cards = useCards(guide);
-  // Como o toque começou: o foco chega antes do clique e já teria aberto a coluna
-  const press = useRef({ type: "", wasOpen: false });
+  const t = HOME[useSiteLanguage()].guides;
 
   return (
-    <article
-      className={`guide guide--${guide.look} ${open ? "open" : ""}`}
-      onPointerEnter={(event) => event.pointerType === "mouse" && onChange(true)}
-      onPointerDownCapture={(event) => {
-        press.current = { type: event.pointerType, wasOpen: open };
-      }}
-      onFocus={() => onChange(true)}
-    >
+    <article className={`guide guide--${guide.look} ${open ? "open" : ""}`}>
       <Constellation lines={guide.constellation} />
       <div className="guide__person" aria-hidden="true">
         {[guide.photos.closed, guide.photos.open].map(({ file, width, height }, i) => (
@@ -96,15 +89,12 @@ function GuideColumn({
         className="guide__name"
         aria-expanded={open}
         aria-controls={`guide-${guide.id}`}
-        onClick={({ detail }) => {
-          const keyboard = detail === 0;
-          if (keyboard) onChange(!open);
-          else if (press.current.type !== "mouse") onChange(!press.current.wasOpen);
-        }}
+        onClick={() => onChange(!open)}
       >
         <small>{guide.name}</small>
         <b>{guide.title}</b>
         <span className="guide__style">{guide.style}</span>
+        <span className="guide__hint">{open ? t.close : t.open}</span>
       </button>
       <div className="guide__more" id={`guide-${guide.id}`} inert={!open}>
         <div className="guide__block guide__about">
@@ -138,13 +128,21 @@ export default function Guides() {
   const language = useSiteLanguage();
   const t = HOME[language].guides;
   const [openId, setOpenId] = useState<string | null>(null);
+  const section = useRef<HTMLElement>(null);
+
+  function choose(id: string | null) {
+    setOpenId(id);
+    // No computador, a seção encosta no alto: a ficha do guia cabe inteira na tela
+    if (id && innerWidth >= 900)
+      section.current?.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
 
   return (
     <section
+      ref={section}
       id="guias"
       className={`guides ${openId ? "has-open" : ""}`}
       aria-label={t.label}
-      onPointerLeave={(event) => event.pointerType === "mouse" && setOpenId(null)}
     >
       <h2 className="sr-only">{t.title}</h2>
       {guidesIn(language).map((guide) => (
@@ -152,7 +150,7 @@ export default function Guides() {
           key={guide.id}
           guide={guide}
           open={guide.id === openId}
-          onChange={(open) => setOpenId(open ? guide.id : null)}
+          onChange={(open) => choose(open ? guide.id : null)}
         />
       ))}
     </section>

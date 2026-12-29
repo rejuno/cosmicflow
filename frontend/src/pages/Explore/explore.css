@@ -180,7 +180,7 @@
   padding: 1px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.6s ease;
   background: radial-gradient(
     260px circle at var(--mx, 50%) var(--my, 50%),
     var(--pink),
@@ -272,7 +272,7 @@
   border-right: 1px solid var(--line);
   background: none;
   cursor: pointer;
-  animation: explore-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: explore-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .trilha .explore-item:last-child {
   border-right: 0;
@@ -344,7 +344,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: explore-reveal 0.9s ease;
+  animation: explore-reveal 1.4s ease;
 }
 @keyframes explore-reveal {
   from {
@@ -442,7 +442,7 @@
   right: -24px;
   width: 310px;
   transform: translateY(-50%);
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trilha .explore-wide:hover .explore-wide__moon {
   transform: translateY(-50%) scale(1.04);
@@ -488,7 +488,7 @@
   height: 100%;
   object-fit: cover;
   object-position: 30% 45%;
-  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trilha .explore-portrait {
   position: relative;
@@ -563,7 +563,7 @@
   border-radius: 2px 2px 0 0;
   opacity: 0.85;
   transform-origin: bottom;
-  animation: explore-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: explore-grow 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 @keyframes explore-grow {
   from {
@@ -754,7 +754,7 @@
   stroke-width: 1.3;
   stroke-dasharray: 2 5;
   stroke-linecap: round;
-  animation: explore-flow 1.4s linear infinite;
+  animation: explore-flow 2.6s linear infinite;
 }
 .trilha .explore-path.active {
   stroke: var(--pink);

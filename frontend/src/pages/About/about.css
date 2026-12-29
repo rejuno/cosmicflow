@@ -42,7 +42,7 @@
 
 /* topo: céu aberto e as serras */
 .trilha .about-hero {
-  min-height: calc(100svh - 69px);
+  min-height: calc(100svh - var(--header));
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -81,8 +81,8 @@
   opacity: 0;
   transform: scale(1.07);
   transition:
-    opacity 0.9s ease,
-    transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 1.4s ease,
+    transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trilha .about-story__stage img[data-active] {
   opacity: 1;
@@ -121,9 +121,9 @@
   border-radius: 50%;
   background: #62578a;
   transition:
-    background-color 0.4s ease,
-    box-shadow 0.6s ease,
-    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 0.7s ease,
+    box-shadow 1s ease,
+    scale 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trilha .about-line i[data-lit] {
   background: #fff;
@@ -180,7 +180,7 @@
   display: grid;
   gap: 18px;
   align-content: center;
-  transition: opacity 0.6s ease;
+  transition: opacity 1s ease;
 }
 .trilha .about-chapters li > img {
   display: none;
@@ -324,7 +324,7 @@
   width: auto;
   max-width: none;
   transform: translateX(calc(-50% + var(--move)));
-  transition: opacity 0.45s ease;
+  transition: opacity 0.9s ease;
 }
 .trilha .about-guide__sky img + img {
   opacity: 0;
@@ -351,7 +351,7 @@
   transform: translate(-50%, -6%);
 }
 .trilha .about-guide:hover .constellation polyline {
-  animation: about-trace 1.8s ease-out;
+  animation: about-trace 2.8s ease-out;
 }
 @keyframes about-trace {
   from {

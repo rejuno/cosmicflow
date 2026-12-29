@@ -34,7 +34,7 @@
   margin-top: 10px;
 }
 .trilha .tour-gallery__enter {
-  animation: photo-enter 0.45s ease-out;
+  animation: photo-enter 0.8s ease-out;
 }
 @keyframes photo-enter {
   from {

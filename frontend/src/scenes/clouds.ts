@@ -12,7 +12,11 @@ const COVERED = 0.47; // ponto em que as nuvens cobrem tudo: hora de trocar a ce
 const VERTEX = "attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }";
 const FRAGMENT = `
   precision highp float; uniform vec2 uRes; uniform float uP; uniform float uT;
-  float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float grain(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  // Só números inteiros e pequenos: em alguns celulares, a conta com frações dava um resultado de cada
+  // lado da mesma linha, e as nuvens apareciam com emendas
+  float shuffle(float x){ x = mod(x, 289.0); return floor(mod((34.0*x + 1.0)*x, 289.0) + 0.5); }
+  float hash(vec2 c){ c = floor(c + 0.5); return shuffle(shuffle(c.x) + mod(c.y, 289.0))/289.0; }
   float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.0-15.0)+10.0);
     return mix(mix(hash(i), hash(i+vec2(1.,0.)), f.x), mix(hash(i+vec2(0.,1.)), hash(i+vec2(1.,1.)), f.x), f.y); }
   mat2 spin = mat2(0.8, 0.6, -0.6, 0.8);
@@ -20,7 +24,7 @@ const FRAGMENT = `
   // "fofo": vales marcados e topos redondos, como uma nuvem cúmulo
   float puffy(vec2 p){ float s = 0.0, a = 0.5; for(int i=0;i<5;i++){ s += a*abs(2.0*noise(p)-1.0); p = spin*p*2.07; a *= 0.5; } return s; }
   float star(vec2 p, float size, float cut){ vec2 g = p*size, c = floor(g), f = fract(g)-0.5; float h = hash(c); if(h < cut) return 0.0;
-    vec2 o = (vec2(hash(c+7.1), hash(c+3.7))-0.5)*0.6; vec2 d = abs(f-o); float shine = 0.55+0.45*sin(uT*(1.0+h*3.0)+h*40.0);
+    vec2 o = (vec2(hash(c+7.0), hash(c+31.0))-0.5)*0.6; vec2 d = abs(f-o); float shine = 0.55+0.45*sin(uT*(1.0+h*3.0)+h*40.0);
     return shine*(smoothstep(0.11,0.0,length(d)) + 0.55*smoothstep(0.016,0.0,min(d.x,d.y))*smoothstep(0.42,0.0,max(d.x,d.y))); }
   void main(){
     vec2 uv = gl_FragCoord.xy/uRes; vec2 p = vec2(uv.x*uRes.x/uRes.y, uv.y);
@@ -46,7 +50,7 @@ const FRAGMENT = `
     color += vec3(1.0,0.95,0.9)*e*(gap*0.95 + 0.10*(1.0-light));
     float rim = smoothstep(0.0,0.10,edge)*(1.0-smoothstep(0.10,0.34,edge));
     color += vec3(0.96,0.65,0.63)*rim*(0.05+0.16*light);  // a borda acende com a luz da Lua
-    color += (hash(gl_FragCoord.xy)-0.5)*0.025;
+    color += (grain(gl_FragCoord.xy)-0.5)*0.025;
     gl_FragColor = vec4(clamp(color,0.0,1.0)*alpha, alpha);
   }
 `;
@@ -139,7 +143,7 @@ export function startClouds(root: HTMLElement): () => void {
 
     const target = clamp(-box.top / Math.max(1, box.height - innerHeight));
     if (current === null || box.bottom < -innerHeight) current = target;
-    current += (target - current) * (1 - Math.pow(0.002, elapsed)); // a cena desliza atrás da rolagem
+    current += (target - current) * (1 - Math.pow(0.02, elapsed)); // a cena desliza atrás da rolagem
     if (Math.abs(target - current) < 0.0005) current = target;
     if (box.bottom < 0) return;
 
@@ -149,12 +153,13 @@ export function startClouds(root: HTMLElement): () => void {
     const leaving = smooth(0.14, 0.36, current);
     const arriving = smooth(0.6, 0.8, current);
     firstText.style.opacity = String(1 - leaving);
-    firstText.style.transform = `translateY(${-leaving * 70}px) scale(${1 - leaving * 0.04})`;
+    firstText.style.pointerEvents = leaving > 0.7 ? "none" : ""; // o botão que já sumiu não clica
+    firstText.style.transform = `translateY(${-leaving * 40}px)`;
     secondText.style.opacity = String(arriving);
-    secondText.style.transform = `translateY(${(1 - arriving) * 70}px)`;
+    secondText.style.transform = `translateY(${(1 - arriving) * 40}px)`;
     const down = 1 - smooth(0.5, 1, current);
     ridges.forEach((ridge, i) => {
-      ridge.style.transform = `translateY(${down * (70 + i * 60)}px)`;
+      ridge.style.transform = `translateY(${down * (40 + i * 35)}px)`;
     });
 
     const p = (current - 0.02) / 0.9;
@@ -167,7 +172,7 @@ export function startClouds(root: HTMLElement): () => void {
     stopFrames();
     painter.stop();
     for (const el of [first, second, firstText, secondText, ...ridges]) {
-      el.style.visibility = el.style.opacity = el.style.transform = "";
+      el.style.visibility = el.style.opacity = el.style.transform = el.style.pointerEvents = "";
     }
   };
 }

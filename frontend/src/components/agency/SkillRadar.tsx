@@ -33,7 +33,7 @@ export default function SkillRadar({ skills, open }: { skills: number[]; open: b
     const shape = svg.current?.querySelector(".radar__shape");
     const dots = svg.current?.querySelectorAll(".radar__dot");
     if (!open || !shape || !dots || prefersReducedMotion()) return;
-    const start = performance.now() + 220;
+    const start = performance.now() + 500;
     function draw(values: number[]) {
       shape!.setAttribute("points", shapeOf(values));
       dots!.forEach((dot, i) => {
@@ -43,12 +43,12 @@ export default function SkillRadar({ skills, open }: { skills: number[]; open: b
       });
     }
     const stop = everyFrame((now) => {
-      const steps = skills.map((_, i) => clamp((now - start - i * 90) / 850));
-      // Passa um tiquinho da nota e volta
+      const steps = skills.map((_, i) => clamp((now - start - i * 120) / 1400));
+      // Chega na nota devagar, sem balançar
       draw(
         skills.map((skill, i) => {
-          const v = steps[i] - 1;
-          return Math.min(10.6, skill * (1 + 2.4 * v * v * v + 1.4 * v * v));
+          const left = 1 - steps[i];
+          return skill * (1 - left * left * left);
         }),
       );
       if (steps.every((step) => step === 1)) stop();

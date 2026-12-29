@@ -2,12 +2,12 @@
  * PASSAGENS: as animações entre as seções da página Início, sempre seguindo a rolagem.
  *  passeios -> guias:        as fotos abrem como na ocular, e as três colunas sobem em tempos diferentes
  *  guias -> depoimentos:     uma estrela cadente atravessa o céu, e as fileiras entram pelos lados
- *  depoimentos -> galeria:   a foto chega pequena e inclinada e cresce até o lugar
+ *  depoimentos -> galeria:   a foto chega um pouco menor e cresce até o lugar
  * Com "menos movimento", nada disto roda e tudo já aparece no lugar.
  */
 import { clamp, everyFrame, prefersReducedMotion, smooth } from "./motion";
 
-// Chega rápido e assenta devagar
+// Chega e assenta devagar
 const settle = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
 
 export function startPassages(root: HTMLElement): () => void {
@@ -51,16 +51,12 @@ export function startPassages(root: HTMLElement): () => void {
   // Um número que persegue o alvo: dá a sensação de peso
   const followed = new Map<string, number>();
   let before = performance.now();
-  let previousScroll = scrollY;
-  let speed = 0;
 
   const stopFrames = everyFrame((now) => {
     const elapsed = Math.min(0.25, (now - before) / 1000);
-    const k = 1 - Math.pow(0.0015, elapsed);
+    const k = 1 - Math.pow(0.03, elapsed);
     const screen = innerHeight;
     before = now;
-    speed += (scrollY - previousScroll - speed) * 0.15;
-    previousScroll = scrollY;
     function follow(name: string, target: number) {
       const from = followed.get(name) ?? target;
       const next = from + (target - from) * k;
@@ -79,31 +75,28 @@ export function startPassages(root: HTMLElement): () => void {
       const box = tour.photo.getBoundingClientRect();
       if (box.top > screen * 1.2 || box.bottom < -screen) continue;
       const target = smooth(0, 1, (screen * 0.98 - box.top) / (screen * 0.62));
-      tour.open += (target - tour.open) * 0.16;
+      tour.open += (target - tour.open) * 0.07;
       tour.photo.style.setProperty("--open", tour.open.toFixed(3));
       tour.item.style.setProperty("--cut", cut(tour.item));
     }
 
     // 2. As colunas dos guias
-    const g = follow(
-      "guides",
-      clamp((screen - guides.getBoundingClientRect().top) / (screen * 0.95)),
-    );
+    const g = follow("guides", clamp((screen - guides.getBoundingClientRect().top) / (screen * 1)));
     columns.forEach((column, i) => {
       const at = settle((g - i * 0.1) / (1 - i * 0.1));
-      column.style.transform = at >= 0.999 ? "" : `translateY(${(1 - at) * (22 + i * 24)}vh)`;
+      column.style.transform = at >= 0.999 ? "" : `translateY(${(1 - at) * (6 + i * 5)}vh)`;
     });
 
     // 3. A estrela cadente e as fileiras
     const quotesBox = quotes.getBoundingClientRect();
-    const q = follow("quotes", clamp((screen - quotesBox.top) / (screen * 1.1)));
+    const q = follow("quotes", clamp((screen - quotesBox.top) / (screen * 1.4)));
     comet.style.opacity = q > 0.05 && q < 0.98 ? "1" : "0";
     comet.style.transform = `translate(${115 - 150 * q}vw, ${-12 + 62 * q}vh) rotate(-24deg)`;
     if (quotesBox.bottom > -100 && quotesBox.top < screen + 100) {
-      const away = 1 - settle(q * 1.05);
-      const lean = Math.max(-7, Math.min(7, speed * 0.12));
-      left.style.transform = `translateX(${away * 60}vw) skewX(${-lean.toFixed(2)}deg)`;
-      right.style.transform = `translateX(${-away * 60}vw) skewX(${lean.toFixed(2)}deg)`;
+      // No celular é um depoimento por vez, e ele já aparece no lugar
+      const away = innerWidth < 640 ? 0 : 1 - settle(q * 1.05);
+      left.style.transform = away ? `translateX(${away * 14}vw)` : "";
+      right.style.transform = away ? `translateX(${-away * 14}vw)` : "";
     }
 
     // 4. A foto da galeria cresce, e as miniaturas sobem
@@ -113,13 +106,10 @@ export function startPassages(root: HTMLElement): () => void {
     );
     const grown = settle(f);
     photo.style.transform =
-      grown > 0.999
-        ? ""
-        : `translateY(${(1 - grown) * 18}vh) scale(${0.5 + 0.5 * grown}) rotate(${(1 - grown) * -9}deg)`;
+      grown > 0.999 ? "" : `translateY(${(1 - grown) * 6}vh) scale(${0.9 + 0.1 * grown})`;
     thumbs.forEach((thumb, i) => {
       const at = settle((f - 0.5 - Math.min(i, 5) * 0.05) / 0.25);
-      thumb.style.transform =
-        at > 0.999 ? "" : `translateY(${(1 - at) * 60}px) scale(${0.6 + 0.4 * at})`;
+      thumb.style.transform = at > 0.999 ? "" : `translateY(${(1 - at) * 20}px)`;
       thumb.style.opacity = String(at);
     });
   });

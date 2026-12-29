@@ -12,6 +12,7 @@ export const HOME = inTwoLanguages({
       label: "Apresentação",
       title: "Passeios para ver *estrelas*, na noite certa",
       text: "Astroturismo na Chapada dos Veadeiros",
+      action: "Conheça nossos passeios",
       above: "Acima das nuvens, *o céu inteiro*",
       aboveText: "A gente lê as nuvens, o escuro e a Lua para levar você na melhor noite.",
       pause: "Pausar vídeos de fundo",
@@ -47,6 +48,8 @@ export const HOME = inTwoLanguages({
     guides: {
       label: "Guias",
       title: "Quem vai com você",
+      open: "Conhecer",
+      close: "Fechar",
       leads: "Passeio que guia",
       seeTour: "Ver o passeio",
       founded: "Fundação da agência",
@@ -59,7 +62,13 @@ export const HOME = inTwoLanguages({
       talkTo: (name: string) => `Fale com ${name}`,
       contact: "Entre em contato",
     },
-    testimonials: { label: "Depoimentos", title: "Quem já olhou para cima" },
+    testimonials: {
+      label: "Depoimentos",
+      title: "Quem já olhou para cima",
+      previous: "Depoimento anterior",
+      next: "Próximo depoimento",
+      count: (current: number, total: number) => `${current} de ${total}`,
+    },
     gallery: {
       label: "Galeria de fotos",
       previous: "Foto anterior",
@@ -85,6 +94,7 @@ export const HOME = inTwoLanguages({
       label: "Introduction",
       title: "The right night to see the *stars*",
       text: "Astrotourism in Chapada dos Veadeiros, Brazil",
+      action: "See our tours",
       above: "Above the clouds, *the whole sky*",
       aboveText: "We read the clouds, the darkness and the Moon to take you on the best night.",
       pause: "Pause background videos",
@@ -119,6 +129,8 @@ export const HOME = inTwoLanguages({
     guides: {
       label: "Guides",
       title: "Who goes with you",
+      open: "Meet them",
+      close: "Close",
       leads: "Tour they lead",
       seeTour: "See the tour",
       founded: "Founder of the agency",
@@ -131,7 +143,13 @@ export const HOME = inTwoLanguages({
       talkTo: (name) => `Talk to ${name}`,
       contact: "Get in touch",
     },
-    testimonials: { label: "Testimonials", title: "People who have looked up" },
+    testimonials: {
+      label: "Testimonials",
+      title: "People who have looked up",
+      previous: "Previous testimonial",
+      next: "Next testimonial",
+      count: (current, total) => `${current} of ${total}`,
+    },
     gallery: {
       label: "Photo gallery",
       previous: "Previous photo",
