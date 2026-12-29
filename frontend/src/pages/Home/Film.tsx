@@ -10,7 +10,7 @@ import { useTexts } from "../../hooks/useSite";
 import { prefersReducedMotion } from "../../scenes/motion";
 
 const CLIPS = ["fogueira", "via-lactea", "amigos", "barracas", "montanha"];
-const CLIP_TIME = 6200;
+const CLIP_TIME = 9000;
 
 function wantsStill(): boolean {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
@@ -61,7 +61,7 @@ export default function Film() {
         next.preload = "auto";
         next.load();
       }
-      const enough = Math.max(2400, Math.min(CLIP_TIME, (current.duration || 9) * 1000 - 1700));
+      const enough = Math.max(2400, Math.min(CLIP_TIME, (current.duration || 9) * 1000 - 2700));
       // Só troca quando o próximo já pode tocar: nunca aparece uma tela preta
       if (passed > enough && next.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
         index = (index + 1) % videos.length;
@@ -70,7 +70,7 @@ export default function Film() {
         setActive(index);
         setTimeout(() => {
           if (videos[index] !== current) rewind(current);
-        }, 1800);
+        }, 2800);
       }
     }, 250);
 

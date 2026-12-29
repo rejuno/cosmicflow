@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { COMMON } from "../../content/texts/common";
 import { useMe } from "../../hooks/session";
@@ -24,15 +24,24 @@ export default function Header() {
   // Ao gerar a página pronta, o endereço vem com uma barra no fim
   const pathname = useLocation().pathname.replace(/(.)\/$/, "$1");
 
+  // Quem usa letra grande no celular tem um topo mais alto: o resto da página precisa saber disso
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = header.current;
+    if (!el || open || typeof ResizeObserver === "undefined") return;
+    const watcher = new ResizeObserver(() =>
+      el.closest<HTMLElement>(".trilha")?.style.setProperty("--header", `${el.offsetHeight}px`),
+    );
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, [open]);
+
   return (
     // A classe header--stage (transparente sobre a cena) é ligada e desligada por scenes/clouds.ts
-    <header className="header" data-open={open}>
+    <header ref={header} className="header" data-open={open}>
       <div className="wrap header__bar">
-        <SiteLink
-          to={links.home}
-          className="inline-flex items-center gap-2.5 whitespace-nowrap font-display text-2xl font-bold leading-none no-underline"
-        >
-          <LogoMark className="h-7 w-7 flex-none" />
+        <SiteLink to={links.home} className="logo">
+          <LogoMark />
           Trilha Celeste
         </SiteLink>
         <button

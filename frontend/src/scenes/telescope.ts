@@ -92,7 +92,7 @@ export function startTelescope(root: HTMLElement): () => void {
 
     const target = calm ? Number(area.top < screen) : clamp(1 - area.top / (screen * 1.25));
     if (p === null || calm) p = target;
-    p += (target - p) * (1 - Math.pow(0.0008, elapsed));
+    p += (target - p) * (1 - Math.pow(0.02, elapsed));
     if (Math.abs(target - p) < 0.0008) p = target;
     const visible = p > 0.004 && place.bottom > 0;
     engine.canvas.style.visibility = visible ? "visible" : "hidden";
@@ -119,7 +119,7 @@ export function startTelescope(root: HTMLElement): () => void {
     const key = [x.toFixed(1), y.toFixed(1), size.toFixed(1), light.toFixed(3), innerWidth, screen];
     if (key.join() === last) return;
     last = key.join();
-    engine.draw(x, y, size, light, -(Math.PI * 2 + 0.5) * travel);
+    engine.draw(x, y, size, light, -0.5 * travel);
   });
 
   return () => {

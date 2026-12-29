@@ -40,6 +40,7 @@ O visual aprovado no protótipo tem céu e telescópio em 3D, nuvens, vídeos e 
 ## Cuidados
 
 - **Sem placa de vídeo ou com erro no 3D:** a página continua completa, com fundo escuro e textos no lugar.
+- **Movimento calmo:** entrada de bloco leva pelo menos 1 segundo e anda pouco. Informação nunca abre só por passar o mouse: a pessoa clica.
 - **"Menos movimento" ligado no sistema:** nada anda sozinho e nenhum vídeo toca.
 - **Foto que não carrega:** vira um desenho da serra. Na foto de um guia, fica a constelação dele.
 - **CSP:** nenhum endereço novo foi liberado, porque as fotos saem do próprio site.

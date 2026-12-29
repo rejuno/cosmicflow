@@ -5,7 +5,7 @@
   min-height: min(860px, calc(100svh - var(--header)));
   display: grid;
   align-items: end;
-  padding: 150px 0 72px;
+  padding: 150px 0 32px;
   overflow: hidden;
 }
 .trilha .tours-hero__photo {
@@ -64,7 +64,7 @@
 
 /* ---------- próximas saídas ---------- */
 .trilha .departures {
-  padding-block: 70px 110px;
+  padding-block: 70px 72px;
   scroll-margin-top: 60px;
 }
 .trilha .departures__list {
@@ -314,11 +314,11 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 1.4s ease;
 }
 .trilha .places__photos img.active {
   opacity: 1;
-  animation: place-photo 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: place-photo 2.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes place-photo {
   from {
@@ -356,8 +356,8 @@
   font: 600 clamp(30px, 4.2vw, 60px) / 1.05 var(--serif);
   letter-spacing: -0.02em;
   transition:
-    opacity 0.3s ease,
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.6s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trilha .places__names button:hover {
   opacity: 1;
@@ -375,8 +375,8 @@
 .trilha .places__names .letter {
   display: inline-block;
   white-space: pre;
-  animation: place-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(var(--i) * 35ms);
+  animation: place-letter 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i) * 50ms);
 }
 @keyframes place-letter {
   from {
@@ -395,7 +395,7 @@
 }
 .trilha .places__text > p,
 .trilha .places__text dl > div {
-  animation: place-text 0.6s 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: place-text 1.1s 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 @keyframes place-text {
   from {
@@ -448,14 +448,14 @@
   border: 1px solid color-mix(in oklab, var(--star) 24%, transparent);
   background: var(--indigo);
   transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s ease;
 }
 .trilha .places__cards img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trilha .places__cards button::after {
   content: "";
@@ -599,7 +599,7 @@
 }
 @media (max-width: 639px) {
   .trilha .tours-hero {
-    padding: 110px 0 40px;
+    padding: 110px 0 12px;
   }
   .trilha .tours-hero__photo {
     object-position: 44% 60%;
@@ -610,7 +610,7 @@
     padding: 16px;
   }
   .trilha .departures {
-    padding-block: 48px 64px;
+    padding-block: 40px;
   }
   .trilha .departures__order {
     width: 100%;

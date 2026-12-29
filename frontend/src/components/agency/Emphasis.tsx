@@ -10,15 +10,20 @@ export default function Emphasis({ text }: { text: string }) {
 
 // O mesmo, com cada palavra subindo na sua vez
 export function RisingTitle({ text }: { text: string }) {
-  const parts = text.split("*");
-  return parts.map((part, i) => {
-    const words = parts.slice(0, i).join("").trim().split(" ").filter(Boolean).length;
-    const rising = <RisingWords text={part.trim()} from={words} />;
+  let emphasis = false;
+  return text.split(" ").map((word, i) => {
+    // "*estrelas*," vira "estrelas" em destaque e a vírgula ao lado, sempre na mesma linha
+    const pieces = word.split("*");
+    const drawn = pieces.map((piece, j) => {
+      if (j) emphasis = !emphasis;
+      if (!piece) return null;
+      const rising = <RisingWords text={piece} from={i} />;
+      return <Fragment key={j}>{emphasis ? <em>{rising}</em> : rising}</Fragment>;
+    });
     return (
       <Fragment key={i}>
-        {part.startsWith(" ") && " "}
-        {part && (i % 2 ? <em>{rising}</em> : rising)}
-        {part.length > 1 && part.endsWith(" ") && " "}
+        {i > 0 && " "}
+        <span className="whitespace-nowrap">{drawn}</span>
       </Fragment>
     );
   });

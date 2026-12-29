@@ -5,7 +5,7 @@
  */
 import { prefersReducedMotion } from "./motion";
 
-const DELAY = 70; // milissegundos entre um bloco e o próximo do mesmo grupo
+const DELAY = 110; // milissegundos entre um bloco e o próximo do mesmo grupo
 
 export function startReveal(root: HTMLElement): () => void {
   if (prefersReducedMotion()) return () => {};

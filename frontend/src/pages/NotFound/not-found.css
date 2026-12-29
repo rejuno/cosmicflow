@@ -3,7 +3,7 @@
   place-content: center;
   justify-items: center;
   gap: 24px;
-  min-height: calc(100svh - 69px);
+  min-height: calc(100svh - var(--header));
   padding-block: 48px;
   text-align: center;
 }

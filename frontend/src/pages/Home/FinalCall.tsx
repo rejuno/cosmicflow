@@ -19,7 +19,7 @@ export default function FinalCall() {
         <h2 className="final__title">
           <Emphasis text={t.title} />
         </h2>
-        <SiteLink to={links.tours} className="btn btn--primary final__button">
+        <SiteLink to={links.tours} className="btn btn--primary btn--big">
           {common.pickDate}
         </SiteLink>
       </div>

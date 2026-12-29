@@ -7,7 +7,7 @@ const PORTUGUESE = [
     author: "Lívia, de Brasília",
   },
   {
-    text: "Choveu na data marcada, e a agência remarcou antes de a gente sair do hotel. Só confirmei pelo e-mail.",
+    text: "Choveu na data marcada, e a agência remarcou antes de a gente sair do hotel. Só confirmei pelo celular.",
     author: "Rafael, de Goiânia",
   },
   {
