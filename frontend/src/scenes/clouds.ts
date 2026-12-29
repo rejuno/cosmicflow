@@ -3,9 +3,9 @@
  * O palco tem várias telas de altura, mas o conteúdo fica preso. A rolagem vira um número de 0 a 1,
  * que move um banco de nuvens desenhado na placa de vídeo (WebGL). Quando elas cobrem a tela inteira,
  * a cena 1 é trocada pela 2 sem ninguém ver.
- * Sem WebGL ou com "menos movimento", as duas cenas viram blocos comuns.
+ * Com "menos movimento" ou em navegador sem WebGL, as duas cenas viram blocos comuns.
  */
-import { clamp, everyFrame, prefersReducedMotion, smooth } from "./motion";
+import { clamp, everyFrame, onFirstMove, prefersReducedMotion, smooth } from "./motion";
 
 const COVERED = 0.47; // ponto em que as nuvens cobrem tudo: hora de trocar a cena
 
@@ -57,6 +57,7 @@ const FRAGMENT = `
 
 type Painter = {
   canvas: HTMLCanvasElement;
+  state: () => "waiting" | "ready" | "failed";
   draw: (p: number, time: number) => void;
   stop: () => void;
 };
@@ -79,20 +80,32 @@ function createPainter(): Painter | null {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.warn("Nuvens desligadas:", gl.getProgramInfoLog(program));
-    return null;
+
+  // A placa de vídeo prepara as nuvens por conta própria. Perguntar o resultado antes da hora
+  // travaria a página até ela terminar, então primeiro perguntamos se já acabou
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  let state: "waiting" | "ready" | "failed" = "waiting";
+  let [uRes, uP, uT]: (WebGLUniformLocation | null)[] = [];
+  function check() {
+    if (state !== "waiting") return state;
+    if (parallel && !gl!.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return state;
+    if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) {
+      console.warn("Nuvens desligadas:", gl!.getProgramInfoLog(program));
+      return (state = "failed");
+    }
+    gl!.useProgram(program);
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
+    gl!.bufferData(gl!.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl!.STATIC_DRAW);
+    const position = gl!.getAttribLocation(program, "a");
+    gl!.enableVertexAttribArray(position);
+    gl!.vertexAttribPointer(position, 2, gl!.FLOAT, false, 0, 0);
+    [uRes, uP, uT] = ["uRes", "uP", "uT"].map((name) => gl!.getUniformLocation(program, name));
+    return (state = "ready");
   }
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, "a");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  const [uRes, uP, uT] = ["uRes", "uP", "uT"].map((name) => gl.getUniformLocation(program, name));
 
   return {
     canvas,
+    state: check,
     draw(p, time) {
       // As nuvens são macias: metade da resolução basta e deixa a rolagem leve
       const scale = innerWidth < 700 ? 0.6 : 0.5;
@@ -120,8 +133,7 @@ export function startClouds(root: HTMLElement): () => void {
   const header = root.querySelector<HTMLElement>(".header");
   if (!stage || !header) return () => {};
 
-  const painter = prefersReducedMotion() ? null : createPainter();
-  if (!painter) {
+  if (prefersReducedMotion() || typeof WebGLRenderingContext === "undefined") {
     stage.classList.add("stage--simple");
     return () => stage.classList.remove("stage--simple");
   }
@@ -130,7 +142,14 @@ export function startClouds(root: HTMLElement): () => void {
   const [first, second] = [find(".scene--1"), find(".scene--2")];
   const [firstText, secondText] = [find(".scene--1 .scene__text"), find(".scene--2 .scene__text")];
   const ridges = stage.querySelectorAll<SVGElement>(".ridges");
-  find(".stage__pin").append(painter.canvas);
+
+  // As nuvens só existem depois do primeiro movimento: na chegada, elas nem aparecem.
+  // Se não der para desenhar, a página segue sem elas: uma cena só troca pela outra
+  let painter: Painter | null = null;
+  const cancel = onFirstMove(() => {
+    painter = createPainter();
+    if (painter) find(".stage__pin").append(painter.canvas);
+  });
 
   let current: number | null = null;
   let before = performance.now();
@@ -164,13 +183,16 @@ export function startClouds(root: HTMLElement): () => void {
 
     const p = (current - 0.02) / 0.9;
     const visible = p > 0.02 && p < 0.98;
-    painter.canvas.style.visibility = visible ? "visible" : "hidden";
-    if (visible) painter.draw(p, now / 1000);
+    if (!painter) return;
+    const ready = visible && painter.state() === "ready";
+    painter.canvas.style.visibility = ready ? "visible" : "hidden";
+    if (ready) painter.draw(p, now / 1000);
   });
 
   return () => {
     stopFrames();
-    painter.stop();
+    cancel();
+    painter?.stop();
     for (const el of [first, second, firstText, secondText, ...ridges]) {
       el.style.visibility = el.style.opacity = el.style.transform = el.style.pointerEvents = "";
     }

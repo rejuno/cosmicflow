@@ -1,7 +1,7 @@
 /* Galeria: só a foto da vez e a próxima são baixadas em tamanho grande. As miniaturas são arquivos pequenos. */
 import { useEffect, useRef, useState } from "react";
 import Photo from "../../components/agency/Photo";
-import { galleryIn, photoUrl } from "../../content/photos";
+import { galleryIn, photoSizes, photoUrl } from "../../content/photos";
 import { COMMON } from "../../content/texts/common";
 import { HOME } from "../../content/texts/home";
 import { useSiteLanguage } from "../../hooks/useSite";
@@ -82,6 +82,8 @@ export default function Gallery() {
               height > width && file !== "lua-cheia" ? "portrait" : "",
               i === shown ? "active" : i === leaving ? "leaving" : "",
             ].join(" ")}
+            srcSet={requested.has(i) ? photoSizes(file) : undefined}
+            sizes="(max-width: 899px) 95vw, 75vw"
             src={requested.has(i) ? photoUrl(file) : undefined}
             alt={alt}
             aria-hidden={i !== shown}

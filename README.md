@@ -148,6 +148,7 @@ flowchart LR
 | [Idioma no endereço](docs/decisoes/0024-idioma-no-endereco.md) | Como o site tem português e inglês sem uma biblioteca de tradução |
 | [Apagar sem perder o caixa](docs/decisoes/0025-apagar-sem-perder-o-caixa.md) | Como apagar os dados de alguém sem mudar o financeiro |
 | [A Trilha Celeste no início](docs/decisoes/0026-trilha-celeste-no-inicio.md) | Como trocar a página inicial sem quebrar nenhum link |
+| [Enfeite depois do primeiro gesto](docs/decisoes/0027-enfeite-depois-do-primeiro-gesto.md) | Como manter o 3D sem travar a chegada no celular |
 
 </details>
 

@@ -98,6 +98,14 @@ html:has(.trilha) {
   outline-offset: 3px;
   border-radius: 4px;
 }
+/* O começo da noite, parado: fica atrás do céu 3D, que só liga quando a pessoa usa a página */
+.trilha--night::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(#3a1d55, #6a3352);
+}
 /* O céu 3D (scenes/sky.ts) fica fixo atrás de tudo */
 .trilha .sky-canvas {
   position: fixed;
@@ -678,7 +686,8 @@ html:has(.trilha) {
 .trilha .intro {
   display: none;
 }
-@media (prefers-reduced-motion: no-preference) {
+/* no celular não tem abertura: a pessoa já chega lendo */
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
   .first-visit .trilha .intro {
     position: fixed;
     inset: 0;
