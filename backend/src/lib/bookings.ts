@@ -52,7 +52,7 @@ const refused = (reason: RefusedFor, free = 0): BookingResult => ({
 function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
   const { workspaceId, customerId, nightId, people, idempotencyKey, seenPriceCents, staff } =
     request;
-  return inTransaction(workspaceId, async ({ db, lockNight }) => {
+  return inTransaction(workspaceId, async ({ db, lockNight, lockPerson }) => {
     // Antes de qualquer leitura: o que for lido daqui em diante não muda até o fim
     await lockNight(nightId);
 
@@ -94,8 +94,12 @@ function tryToBook(request: NewBooking, now?: Date): Promise<BookingResult> {
       // Na mesma transação: sem a reserva, a ficha também não fica. A pessoa cria a senha depois,
       // em "Esqueci minha senha"
       await db.user.create({ data: { id: customerId, ...staff.newCustomer, role: "customer" } });
-    } else if (staff) {
-      const customer = await db.user.findFirst({ where: { id: customerId, role: "customer" } });
+    } else {
+      // Trancada: quem apaga a conta no mesmo instante espera, e vê esta reserva
+      await lockPerson(customerId);
+      const customer = await db.user.findFirst({
+        where: { id: customerId, active: true, ...(staff && { role: "customer" }) },
+      });
       if (!customer) return refused("customer_not_found");
     }
 

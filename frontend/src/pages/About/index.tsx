@@ -11,6 +11,7 @@ import { COMMON } from "../../content/texts/common";
 import { useLinks, useSiteLanguage } from "../../hooks/useSite";
 import { languageOf } from "../../lib/language";
 import { agencyMeta } from "../../lib/meta";
+import { HAS_DEMO } from "../../lib/options";
 import { startReveal } from "../../scenes/reveal";
 import Guides from "./Guides";
 import Numbers from "./Numbers";
@@ -131,9 +132,11 @@ export default function About() {
                 <SiteLink to={links.code} className="btn btn--primary">
                   {t.contact.code}
                 </SiteLink>
-                <SiteLink to={links.signIn} className="btn">
-                  {t.contact.demo}
-                </SiteLink>
+                {HAS_DEMO && (
+                  <SiteLink to={links.signIn} className="btn">
+                    {t.contact.demo}
+                  </SiteLink>
+                )}
               </div>
             </div>
           </div>

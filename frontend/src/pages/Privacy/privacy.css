@@ -1,0 +1,84 @@
+/* Privacidade: um texto para ler, com o título de cada parte ao lado */
+.trilha .privacy {
+  padding-block: 90px 120px;
+  /* o céu fica rosa embaixo, e o texto claro sumiria nele */
+  background: linear-gradient(transparent, rgba(14, 11, 31, 0.86) 440px);
+}
+.trilha .privacy header {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  padding-bottom: 72px;
+}
+.trilha .privacy .giant-title {
+  font-size: clamp(46px, 7vw, 104px);
+  text-wrap: balance;
+}
+.trilha .privacy header p {
+  max-width: 46ch;
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+.trilha .privacy small {
+  font-size: 14px;
+  color: var(--lilac);
+}
+.trilha .privacy section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 24px 64px;
+  padding-block: 44px;
+  border-top: 1px solid var(--line);
+}
+.trilha .privacy h2 {
+  font-size: clamp(28px, 2.6vw, 38px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.trilha .privacy section > div {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  max-width: 64ch;
+}
+.trilha .privacy section :is(p, dd, li) {
+  line-height: 1.65;
+  color: #ddd3e8;
+}
+.trilha .privacy dl {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+}
+.trilha .privacy dt {
+  font-weight: 700;
+}
+.trilha .privacy dd {
+  margin: 4px 0 0;
+}
+.trilha .privacy ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.trilha .privacy li::marker {
+  color: var(--pink);
+}
+.trilha .privacy__link {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 799px) {
+  .trilha .privacy {
+    padding-block: 48px 72px;
+  }
+  .trilha .privacy header {
+    padding-bottom: 44px;
+  }
+  .trilha .privacy section {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 34px;
+  }
+}

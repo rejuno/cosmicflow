@@ -9,11 +9,14 @@ import "dotenv/config";
 import { PLACES, TEAM } from "../src/domain/sampleData.ts";
 import { createDb, type Db } from "../src/lib/db.ts";
 import { fillWorkspace } from "../src/lib/sampleNights.ts";
+import { hasSampleData } from "../src/lib/options.ts";
 import { MAIN_WORKSPACE } from "../src/lib/workspaces.ts";
 
 export async function seed(db: Db, now = new Date()): Promise<void> {
   await db.place.createMany({ data: PLACES, skipDuplicates: true });
-  await fillWorkspace(db, MAIN_WORKSPACE, TEAM, now);
+  // SAMPLE_DATA=off: só os lugares e os passeios, sem a equipe inventada nem as noites
+  const withPeople = hasSampleData();
+  await fillWorkspace(db, MAIN_WORKSPACE, withPeople ? TEAM : [], now, withPeople);
 }
 
 // Diz se acrescentou alguma coisa

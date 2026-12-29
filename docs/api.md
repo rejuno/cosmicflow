@@ -32,6 +32,9 @@ Estas rotas são usadas pelo próprio site, em `https://cosmicflow-eta.vercel.ap
 | `POST /v1/auth/two-factor/activate` | Ativa, com o primeiro código |
 | `POST /v1/auth/two-factor/remove` | Desliga, para trocar de celular |
 | `GET /v1/me` | Diz quem entrou |
+| `GET /v1/me/profile` e `PUT /v1/me/profile` | Os dados do cadastro, para ver e corrigir. Só para clientes. |
+| `GET /v1/me/data` | Um arquivo com tudo o que guardamos sobre quem pede |
+| `POST /v1/me/erase` | Apaga a conta de um cliente. Pede a senha, e responde 409 se há viagem pela frente. |
 | `GET /v1/me/tours` e `/v1/me/nights` | Os passeios e as noites que a pessoa consegue reservar. Na demonstração, são os da cópia dela. |
 | `GET /v1/team` | A equipe, com contato, e o que cada papel pode. Só para a dona. |
 | `POST /v1/team` | Convida um guia. Ele cria a própria senha por um link. Só para a dona. |

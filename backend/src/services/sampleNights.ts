@@ -9,11 +9,13 @@ import { getDb } from "../lib/db.ts";
 import { errorMessage } from "../lib/errors.ts";
 import { addMissingNights } from "../lib/sampleNights.ts";
 import { log } from "../lib/log.ts";
+import { hasSampleData } from "../lib/options.ts";
 
 let current: { day: string; work: Promise<void> } | undefined;
 
 // Nunca falha: se der erro, a lista sai com as noites que existem, e o próximo pedido tenta de novo
 export function renewSampleNights(now = new Date()): Promise<void> {
+  if (!hasSampleData()) return Promise.resolve();
   const day = agencyToday(now);
   if (current?.day === day) return current.work; // já feito, ou outro pedido está fazendo
 

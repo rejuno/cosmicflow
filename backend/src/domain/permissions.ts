@@ -13,6 +13,7 @@ const RULES = {
   "bookings:own": { customer: "always" },
   "messages:own": { customer: "always" },
   "sky:watch": { customer: "always" },
+  "profile:own": { customer: "always" }, // corrigir os próprios dados e apagar a conta
   "agenda:read": { owner: "always" },
   "nights:open": { owner: "always" },
   "nights:edit": { owner: "always" }, // horário, guia e vagas. Cancelar é "nights:change"

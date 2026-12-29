@@ -2,8 +2,7 @@
 
 A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa o impossível. Se uma falha, a outra segura.
 
-> **Situação em dezembro de 2026:** a Trilha Celeste já tem contas, login e as telas de entrar e criar conta.
-> As proteções marcadas como "Planejado" entram junto com a parte da Trilha Celeste que precisa delas.
+> **Situação em dezembro de 2026:** tudo o que está na tabela existe. O que ainda falta está em [O que falta](#o-que-falta).
 
 ## Riscos e proteções
 
@@ -46,7 +45,28 @@ A ideia é usar **camadas**: a tela orienta, o servidor decide e o banco recusa 
 | Os dados de um grupo ficarem no celular do guia | O aparelho guarda só o número da reserva e a marca de chegada. Os telefones somem da tela depois do dia seguinte ao passeio ([decisão 0022](decisoes/0022-o-guia-em-campo.md)). Há testes | ✅ Existe |
 | O motivo de uma troca, que pode ser de saúde, ficar à vista | Só a dona e o guia leem. O registro de mudanças diz que houve um pedido, sem o motivo | ✅ Existe |
 | Alguém de fora acordar o robô do céu | A rota só abre com um segredo, comparado sempre no mesmo tempo, com limite de tentativas ([decisão 0021](decisoes/0021-vigia-do-ceu.md)). Há teste | ✅ Existe |
-| Perder o banco | Cópia de segurança, com restauração testada | Planejado |
+| Uma ação do GitHub ser trocada por código malicioso | O CI usa o código exato de cada versão, e só pode ler o repositório | ✅ Existe |
+| Uma versão nova de biblioteca vir com código malicioso | O Dependabot espera 7 dias depois do lançamento. Correção de segurança não espera. | ✅ Existe |
+| Apagar a conta e sobrar algum dado | O banco recusa uma conta apagada com dados ([decisão 0025](decisoes/0025-apagar-sem-perder-o-caixa.md)). Há teste | ✅ Existe |
+| Alguém apagar a conta de outra pessoa em um celular aberto | Apagar pede a senha, com limite de tentativas. Há teste | ✅ Existe |
+| Perder o banco | [Como voltar](#se-perdermos-o-banco), com ensaio feito | ✅ Ensaiado no computador |
+
+## Os 10 riscos do OWASP
+
+O [OWASP Top 10](https://owasp.org/Top10/2025/) é a lista mais conhecida de riscos em sites. Conferimos o projeto com a edição de 2025:
+
+| Risco | O que fazemos | O que falta |
+|---|---|---|
+| **A01** Acesso indevido | Permissões em um arquivo só, conferidas no servidor. Cada consulta pede o dono junto com o id. Testes tentam ver dados de outra pessoa e de outra cópia. | |
+| **A02** Configuração insegura | CSP com lista de endereços, cabeçalhos de segurança, CORS fechado, e as rotas prontas do login desligadas | |
+| **A03** Falhas na cadeia de software | Versões travadas no `package-lock.json`, `npm ci`, Dependabot com espera de 7 dias e ações do GitHub presas pelo código. `npm audit` em dezembro de 2026: nenhuma falha conhecida. | |
+| **A04** Falhas de criptografia | HTTPS em tudo. Senha em *hash*, links guardados só como *hash* e segredo do celular criptografado. | |
+| **A05** Injeção | Entrada conferida com Zod, consultas com parâmetros, React sem HTML solto, e planilhas que não executam fórmulas | |
+| **A06** Desenho inseguro | As regras foram escritas antes do código. O banco recusa o impossível, e 20 pedidos juntos não vendem a mesma vaga. | |
+| **A07** Falhas de login | Limite de tentativas, código do celular para a dona, sessões que dá para encerrar e respostas que não revelam quem tem conta | O código do celular ainda não existe para guias e clientes |
+| **A08** Falhas de integridade | A `main` é protegida no GitHub, e toda mudança passa por Pull Request e testes. O registro de mudanças e os pagamentos não aceitam alteração. | |
+| **A09** Falhas de registro e alerta | Cada pedido tem um número, o log não guarda dados pessoais e a equipe tem histórico. Um vigia de fora avisa se o site cai, e o GitHub avisa se o robô falha. | Ninguém é avisado de muitas tentativas de login erradas |
+| **A10** Erros mal tratados | Erro desconhecido vira mensagem genérica. Uma transação que falha não deixa nada pela metade. Sem resposta da previsão, o sistema não inventa céu ruim. | |
 
 ## Quem pode fazer o quê
 
@@ -68,9 +88,52 @@ Na [demonstração](https://trilha-celeste.vercel.app), o login é simulado e as
 - Não guardar dados de cartão: o pagamento é no local.
 - Não escrever dados pessoais nos logs. Há um teste para isso.
 - Não guardar o IP de ninguém no banco.
-- Permitir que a pessoa baixe e apague os próprios dados (planejado).
+- Deixar a pessoa ver, corrigir, baixar e apagar os próprios dados, sem pedir a ninguém ([decisão 0025](decisoes/0025-apagar-sem-perder-o-caixa.md)).
+- Apagar sozinho o que perdeu o sentido: nomes do grupo e recados 180 dias depois do passeio, e mensagens depois de 1 ano.
+- Contar tudo isso, em palavras simples, na página de privacidade do site.
 
 O mapa do céu usa a localização só se a pessoa permitir. O servidor a envia à AstronomyAPI para gerar o mapa e não a guarda em banco.
+
+## Se perdermos o banco
+
+**O que existe:** o Neon guarda o histórico do banco e volta para qualquer minuto dele. No plano grátis, são [as últimas 6 horas](https://neon.com/docs/postgres/backup-restore/history-window) e uma foto manual (*snapshot*).
+
+### Voltar no Neon
+
+1. Anote a hora do problema. São só 6 horas.
+2. No painel do Neon, crie um *branch* a partir de um minuto antes. Ele é uma cópia: o banco atual continua inteiro.
+3. Confira os dados nesse *branch*.
+4. Troque a `DATABASE_URL` no painel do Render pelo endereço dele.
+5. Apague de novo quem tinha apagado a conta depois da hora escolhida. No banco **antigo**: `SELECT id FROM users WHERE erased_at > '<hora escolhida>';`. Com o banco **novo**, na pasta `backend`: `npm run erase-again -- <ids>`.
+
+### Voltar de um arquivo
+
+Serve para trocar de serviço ou guardar uma cópia fora do Neon:
+
+```bash
+pg_dump --format=custom --no-owner --no-acl --file=copia.dump "<endereço do banco>"
+createdb trilha_nova
+psql trilha_nova -c "ALTER DATABASE trilha_nova SET timezone TO 'UTC'"
+pg_restore --no-owner --no-acl --exit-on-error --clean --if-exists --dbname=trilha_nova copia.dump
+```
+
+A linha do fuso é obrigatória: o arquivo não leva os ajustes do banco. O arquivo tem os dados de todas as pessoas. Guarde-o criptografado, apague quando não precisar e nunca o coloque no Git.
+
+### O ensaio
+
+`npm run backup:rehearse`, em `backend`, copia o banco, restaura em outro, compara cada tabela e apaga tudo no fim. O banco original só é lido.
+
+| Quando | Onde | Resultado |
+|---|---|---|
+| 28/12/2026 | Computador, PostgreSQL 18, com 2.660 reservas de teste | As 22 tabelas, 103 restrições, 72 índices e 3 gatilhos voltaram iguais. Copiar levou 0,3 s e restaurar, 0,6 s. |
+
+O primeiro ensaio **falhou**: as datas voltaram em outro fuso. Foi assim que descobrimos a linha obrigatória acima.
+
+## O que falta
+
+- Ensaiar a volta no Neon, com o banco do site no ar.
+- Avisar alguém quando houver muitas tentativas de login erradas.
+- Guardar uma cópia fora do Neon. Hoje os dados do site são quase todos de exemplo. Com clientes reais, passa a ser obrigatório.
 
 ## Escolhas e o que se perde
 

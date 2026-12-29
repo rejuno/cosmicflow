@@ -11,6 +11,8 @@ const PAGES = [
   ["um passeio, em inglês", "/trilha-celeste/en/tours/observacao"],
   ["explorar o céu, em inglês", "/trilha-celeste/en/explore"],
   ["sobre a agência, em inglês", "/trilha-celeste/en/about"],
+  ["privacidade", "/trilha-celeste/privacidade"],
+  ["privacidade, em inglês", "/trilha-celeste/en/privacy"],
   ["entrar", "/trilha-celeste/entrar"],
   ["esqueci a senha", "/trilha-celeste/esqueci-a-senha"],
   ["criar outra senha", `/trilha-celeste/nova-senha#codigo=${"a".repeat(32)}`],

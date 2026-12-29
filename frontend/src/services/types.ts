@@ -277,6 +277,19 @@ export type OfficeTour = {
 export type TourChange = Pick<OfficeTour, "priceCents" | "defaultSeats" | "summary">;
 
 // GET /v1/me, e a resposta de criar conta e de entrar
+// O que a pessoa contou no cadastro. null: ficou em branco
+export interface Profile {
+  name: string;
+  email: string;
+  phone: string | null;
+  birthDate: string | null; // AAAA-MM-DD
+  city: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  notifyByEmail: boolean;
+  notifyByWhatsapp: boolean;
+}
+
 export type Person = {
   id: string;
   name: string;

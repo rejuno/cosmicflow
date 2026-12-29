@@ -33,6 +33,7 @@ import type { DailyJob, SkyChecked, SkyOffice, WatchList } from "../schemas/skyW
 import { toNight } from "./agenda.ts";
 import { canSendEmail, wakeCourier } from "./courier.ts";
 import { getNightSky } from "./nightSky.ts";
+import { cleanOldData } from "./privacy.ts";
 import { renewSampleNights } from "./sampleNights.ts";
 
 const dateOf = (nightDate: Date) => nightDate.toISOString().slice(0, 10);
@@ -88,10 +89,11 @@ export async function checkNow(workspaceId: string): Promise<SkyChecked> {
 // O que o robô chama. As demonstrações ficam de fora: vivem um dia, e a visitante pode verificar na tela
 export async function runDailyJob(): Promise<DailyJob> {
   const openDemos = await clearOldDemos(getDb(), new Date());
+  const cleaned = await cleanOldData();
   await renewSampleNights();
   const result = await checkSky(MAIN_WORKSPACE);
   if (failed(result)) throw new HttpError(503, NO_FORECAST); // o robô tenta de novo
-  return { ...result, openDemos };
+  return { ...result, openDemos, cleaned };
 }
 
 /* A TELA DA DONA */

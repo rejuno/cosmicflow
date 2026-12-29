@@ -26,6 +26,7 @@ function publicLinks(language: SiteLanguage) {
     about,
     contact: `${about}#contato`,
     questions: `${about}#perguntas`,
+    privacy: pageAddress("privacy", language),
   };
 }
 
@@ -66,6 +67,8 @@ export const LINKS = {
   book: "/trilha-celeste/reservar",
   receipt: (id: string) => `/trilha-celeste/comprovante?reserva=${id}`,
   code: CODE,
+  // Quem fez e cuida do projeto
+  maker: "https://www.linkedin.com/in/renatajnovais/",
   // "Como foi feito": o LEIA-ME e as decisões, no GitHub
   backstage: `${CODE}#readme`,
 };

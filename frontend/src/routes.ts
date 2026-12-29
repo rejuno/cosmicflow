@@ -27,6 +27,7 @@ export default [
     ...inTwoLanguages("tour", "pages/TourDetails/index.tsx"),
     ...inTwoLanguages("explore", "pages/Explore/index.tsx"),
     ...inTwoLanguages("about", "pages/About/index.tsx"),
+    ...inTwoLanguages("privacy", "pages/Privacy/index.tsx"),
     route("trilha-celeste/reservar", "pages/Reserve/index.tsx"),
     route("trilha-celeste/comprovante", "pages/Receipt/index.tsx"),
   ]),

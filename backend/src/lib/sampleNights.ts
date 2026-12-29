@@ -20,6 +20,7 @@ export async function fillWorkspace(
   workspaceId: string,
   people: Person[],
   now: Date,
+  withNights = true,
 ): Promise<void> {
   const db = forWorkspace(allDb, workspaceId);
   const places = await allDb.place.findMany({ select: { id: true, slug: true } });
@@ -35,6 +36,7 @@ export async function fillWorkspace(
     }),
     skipDuplicates: true,
   });
+  if (!withNights) return;
   // Só a demonstração tem passado: na principal, ele seria uma mentira
   await addMissingNights(allDb, now, workspaceId);
 }

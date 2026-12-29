@@ -1,5 +1,6 @@
 import { COMMON } from "../../content/texts/common";
 import { useLinks, useTexts } from "../../hooks/useSite";
+import { HAS_DEMO } from "../../lib/options";
 import { LogoMark } from "./Logo";
 import SiteLink from "./SiteLink";
 
@@ -21,6 +22,7 @@ export default function Footer() {
         { to: links.about, label: t.about },
         { to: links.questions, label: t.questions },
         { to: links.contact, label: t.contact },
+        { to: links.privacy, label: t.privacy },
         { to: links.backstage, label: t.backstage },
       ],
     },
@@ -28,7 +30,7 @@ export default function Footer() {
       title: t.account,
       items: [
         { to: links.account, label: t.customer },
-        { to: links.signIn, label: t.demo },
+        ...(HAS_DEMO ? [{ to: links.signIn, label: t.demo }] : []),
       ],
     },
   ];

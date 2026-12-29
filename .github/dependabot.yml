@@ -1,11 +1,15 @@
 # Dependabot: o GitHub abre um PR quando uma biblioteca tem versão nova.
 # Uma vez por mês, e as atualizações pequenas vêm juntas em um PR só.
+# "cooldown": espera 7 dias depois do lançamento. Versão com código malicioso costuma ser descoberta
+# e retirada antes disso. As correções de segurança não esperam.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /backend
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     groups:
       backend-minor:
@@ -24,6 +28,8 @@ updates:
     directory: /frontend
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     groups:
       frontend-minor:
@@ -40,3 +46,5 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7

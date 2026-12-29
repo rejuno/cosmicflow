@@ -320,7 +320,7 @@ export async function findCustomers(
   { skip, take }: { skip: number; take: number },
 ) {
   const db = workspaceDb(workspaceId);
-  const where = { role: "customer" as const, ...matches(search) };
+  const where = { role: "customer" as const, erasedAt: null, ...matches(search) };
   const [rows, total] = await Promise.all([
     db.user.findMany({
       select: { id: true, name: true, email: true, phone: true, bookings: VISITS },
@@ -336,7 +336,7 @@ export async function findCustomers(
 
 export function findCustomer(workspaceId: string, id: string) {
   return workspaceDb(workspaceId).user.findFirst({
-    where: { id, role: "customer" },
+    where: { id, role: "customer", erasedAt: null },
     select: {
       id: true,
       name: true,

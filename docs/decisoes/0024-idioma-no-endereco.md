@@ -9,7 +9,7 @@ O CosmicDay tem quatro idiomas, escolhidos pelo navegador. A Trilha Celeste prec
 
 ## Quais páginas
 
-Início, Passeios, o detalhe do passeio, Explorar o céu e Sobre existem em português e inglês. Login, reserva, comprovante, e-mails e as três áreas ficam em português. Quem reserva pela página em inglês é avisado disso antes de clicar.
+Início, Passeios, o detalhe do passeio, Explorar o céu, Sobre e Privacidade existem em português e inglês. Login, reserva, comprovante, e-mails e as três áreas ficam em português. Quem reserva pela página em inglês é avisado disso antes de clicar.
 
 ## Onde guardar o idioma
 

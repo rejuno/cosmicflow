@@ -83,6 +83,7 @@ import { prepBody, reportBody, swapBody } from "./schemas/fieldWork.ts";
 import { daysOff, guideHome, nightsDone } from "./schemas/guide.ts";
 import { financeQuery, financeResponse } from "./schemas/finance.ts";
 import { messageList } from "./schemas/messages.ts";
+import { eraseBody, profile, profileBody } from "./schemas/privacy.ts";
 import { errorBody, slug } from "./schemas/common.ts";
 import { skyScoreParams, skyScoreResult } from "./schemas/skyScore.ts";
 
@@ -153,6 +154,12 @@ const FIELD = {
   403: error("A noite é de outro guia, ou a sua conta não pode"),
   404: error("Não encontramos"),
   409: error("Não é possível agora. A mensagem diz por quê"),
+  ...TOO_MANY,
+  ...INTERNAL,
+};
+const CUSTOMER_ONLY = {
+  ...NO_LOGIN,
+  403: error("Só para clientes"),
   ...TOO_MANY,
   ...INTERNAL,
 };
@@ -401,6 +408,58 @@ export const openapi = {
         summary: "Quem está com a sessão aberta",
         ...NEEDS_LOGIN,
         responses: { 200: ok("A pessoa", me), ...NO_LOGIN, ...TOO_MANY, ...INTERNAL },
+      },
+    },
+    "/v1/me/profile": {
+      get: {
+        operationId: "getProfile",
+        summary: "Os dados do cadastro de quem entrou",
+        ...NEEDS_LOGIN,
+        responses: { 200: ok("Os dados", profile), ...CUSTOMER_ONLY },
+      },
+      put: {
+        operationId: "changeProfile",
+        summary: "Corrige os próprios dados",
+        description: "null apaga o que é opcional. O e-mail não muda por aqui.",
+        ...NEEDS_LOGIN,
+        requestBody: body(profileBody),
+        responses: {
+          200: ok("Os dados, como ficaram", profile),
+          400: error("Algum campo está errado"),
+          ...CUSTOMER_ONLY,
+        },
+      },
+    },
+    "/v1/me/data": {
+      get: {
+        operationId: "downloadData",
+        summary: "Um arquivo com tudo o que guardamos sobre quem pede",
+        ...NEEDS_LOGIN,
+        responses: {
+          200: {
+            description: "O arquivo, em JSON",
+            content: { "application/json": { schema: { type: "object" } } },
+          },
+          ...NO_LOGIN,
+          ...TOO_MANY,
+          ...INTERNAL,
+        },
+      },
+    },
+    "/v1/me/erase": {
+      post: {
+        operationId: "eraseAccount",
+        summary: "Apaga a conta e sai",
+        description:
+          "Não tem volta. As reservas antigas ficam, sem dizer de quem eram, para o caixa continuar certo.",
+        ...NEEDS_LOGIN,
+        requestBody: body(eraseBody),
+        responses: {
+          204: { description: "Conta apagada" },
+          400: error("A senha não confere"),
+          ...CUSTOMER_ONLY,
+          409: error("Há uma viagem pela frente, ou é uma demonstração"),
+        },
       },
     },
     "/v1/me/tours": {
