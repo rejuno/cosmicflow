@@ -1,5 +1,5 @@
 /*
- * MOLDURA DE TODAS AS PÁGINAS
+ * MOLDURA DO COSMICDAY, o painel de onde o projeto nasceu
  * Cabeçalho e fundo (que troca com o tema) ficam fixos.
  * O <Outlet /> é o "miolo": ali aparece a página do endereço atual.
  */

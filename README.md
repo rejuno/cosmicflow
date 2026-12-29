@@ -2,9 +2,9 @@
 
 Site e sistema de uma agência **fictícia** de passeios para ver estrelas. A pessoa vê a nota do céu de cada noite, reserva e acompanha a viagem.
 
-O projeto começou como o **CosmicDay**, um painel de astronomia, e está virando um produto completo: site, servidor e banco de dados.
+O projeto começou como o **CosmicDay**, um painel de astronomia, e virou um produto completo: site, servidor e banco de dados.
 
-**[Testar a demonstração](https://trilha-celeste.vercel.app)** · [Abrir o CosmicDay](https://cosmicflow-eta.vercel.app) · [Falar comigo](https://www.linkedin.com/in/renatajnovais/)
+**[Abrir a Trilha Celeste](https://cosmicflow-eta.vercel.app)** · [Ver como era o CosmicDay](https://cosmicflow-eta.vercel.app/cosmicday) · [Falar comigo](https://www.linkedin.com/in/renatajnovais/)
 
 ## ✨ Antes e depois
 
@@ -111,14 +111,14 @@ flowchart LR
 | Documento | O que responde |
 |---|---|
 | [O produto](docs/produto.md) | Quem usa, qual problema resolve e o que não vamos fazer |
-| [As regras](docs/regras.md) | As 24 regras, em frases que dá para testar |
+| [As regras](docs/regras.md) | As 25 regras, em frases que dá para testar |
 | [O modelo de dados](docs/modelo-de-dados.md) | As tabelas e o que o banco garante |
 | [A API](docs/api.md) | Como pedir os passeios, as noites, as reservas e a nota do céu |
 | [Segurança](docs/seguranca.md) | Os riscos, os 10 itens do OWASP, como recuperar o banco e o que ainda falta |
 | [Usar na sua empresa](docs/usar-na-sua-empresa.md) | O que trocar para o sistema virar o da sua agência |
 
 <details>
-<summary><b>As 25 decisões técnicas</b>, com o problema, as opções e o que se perde</summary>
+<summary><b>As 26 decisões técnicas</b>, com o problema, as opções e o que se perde</summary>
 
 | Decisão | O que explica |
 |---|---|
@@ -147,6 +147,7 @@ flowchart LR
 | [Medir antes de otimizar](docs/decisoes/0023-medir-antes-de-otimizar.md) | O que 100 mil reservas mostraram: a tela lenta era outra. De 51 ms para 5,6 ms |
 | [Idioma no endereço](docs/decisoes/0024-idioma-no-endereco.md) | Como o site tem português e inglês sem uma biblioteca de tradução |
 | [Apagar sem perder o caixa](docs/decisoes/0025-apagar-sem-perder-o-caixa.md) | Como apagar os dados de alguém sem mudar o financeiro |
+| [A Trilha Celeste no início](docs/decisoes/0026-trilha-celeste-no-inicio.md) | Como trocar a página inicial sem quebrar nenhum link |
 
 </details>
 
@@ -278,7 +279,7 @@ Comece por `npm run check`. Se não resolver:
 
 ## 🌌 O CosmicDay
 
-O painel continua [no ar](https://cosmicflow-eta.vercel.app) enquanto a Trilha Celeste fica pronta. O servidor usa um plano gratuito e pode demorar um pouco na primeira visita.
+O painel de onde tudo começou continua [no ar](https://cosmicflow-eta.vercel.app/cosmicday). O servidor usa um plano gratuito e pode demorar um pouco na primeira visita.
 
 - **Imagem do dia:** a imagem astronômica do dia da NASA, com a explicação.
 - **Calendário:** a imagem de uma data especial, desde 1995.

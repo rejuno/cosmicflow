@@ -57,7 +57,7 @@ beforeEach(() => {
   );
 });
 
-function open(address = "/trilha-celeste/explorar") {
+function open(address = "/explorar") {
   const Site = createRoutesStub([{ path: "*", Component: Explore }]);
   renderWithProviders(<Site initialEntries={[address]} />);
 }
@@ -117,7 +117,7 @@ describe("Explorar o céu", () => {
   });
 
   it("em inglês, pede o texto original da NASA", async () => {
-    open("/trilha-celeste/en/explore");
+    open("/en/explore");
     expect(await region("NASA's photo of the day")).toBeInTheDocument();
     await screen.findByRole("heading", { name: "Foto de 2026-12-27" });
     expect(asked[0]).toBe("en 2026-12-27");

@@ -1,7 +1,7 @@
 // O que o Google e as prévias de link leem de cada página da Trilha Celeste
-import { inBothLanguages, languageOf } from "./language";
+import { inBothLanguages, languageOf, SITE } from "./language";
 
-const SITE = "https://cosmicflow-eta.vercel.app";
+export const NOINDEX = { name: "robots", content: "noindex" };
 
 type Page = { title: string; description: string; image: string; pathname?: string };
 
@@ -32,7 +32,7 @@ export const agencyMeta = ({ title, description, image, pathname = "" }: Page) =
   { property: "og:title", content: title },
   { property: "og:description", content: description },
   { property: "og:image", content: `${SITE}/agency/img/${image}.webp` },
-  // Enquanto o CosmicDay é a página inicial, a Trilha Celeste não aparece no Google
-  { name: "robots", content: "noindex" },
+  // Só o site público aparece no Google. Login, reserva, conta e a 404, não
+  ...(inBothLanguages(pathname) ? [] : [NOINDEX]),
   ...languageLinks(pathname),
 ];

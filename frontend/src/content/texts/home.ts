@@ -6,7 +6,7 @@ export const HOME = inTwoLanguages({
     meta: {
       title: "Trilha Celeste: passeios para ver estrelas na Chapada dos Veadeiros",
       description:
-        "Agência de astroturismo na Chapada dos Veadeiros. Escolha a noite com a melhor nota do céu.",
+        "Escolha a noite com a melhor nota do céu, na Chapada dos Veadeiros. Projeto de portfólio, com uma agência fictícia.",
     },
     stage: {
       label: "Apresentação",
@@ -79,7 +79,7 @@ export const HOME = inTwoLanguages({
     meta: {
       title: "Trilha Celeste: stargazing tours in Chapada dos Veadeiros, Brazil",
       description:
-        "Astrotourism agency in Chapada dos Veadeiros, Brazil. Pick the night with the best sky score.",
+        "Pick the night with the best sky score in Chapada dos Veadeiros, Brazil. A portfolio project with a fictional agency.",
     },
     stage: {
       label: "Introduction",

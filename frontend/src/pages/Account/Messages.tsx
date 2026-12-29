@@ -45,7 +45,7 @@ function Text({ children }: { children: string }) {
     <p key={paragraph}>
       {paragraph.split(/(https?:\/\/\S+)/).map((part, i) =>
         i % 2 ? (
-          <a key={part} href={part}>
+          <a key={part} href={part} className="text-link">
             {part.replace(/^https?:\/\/|\?.*$/g, "")}
           </a>
         ) : (

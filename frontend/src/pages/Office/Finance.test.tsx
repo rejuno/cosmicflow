@@ -19,7 +19,7 @@ const MARINA = {
   twoFactor: true,
   demoUntil: null,
 };
-const PAGE = "/trilha-celeste/conta/financeiro";
+const PAGE = "/conta/financeiro";
 const NOTHING = { receivedCents: 0, toCheckCents: 0, forecastCents: 0 };
 const FINANCE: Data = {
   period: { from: "2026-12-01", to: "2026-12-31" },
@@ -67,7 +67,7 @@ function open(address = PAGE, me: object = MARINA) {
     {
       Component: AccountLayout,
       children: [
-        { path: "/trilha-celeste/conta", Component: () => <h1>Início da conta</h1> },
+        { path: "/conta", Component: () => <h1>Início da conta</h1> },
         {
           path: PAGE,
           Component: () => (

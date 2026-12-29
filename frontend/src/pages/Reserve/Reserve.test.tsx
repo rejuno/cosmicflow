@@ -21,7 +21,7 @@ const ANA = {
   demoUntil: null as string | null,
 };
 const ID = "7f6f0f0e-0000-4000-8000-000000000001";
-const HERE = "/trilha-celeste/reservar?passeio=observacao&noite=2027-01-15&pessoas=2";
+const HERE = "/reservar?passeio=observacao&noite=2027-01-15&pessoas=2";
 
 const night = (date: string, freeSeats = 10, id = `site-${date}`) => ({
   id,
@@ -98,15 +98,15 @@ function open(me: typeof ANA | null, address = HERE) {
     ),
   );
   const Site = createRoutesStub([
-    { path: "/trilha-celeste/reservar", Component: Reserve },
-    { path: "/trilha-celeste/comprovante", Component: Receipt },
+    { path: "/reservar", Component: Reserve },
+    { path: "/comprovante", Component: Receipt },
     {
       Component: AccountLayout,
-      children: [{ path: "/trilha-celeste/conta/viagem", Component: Trip }],
+      children: [{ path: "/conta/viagem", Component: Trip }],
     },
     {
       Component: AccessLayout,
-      children: [{ path: "/trilha-celeste/entrar", Component: SignIn }],
+      children: [{ path: "/entrar", Component: SignIn }],
     },
   ]);
   renderWithProviders(<Site initialEntries={[address]} />);
@@ -202,7 +202,7 @@ describe("Reservar", () => {
     await user.click(await confirm());
     expect(await screen.findByRole("link", { name: "Ver comprovante" })).toHaveAttribute(
       "href",
-      `/trilha-celeste/comprovante?reserva=${ID}`,
+      `/comprovante?reserva=${ID}`,
     );
   });
 
@@ -265,7 +265,7 @@ describe("Reservar", () => {
 
   it("sem escolha no endereço, leva aos passeios", async () => {
     nightsAre();
-    open(ANA, "/trilha-celeste/reservar?passeio=nada");
+    open(ANA, "/reservar?passeio=nada");
     expect(await screen.findByRole("link", { name: "Ver os passeios" })).toBeInTheDocument();
   });
 });
@@ -275,7 +275,7 @@ describe("Comprovante", () => {
     server.use(
       http.get("*/v1/bookings/:id", () => HttpResponse.json({ error: "x" }, { status: 404 })),
     );
-    open(ANA, `/trilha-celeste/comprovante?reserva=${ID}`);
+    open(ANA, `/comprovante?reserva=${ID}`);
     expect(
       await screen.findByRole("heading", { name: "Reserva não encontrada" }),
     ).toBeInTheDocument();

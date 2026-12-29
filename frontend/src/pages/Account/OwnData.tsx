@@ -69,7 +69,7 @@ export default function OwnData({ me, onErased }: { me: Person; onErased: () => 
       <h2 id="own-data-title">Privacidade</h2>
       <p>
         Você pode baixar um arquivo com tudo o que guardamos sobre você.{" "}
-        <SiteLink to={LINKS.privacy} className="own-data__link">
+        <SiteLink to={LINKS.privacy} className="text-link">
           Ver o que guardamos e por quê
         </SiteLink>
         .

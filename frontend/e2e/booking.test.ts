@@ -8,7 +8,7 @@ test("uma pessoa nova reserva uma noite, vê a viagem e cancela", async ({ page 
   const check = () => checkScreen(page);
 
   await test.step("escolhe o passeio, o grupo e a noite", async () => {
-    await page.goto("/trilha-celeste/passeios/observacao");
+    await page.goto("/passeios/observacao");
     const box = page.getByRole("complementary", { name: "Reservar" });
     // A última noite da lista: longe o bastante para cancelar sem custo
     const night = box.getByRole("radio", { disabled: false }).last();
@@ -53,13 +53,13 @@ test("uma pessoa nova reserva uma noite, vê a viagem e cancela", async ({ page 
   });
 
   await test.step("encontra a viagem na área do cliente", async () => {
-    await page.goto("/trilha-celeste/conta");
+    await page.goto("/conta");
     await expect(page.getByRole("heading", { name: "Olá, Lia" })).toBeVisible();
     await check();
-    await page.goto("/trilha-celeste/conta/mensagens");
+    await page.goto("/conta/mensagens");
     await expect(page.getByText(/reserva/i).first()).toBeVisible();
     await check();
-    await page.goto("/trilha-celeste/conta/viagens");
+    await page.goto("/conta/viagens");
     await page
       .getByRole("link", { name: /Observação guiada/ })
       .first()
@@ -82,7 +82,7 @@ test("uma pessoa nova reserva uma noite, vê a viagem e cancela", async ({ page 
   });
 
   await test.step("corrige e baixa os próprios dados", async () => {
-    await page.goto("/trilha-celeste/conta/dados");
+    await page.goto("/conta/dados");
     await page.getByLabel(/Cidade e estado/).fill("Goiânia, GO");
     await page.getByRole("button", { name: "Salvar" }).click();
     await expect(page.getByText("Pronto, seus dados foram salvos.")).toBeVisible();
@@ -101,13 +101,13 @@ test("uma pessoa nova reserva uma noite, vê a viagem e cancela", async ({ page 
     await page.getByRole("button", { name: "Apagar para sempre" }).click();
     await expect(page.getByRole("heading", { name: "Sua conta foi apagada" })).toBeVisible();
     await check();
-    await page.goto("/trilha-celeste/conta");
+    await page.goto("/conta");
     await expect(page.getByRole("heading", { name: "Entre na sua conta" })).toBeVisible();
   });
 });
 
 test("na demonstração, reserva sem cadastro e vê a previsão da noite", async ({ page }) => {
-  await page.goto("/trilha-celeste/passeios/observacao");
+  await page.goto("/passeios/observacao");
   // A nota só existe para os próximos dias
   await page
     .getByRole("radio", { name: /nota do céu/ })
@@ -119,10 +119,10 @@ test("na demonstração, reserva sem cadastro e vê a previsão da noite", async
   await page.getByRole("link", { name: "Ver a viagem" }).click();
   await page.getByRole("button", { name: "Céu", exact: true }).click();
   await checkScreen(page);
-  await page.goto("/trilha-celeste/conta");
+  await page.goto("/conta");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Olá");
   await checkScreen(page);
-  await page.goto("/trilha-celeste/conta/dados");
+  await page.goto("/conta/dados");
   await expect(page.getByRole("heading", { name: "Meus dados", exact: true })).toBeVisible();
   await checkScreen(page);
 });

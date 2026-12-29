@@ -29,7 +29,7 @@ describe("o texto do e-mail", () => {
     expect(text).toContain("sexta-feira, 15 de janeiro, às 22:30");
     expect(text).toMatch(/R\$\s360,00, pago no dia/);
     expect(text).toContain("cancelar sem custo até quarta-feira, 13 de janeiro, às 22:30");
-    expect(text).toContain(`${SITE}/trilha-celeste/conta/viagem?reserva=${FACTS.bookingId}`);
+    expect(text).toContain(`${SITE}/conta/viagem?reserva=${FACTS.bookingId}`);
   });
 
   it("em cima da hora, não promete o cancelamento grátis", () => {
@@ -145,8 +145,8 @@ describe("os avisos da equipe", () => {
 
 it("o código do link vai depois do #, que não chega aos registros de acesso", () => {
   const { text } = accountEmail("password_reset", "Ana Teste", SITE, "segredo");
-  expect(text).toContain(`${SITE}/trilha-celeste/nova-senha#codigo=segredo\n`);
+  expect(text).toContain(`${SITE}/nova-senha#codigo=segredo\n`);
   const invite = accountEmail("team_invite", "Lia Teste", SITE, "segredo").text;
-  expect(invite).toContain(`${SITE}/trilha-celeste/nova-senha#convite&codigo=segredo`);
+  expect(invite).toContain(`${SITE}/nova-senha#convite&codigo=segredo`);
   expect(accountEmail("password_changed", "Ana Teste", SITE).text).not.toContain("codigo");
 });

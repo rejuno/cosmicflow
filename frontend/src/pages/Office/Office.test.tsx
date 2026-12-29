@@ -24,7 +24,7 @@ const MARINA = {
 };
 const TODAY = todayInBrasilia();
 const MONTH = monthOf(TODAY);
-const HOME = "/trilha-celeste/conta";
+const HOME = "/conta";
 const AGENDA = `${HOME}/agenda`;
 
 function open(address: string, me: object = MARINA) {

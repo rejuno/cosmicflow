@@ -1,6 +1,6 @@
 /*
  * MOLDURA DAS PÁGINAS DA TRILHA CELESTE: cabeçalho, céu 3D ao fundo e o miolo da página atual.
- * O CosmicDay continua com a dele (RootLayout) até a Trilha Celeste passar para o "/".
+ * O CosmicDay tem a dele (RootLayout).
  */
 import { useEffect, useRef } from "react";
 import { Outlet, ScrollRestoration } from "react-router";

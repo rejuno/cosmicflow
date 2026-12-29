@@ -6,36 +6,36 @@ import { inBothLanguages, languageOf } from "./language";
 
 describe("O idioma sai do endereço", () => {
   it.each([
-    ["/trilha-celeste", "pt"],
-    ["/trilha-celeste/en", "en"],
-    ["/trilha-celeste/en/", "en"],
-    ["/trilha-celeste/en/tours/observacao", "en"],
-    ["/trilha-celeste/entrar", "pt"], // começa com "en", mas é a tela de login
+    ["/", "pt"],
+    ["/en", "en"],
+    ["/en/", "en"],
+    ["/en/tours/observacao", "en"],
+    ["/entrar", "pt"], // começa com "en", mas é a tela de login
   ])("%s está em %s", (address, language) => {
     expect(languageOf(address)).toBe(language);
   });
 
   it("acha a mesma página no outro idioma, também com barra no fim", () => {
     const tour = {
-      pt: "/trilha-celeste/passeios/observacao",
-      en: "/trilha-celeste/en/tours/observacao",
+      pt: "/passeios/observacao",
+      en: "/en/tours/observacao",
     };
     expect(inBothLanguages(tour.pt)).toEqual(tour);
     expect(inBothLanguages(`${tour.en}/`)).toEqual(tour);
-    expect(inBothLanguages("/trilha-celeste/en/")?.pt).toBe("/trilha-celeste");
+    expect(inBothLanguages("/en/")?.pt).toBe("/");
   });
 
   it("login, reserva e sistema existem só em português", () => {
     for (const address of ["entrar", "reservar", "conta", "conta/viagens"])
-      expect(inBothLanguages(`/trilha-celeste/${address}`)).toBeNull();
+      expect(inBothLanguages(`/${address}`)).toBeNull();
   });
 
   it("em inglês, os links do site mudam e os do sistema continuam os mesmos", () => {
     const [pt, en] = [linksIn("pt"), linksIn("en")];
     expect(en.chooseNight("observacao", "2027-01-02")).toBe(
-      "/trilha-celeste/en/tours/observacao?noite=2027-01-02#reservar",
+      "/en/tours/observacao?noite=2027-01-02#reservar",
     );
-    expect(en.contact).toBe("/trilha-celeste/en/about#contato");
+    expect(en.contact).toBe("/en/about#contato");
     expect(en.book).toBe(pt.book);
   });
 

@@ -55,9 +55,9 @@ function backend({ sky = skyScore as Parameters<typeof http.get>[1] } = {}) {
 
 function openHome() {
   const Site = createRoutesStub([
-    { Component: AgencyLayout, children: [{ path: "/trilha-celeste", Component: Home }] },
+    { Component: AgencyLayout, children: [{ path: "/", Component: Home }] },
   ]);
-  renderWithProviders(<Site initialEntries={["/trilha-celeste"]} />);
+  renderWithProviders(<Site initialEntries={["/"]} />);
 }
 
 const scoreTab = () => screen.findByRole("button", { name: /^Nota do céu de hoje/ });

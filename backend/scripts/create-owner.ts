@@ -34,7 +34,7 @@ export async function createOwner(
     body: { userId: user.id, kind: "team_invite" },
   });
   const site = process.env.ALLOWED_ORIGINS?.split(",")[0]?.trim() || "http://localhost:5173";
-  return { link: `${site}/trilha-celeste/nova-senha#convite&codigo=${code}` };
+  return { link: `${site}/nova-senha#convite&codigo=${code}` };
 }
 
 if (import.meta.main) {
